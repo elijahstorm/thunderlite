@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit'
 import { logToErrorDb } from '$lib/Security/serverLogs'
 import { getPlayerRatings } from '$lib/Database/getPlayerRatings'
+import { PUBLIC_PROFILE_COLUMNS } from '$lib/Database/publicProfile'
 import { db } from '$lib/dontcode/server'
 
 export const getUserDBDataFromAuth = async (auth: string, me: string = '') => {
@@ -10,7 +11,10 @@ export const getUserDBDataFromAuth = async (auth: string, me: string = '') => {
 		// The old single query joined messages / relationships onto users; the
 		// platform API has no joins, so the profile row is fetched first and each
 		// derived flag is composed from its own lookup.
-		const profile = await db.findOne<UserDBData>('profiles', { where: { auth } })
+		const profile = await db.findOne<UserDBData>('profiles', {
+			where: { auth },
+			select: PUBLIC_PROFILE_COLUMNS,
+		})
 
 		if (profile) {
 			// The derived flags are all viewer-relative. With no viewer (`me === ''`,
@@ -86,7 +90,10 @@ export const queryUsersByAuth = async (auths: string[], me: string = ''): Promis
 
 	try {
 		const [profiles, messageRows, relationshipRows, blockedMeRows, ratings] = await Promise.all([
-			db.find<UserDBData>('profiles', { where: { auth: { in: uniqueAuths } } }),
+			db.find<UserDBData>('profiles', {
+				where: { auth: { in: uniqueAuths } },
+				select: PUBLIC_PROFILE_COLUMNS,
+			}),
 			me
 				? db.find<{ target: string }>('messages', {
 						where: { source: me, target: { in: uniqueAuths } },

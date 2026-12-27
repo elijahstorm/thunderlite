@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit'
 import { logToErrorDb } from '$lib/Security/serverLogs'
 import { getPlayerRatings } from '$lib/Database/getPlayerRatings'
+import { PUBLIC_PROFILE_COLUMNS } from '$lib/Database/publicProfile'
 import { db } from '$lib/dontcode/server'
 
 type QueryType = 'public' | 'friends'
@@ -34,6 +35,7 @@ const query: (type: QueryType) => (
 			if (type === 'public') {
 				candidates = await db.find<UserDBData>('profiles', {
 					where: { auth: { not: me }, private: false, profile_image_url: { not: null } },
+					select: PUBLIC_PROFILE_COLUMNS,
 					orderBy: { created_at: 'desc' },
 				})
 			} else {
@@ -45,7 +47,10 @@ const query: (type: QueryType) => (
 					(auth) => auth !== me
 				)
 				candidates = auths.length
-					? await db.find<UserDBData>('profiles', { where: { auth: { in: auths } } })
+					? await db.find<UserDBData>('profiles', {
+							where: { auth: { in: auths } },
+							select: PUBLIC_PROFILE_COLUMNS,
+						})
 					: []
 			}
 
