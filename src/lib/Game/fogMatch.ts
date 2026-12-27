@@ -3,7 +3,7 @@ import { parseMapScript, showable } from '#lib/Campaign/boardScript.ts'
 import { upcomingSpawns } from '#lib/Campaign/spawnTelegraph.ts'
 import type { CutsceneEvent } from '#lib/Campaign/cutsceneTypes.ts'
 import { walkBlind } from '#lib/Engine/blindMove.ts'
-import { runGreedyTurn } from '#lib/Engine/cpuAi/sim.ts'
+import { simulateGreedyTurn, snapshot } from '#lib/Engine/cpuAi/sim.ts'
 import { recordStealthPassthrough } from '#lib/Engine/cpuAi/stealthMemory.ts'
 import { closeCpuTurn, openCpuTurn } from '#lib/Engine/cpuAi/turnMemory.ts'
 import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
@@ -229,112 +229,174 @@ const watching = (map: MapObject, team: number, { action, team: actor }: LoggedA
 	}
 }
 
-/**
- * What each of `teams` learns from the log after event `since`. From nothing (`since`
- * null), that is the board as it stands, not how it got there.
- */
-export const followFog = (
-	room: FogRoom,
-	teams: readonly number[],
-	since: number | null
-): Map<number, FogEvent[]> =>
-	onFogBoard(room, ({ map, play, takeShown }) => {
-		const script = parseMapScript(map.script)
-		const told = new Map<number, FogEvent[]>(teams.map((team) => [team, []]))
-		const last = room.log.length - 1
-		const shownTo = (team: number, blocks: (readonly CutsceneEvent[])[]) => {
-			const show = blocks.map((b) => showable(b, team)).filter((b) => b.length > 0)
-			return show.length ? { show } : {}
-		}
+export type FogAsk = {
+	/** Each side to tell, and the last event it has: -1 for the opening, null for nothing. */
+	since?: ReadonlyMap<number, number | null>
+	/** The move a player wants to make now. */
+	act?: { team: number; action: SerializedAction }
+	/** The sides the server plays. Any whose turn comes up plays it out. */
+	cpuTeams?: readonly number[]
+}
 
-		let blocks = takeShown()
-		let views =
-			since === -1 ? new Map(teams.map((team) => [team, viewFor(map, team, script)])) : null
-		for (const [id, entry] of room.log.entries()) {
-			if (isOver()) break
-			const reads = views ? teams.map((team) => watching(map, team, entry)) : []
-			play(entry)
-			blocks = takeShown()
-			if (views) {
-				for (const [i, team] of teams.entries()) {
-					const view = viewFor(map, team, script)
-					const watched = reads[i]()
-					told.get(team)!.push({
-						id,
-						after: id - 1,
-						...(entry.team === team ? { mine: true } : {}),
-						patch: patchBetween(views.get(team)!, view),
-						...(watched ? { play: watched } : {}),
-						...shownTo(team, blocks),
-					})
-					views.set(team, view)
-				}
-			} else if (id === since) {
-				views = new Map(teams.map((team) => [team, viewFor(map, team, script)]))
-			}
-		}
-		if (since === null) {
-			for (const team of teams) {
-				const view = viewFor(map, team, script)
-				told.get(team)!.push({ id: last, after: last, view, ...shownTo(team, blocks) })
-			}
-		}
-		return told
-	})
+/** Actions to add to the log, all by one side, and who plays after them (null: it's over). */
+export type FogTurn = { team: number; actions: SerializedAction[]; nextTeam: number | null }
 
-export type FogTurn =
-	{ status: 'legal'; action: SerializedAction; nextTeam: number | null } | { status: 'illegal' }
+export type FogRun =
+	| { status: 'played'; turns: FogTurn[]; told: Map<number, FogEvent[]> }
+	/** Not that side's turn. */
+	| { status: 'waiting' }
+	| { status: 'illegal' }
+
+const MAX_CPU_TURNS = 8
 
 /**
- * What `entry` comes to on the real board: a walk stops at an enemy its player couldn't
- * see. Refused when the rules, or what they could see, don't allow it.
+ * One request's worth of a match: replay the log, make the move that was asked for, let
+ * the computer sides answer, and say what each side saw of it. One pass, because a long
+ * match on a big board takes a while to replay. Nothing is recorded here.
  */
-export const resolveFogMove = (room: FogRoom, entry: LoggedAction): FogTurn =>
-	onFogBoard(room, ({ map, play }): FogTurn => {
-		for (const past of room.log) {
-			if (isOver()) break
-			play(past)
+export const runFog = (room: FogRoom, ask: FogAsk): FogRun =>
+	onFogBoard(room, (match): FogRun => {
+		const { map } = match
+		const script = parseMapScript(map.script)
+		const turns: FogTurn[] = []
+		const teller = createTeller(match, script, ask.since ?? new Map())
+		for (const entry of room.log) teller.step(entry)
+
+		if (ask.act) {
+			const { team, action: wanted } = ask.act
+			const { currentTeam, players } = get(gameState)
+			const quitting = wanted.kind === 'surrender'
+			const isIn = players.some((p) => p.team === team && !p.hasLost)
+			if (isOver() || !isIn || (!quitting && team !== currentTeam)) return { status: 'waiting' }
+			const action = quitting ? { kind: 'surrender' as const, team } : asItGoes(map, team, wanted)
+			if (!action || !teller.step({ team, action })) return { status: 'illegal' }
+			turns.push({ team, actions: [action], nextTeam: onTurn() })
 		}
-		if (isOver() || entry.team !== get(gameState).currentTeam) return { status: 'illegal' }
-		let { action } = entry
-		if (action.kind === 'move') {
-			const { blocked: _claimed, ...move } = action
-			action = map.layers.units[move.from]?.team === entry.team ? walkBlind(map, move).action : move
-		} else if (action.kind === 'wait') {
-			action = { kind: 'wait', tile: action.tile }
-		} else if (action.kind === 'attack') {
-			if (concealedEnemyTiles(map, entry.team).has(action.to)) return { status: 'illegal' }
+
+		for (let played = 0; played < MAX_CPU_TURNS; played++) {
+			const team = onTurn()
+			if (team === null || !ask.cpuTeams?.includes(team)) break
+			const actions = playCpuTurn(map, script, team, teller.step)
+			turns.push({ team, actions, nextTeam: onTurn() })
 		}
-		if (!play({ ...entry, action })) return { status: 'illegal' }
-		return { status: 'legal', action, nextTeam: isOver() ? null : get(gameState).currentTeam }
+		return { status: 'played', turns, told: teller.told() }
 	})
 
-/** The whole turn a computer side plays from here, or null if it isn't `team`'s to play. */
-export const playFogCpuTurn = (
-	room: FogRoom,
-	team: number
-): { actions: SerializedAction[]; nextTeam: number | null } | null =>
-	onFogBoard(room, ({ map, play }) => {
-		for (const past of room.log) {
-			if (isOver()) break
-			play(past)
+const onTurn = (): number | null => (isOver() ? null : get(gameState).currentTeam)
+
+/**
+ * What a wanted action comes to on the real board: a walk stops at an enemy its player
+ * couldn't see. Null for an attack on something they can't.
+ */
+const asItGoes = (map: MapObject, team: number, wanted: SerializedAction) => {
+	if (wanted.kind === 'move') {
+		const { blocked: _claimed, ...move } = wanted
+		return map.layers.units[move.from]?.team === team ? walkBlind(map, move).action : move
+	}
+	if (wanted.kind === 'wait') return { kind: 'wait' as const, tile: wanted.tile }
+	if (wanted.kind === 'attack' && concealedEnemyTiles(map, team).has(wanted.to)) return null
+	return wanted
+}
+
+const playCpuTurn = (
+	map: MapObject,
+	script: ReturnType<typeof parseMapScript>,
+	team: number,
+	step: (entry: LoggedAction) => boolean
+): SerializedAction[] => {
+	const played: SerializedAction[] = []
+	const { turnNumber } = get(gameState)
+	const stillOn = () => onTurn() === team && get(gameState).turnNumber === turnNumber
+	const beaten = () => get(gameState).players.filter((p) => p.hasLost).length
+	openCpuTurn(map, team)
+	for (let done = false; !done && stillOn();) {
+		const before = beaten()
+		// Planned on a copy, so that playing it is watched like anybody else's turn.
+		const board = snapshot(map)
+		if (script) {
+			const { players } = get(gameState)
+			board.map.scheduledSpawns = upcomingSpawns(script, players, team, turnNumber, map.cols)
 		}
-		if (isOver() || get(gameState).currentTeam !== team) return null
-		const script = parseMapScript(map.script)
-		const { players, turnNumber } = get(gameState)
-		if (script) map.scheduledSpawns = upcomingSpawns(script, players, team, turnNumber, map.cols)
-		openCpuTurn(map, team)
-		const actions = runGreedyTurn(map, team, {
+		const plan = simulateGreedyTurn(board, team, {
 			resolve: (action) =>
-				action.kind === 'move' ? walkBlind(map, action) : { action, collided: false },
+				action.kind === 'move' ? walkBlind(board.map, action) : { action, collided: false },
 		})
-		if (isOver()) return { actions, nextTeam: null }
-		play({ action: { kind: 'end-turn' }, team })
-		return {
-			actions: [...actions, { kind: 'end-turn' }],
-			nextTeam: isOver() ? null : get(gameState).currentTeam,
+		done = true
+		for (const action of plan) {
+			step({ team, action, cpu: true })
+			played.push(action)
+			if (!stillOn()) break
+			// A side that fell took its units along: the rest of the plan is out of date.
+			if (beaten() !== before) {
+				done = false
+				break
+			}
 		}
-	})
+	}
+	if (stillOn()) {
+		step({ team, action: { kind: 'end-turn' }, cpu: true })
+		played.push({ kind: 'end-turn' })
+	}
+	return played
+}
+
+/** Plays entries while keeping each side's account of them. */
+const createTeller = (
+	{ map, play, takeShown }: Play,
+	script: ReturnType<typeof parseMapScript>,
+	since: ReadonlyMap<number, number | null>
+) => {
+	const accounts = [...since].map(([team, from]) => ({
+		team,
+		from,
+		view: from === -1 ? viewFor(map, team, script) : null,
+		events: [] as FogEvent[],
+	}))
+	let blocks = takeShown()
+	let last = -1
+	const shownTo = (team: number) => {
+		const show = blocks.map((block) => showable(block, team)).filter((block) => block.length > 0)
+		return show.length ? { show } : {}
+	}
+
+	return {
+		step: (entry: LoggedAction): boolean => {
+			const id = ++last
+			if (isOver()) return false
+			const open = accounts.filter(({ view }) => view)
+			const reads = open.map(({ team }) => watching(map, team, entry))
+			const legal = play(entry)
+			blocks = takeShown()
+			for (const [i, account] of open.entries()) {
+				const { team } = account
+				const view = viewFor(map, team, script)
+				const watched = reads[i]()
+				account.events.push({
+					id,
+					after: id - 1,
+					...(entry.team === team ? { mine: true } : {}),
+					patch: patchBetween(account.view!, view),
+					...(watched ? { play: watched } : {}),
+					...shownTo(team),
+				})
+				account.view = view
+			}
+			for (const account of accounts) {
+				if (account.from === id) account.view = viewFor(map, account.team, script)
+			}
+			return legal
+		},
+		told: () =>
+			new Map(
+				accounts.map(({ team, from, events }) => [
+					team,
+					from === null
+						? [{ id: last, after: last, view: viewFor(map, team, script), ...shownTo(team) }]
+						: events,
+				])
+			),
+	}
+}
 
 /** A still picture of the match as `team` sees it, in the shape asyncPreview.ts draws. */
 export const fogSnapshot = (room: FogRoom, team: number) =>

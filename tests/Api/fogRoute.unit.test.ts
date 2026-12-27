@@ -216,7 +216,7 @@ describe('a computer side', () => {
 		expect(JSON.stringify(body)).not.toMatch(new RegExp(`\\b${HIDDEN}\\b`))
 	})
 
-	it('is picked up by whoever looks next if its turn was never played', async () => {
+	const turnLeftUnplayed = () => {
 		h.tables.game_event = [
 			{
 				session,
@@ -229,6 +229,10 @@ describe('a computer side', () => {
 				ts: 0,
 			},
 		]
+	}
+
+	it('is picked up by whoever looks next if its turn was never played', async () => {
+		turnLeftUnplayed()
 		const [one, two] = await Promise.all([look('ada'), look('ada')])
 		const played = h.tables.game_event.length
 		expect(played).toBe(2)
@@ -239,9 +243,8 @@ describe('a computer side', () => {
 	})
 
 	it('cannot be played by a person', async () => {
-		room().current_turn = 'cpu'
-		h.tables.game_event = []
-		await expect(play('ada', { kind: 'end-turn' }, 0)).rejects.toMatchObject({ status: 403 })
+		turnLeftUnplayed()
+		await expect(play('ada', { kind: 'end-turn' }, 1)).rejects.toMatchObject({ status: 403 })
 	})
 
 	it('hands an async turn on with a fresh clock and an email', async () => {

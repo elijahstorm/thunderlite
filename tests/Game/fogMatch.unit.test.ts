@@ -6,13 +6,7 @@ import { deriveFromData, mapHasher } from '#lib/Map/Editor/mapExporter.ts'
 import { gameState } from '#lib/Engine/gameState.ts'
 import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
 import { concealedEnemyTiles } from '#lib/Engine/visibility.ts'
-import {
-	followFog,
-	hasFog,
-	playFogCpuTurn,
-	resolveFogMove,
-	type FogRoom,
-} from '#lib/Game/fogMatch.ts'
+import { hasFog, runFog, type FogRoom, type FogTurn } from '#lib/Game/fogMatch.ts'
 import { patched, type FogEvent, type FogView } from '#lib/Game/fogView.ts'
 import { createReplay, judgeMatch, onOpenBoard, type LoggedAction } from '#lib/Game/matchVerdict.ts'
 import { terrainData } from '#lib/GameData/terrain.ts'
@@ -49,6 +43,12 @@ const room = (units: Placed[], log: LoggedAction[] = [], extra: object = {}): Fo
 
 const act = (team: number, action: LoggedAction['action']): LoggedAction => ({ team, action })
 const end = (team: number) => act(team, { kind: 'end-turn' })
+const played = (run: ReturnType<typeof runFog>) => {
+	if (run.status !== 'played') throw new Error(run.status)
+	return run
+}
+const followFog = (of: FogRoom, teams: readonly number[], since: number | null) =>
+	played(runFog(of, { since: new Map(teams.map((team) => [team, since])) })).told
 const only = (of: FogRoom, team: number, since: number | null) =>
 	followFog(of, [team], since).get(team)!
 const viewOf = (of: FogRoom, team: number) => only(of, team, null)[0].view!
@@ -76,19 +76,25 @@ const teamsLeft = (of: FogRoom) =>
 		.match.players.filter((p) => !p.hasLost)
 		.map((p) => p.team)
 
+const resolveFogMove = (of: FogRoom, { team, action }: LoggedAction) => {
+	const run = runFog(of, { act: { team: team!, action } })
+	if (run.status !== 'played') return run
+	const [turn] = run.turns
+	return { status: 'legal' as const, action: turn.actions[0], nextTeam: turn.nextTeam }
+}
+
 /** Every side played by the server, `turns` turns long. */
 const selfPlay = (mapHash: string, turns: number): FogRoom => {
 	const log: LoggedAction[] = []
-	const played = { mapHash, seed: 7, log }
-	const teams = viewOf(played, 0).match.players.map((p) => p.team)
-	let team: number | null = viewOf(played, teams[0]).match.currentTeam
+	const match = { mapHash, seed: 7, log }
+	let team: number | null = viewOf(match, 0).match.currentTeam
 	for (let i = 0; i < turns && team !== null; i++) {
-		const turn: ReturnType<typeof playFogCpuTurn> = playFogCpuTurn(played, team)
-		if (!turn) break
-		log.push(...turn.actions.map((action) => ({ team, action, cpu: true })))
+		// One side at a time, so each turn is read back from the log like a real one.
+		const [turn]: FogTurn[] = played(runFog(match, { cpuTeams: [team] })).turns
+		log.push(...turn.actions.map((action) => ({ team: turn.team, action, cpu: true })))
 		team = turn.nextTeam
 	}
-	return played
+	return match
 }
 
 const level = (file: string) => {
@@ -103,30 +109,27 @@ describe('a whole match the server plays', () => {
 	it.each(levels)(
 		'%s: legal, and nobody is told where a hidden unit is',
 		(file) => {
-			const played = selfPlay(level(file), 4)
-			expect(played.log.length).toBeGreaterThan(6)
+			const match = selfPlay(level(file), 4)
+			expect(match.log.length).toBeGreaterThan(6)
 			expect(
 				judgeMatch(
-					played.mapHash,
-					[
-						...played.log,
-						...teamsLeft(played).map((team) => act(team, { kind: 'surrender', team })),
-					],
-					played.seed
+					match.mapHash,
+					[...match.log, ...teamsLeft(match).map((team) => act(team, { kind: 'surrender', team }))],
+					match.seed
 				)
 			).toMatchObject({ status: 'decided', offenders: new Set() })
 
-			const teams = viewOf(played, 0).match.players.map((p) => p.team)
-			const start = { ...played, log: [] }
-			const told = followFog(played, teams, -1)
+			const teams = viewOf(match, 0).match.players.map((p) => p.team)
+			const start = { ...match, log: [] }
+			const told = followFog(match, teams, -1)
 			for (const team of teams) {
 				let view = viewOf(start, team)
 				let hid = 0
 				for (const event of told.get(team)!) {
 					view = patched(view, event.patch!)
 					// Every so often, against the real board: a replay each is slow.
-					if (event.id % 15 !== 0 && event.id !== played.log.length - 1) continue
-					const sofar = { ...played, log: played.log.slice(0, event.id + 1) }
+					if (event.id % 15 !== 0 && event.id !== match.log.length - 1) continue
+					const sofar = { ...match, log: match.log.slice(0, event.id + 1) }
 					const { tiles, hidden } = truth(sofar, team)
 					expect(unitTiles(view)).toEqual(tiles.filter((tile) => !hidden.has(tile)))
 					expect(view.match.acted.filter((tile) => hidden.has(tile))).toEqual([])
@@ -369,7 +372,7 @@ describe('a move into the dark', () => {
 	})
 
 	it('refuses a move out of turn', () => {
-		expect(resolveFogMove(room(units), act(1, { kind: 'end-turn' })).status).toBe('illegal')
+		expect(resolveFogMove(room(units), act(1, { kind: 'end-turn' })).status).toBe('waiting')
 	})
 })
 
@@ -387,14 +390,30 @@ it('leaves the fog of the board on screen alone', () => {
 	fogOfWarEnabled.set(true)
 })
 
-it('plays a computer side only on its own turn', () => {
-	expect(
-		playFogCpuTurn(
-			room([
-				[0, 0],
-				[100, 1],
-			]),
-			1
-		)
-	).toBeNull()
+it('plays each computer side in turn, and stops at a person', () => {
+	const of = room([
+		[0, 0],
+		[100, 1],
+	])
+	expect(played(runFog(of, { cpuTeams: [1] })).turns).toEqual([])
+	const act = { team: 0, action: { kind: 'end-turn' } as const }
+	const { turns, told } = played(runFog(of, { act, cpuTeams: [1], since: new Map([[0, -1]]) }))
+	expect(turns.map((t) => [t.team, t.nextTeam])).toEqual([
+		[0, 1],
+		[1, 0],
+	])
+	expect(told.get(0)).toHaveLength(1 + turns[1].actions.length)
+})
+
+it('lets a side quit at any time, once', () => {
+	const of = room([
+		[0, 0],
+		[100, 1],
+		[70, 2],
+	])
+	const quit = (log: LoggedAction[]) =>
+		runFog({ ...of, log }, { act: act(1, { kind: 'surrender', team: 0 }) as never })
+	const { turns } = played(quit([]))
+	expect(turns).toEqual([{ team: 1, actions: [{ kind: 'surrender', team: 1 }], nextTeam: 0 }])
+	expect(quit([act(1, turns[0].actions[0])]).status).toBe('waiting')
 })
