@@ -81,8 +81,15 @@
 			try {
 				const res = await fetch(`/api/game/${session}/preview`)
 				if (!res.ok) throw new Error('preview fetch failed')
-				const { mapHash, seed, actions, localTeam } = await res.json()
-				const snapshot = await buildAsyncPreview(mapHash, seed, actions, localTeam)
+				const preview = await res.json()
+				const snapshot: AsyncPreviewSnapshot = preview.snapshot
+					? { ...preview.snapshot, visible: new Set(preview.snapshot.visible) }
+					: await buildAsyncPreview(
+							preview.mapHash,
+							preview.seed,
+							preview.actions,
+							preview.localTeam
+						)
 				if (cancelled) return
 				paint(snapshot)
 				status = 'ready'

@@ -1,5 +1,6 @@
 import { error, isHttpError } from '@sveltejs/kit'
 import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { foggedBoard } from '#lib/Game/roomBoard.server.ts'
 import { gameStore } from '#lib/Game/store.server.ts'
 import { notifyAsyncTimeout } from '#lib/Game/asyncNotify.server.ts'
 import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
@@ -32,6 +33,11 @@ export const GET = async ({ url, params, locals }) => {
 		if (cursor && cursor.lastEventId <= since) {
 			return Response.json({ events: [], lastEventId: since, pollAfterMs: pollAfterMs() })
 		}
+	}
+
+	// These are the moves themselves. See /fog for a match that hides them.
+	if (await foggedBoard(session)) {
+		throw error(426, 'This version of the game is out of date. Reload to keep playing.')
 	}
 
 	try {

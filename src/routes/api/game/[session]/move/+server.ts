@@ -12,15 +12,12 @@ import {
 	roomSeed,
 } from '#lib/Game/store.server.ts'
 import { realtime } from '#lib/dontcode/server.ts'
-import {
-	notifyAsyncResignation,
-	notifyAsyncTimeout,
-	notifyAsyncYourTurn,
-} from '#lib/Game/asyncNotify.server.ts'
+import { notifyAsyncTimeout } from '#lib/Game/asyncNotify.server.ts'
+import { settleTurn } from '#lib/Game/asyncTurn.server.ts'
 import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 import { checkTurn, type LoggedAction, type TurnCheck } from '#lib/Game/matchVerdict.ts'
 import { REFUSE_ILLEGAL_MOVES } from '#lib/Game/refusal.ts'
-import { pinnedBoard } from '#lib/Game/roomBoard.server.ts'
+import { foggedBoard, pinnedBoard } from '#lib/Game/roomBoard.server.ts'
 
 /**
  * Ceiling on one relayed batch.
@@ -126,6 +123,10 @@ export const POST = async ({ request, params, locals }) => {
 		throw error(426, 'This version of the game is out of date. Reload to keep playing.')
 	}
 	const clientSeq = rawClientSeq
+	// This relay answers with, and sends out, the moves themselves. See /fog.
+	if (await foggedBoard(session)) {
+		throw error(426, 'This version of the game is out of date. Reload to keep playing.')
+	}
 	// Side effects (turn handover, async clock, emails) can only ever hang off the
 	// last action, since anything mid-batch that could move the turn is refused
 	// above.
@@ -288,47 +289,20 @@ export const POST = async ({ request, params, locals }) => {
 		// in the log.
 		const closed = events.length === toRecord.length
 
-		let turnDeadline: number | null = isAsync ? (room?.turn_deadline ?? null) : null
-		if (closed && isAsync && recorded.kind === 'surrender') {
-			// Settle the room server-side (turn pointer, clock, TTL) and tell the
-			// opponent: in async play they are usually offline, and without this a
-			// surrendered game would sit ticking until they happened to look.
-			const settled = await gameStore.settleAsyncAfterSurrender(session, actor, room)
-			if (settled) {
-				turnDeadline = settled.gameOver
-					? null
-					: ((await gameStore.getRoom(session))?.turn_deadline ?? null)
-				if (settled.gameOver && settled.next) {
-					const actorSeat = seats.find((seat) => seat.userSession === actor)
-					await notifyAsyncResignation({
-						session,
-						eventId: events[events.length - 1]?.id ?? -1,
-						resignedUserAuth: actorSeat?.userAuth ?? null,
-						opponentUserAuth: settled.next.userAuth,
-					})
-				}
-			}
-		}
-		if (closed && recorded.kind === 'end-turn' && members.length > 1) {
-			// The handover itself already landed on the run's row (see `nextTurn`
-			// above). What is left is the async clock and the email.
-			if (isAsync) {
-				// The next player gets the room's full per-turn allowance, and an
-				// email — in async play they are usually offline right now, and the
-				// notification is how they learn the game moved.
-				// The async game list reads the pointer off the room row in bulk, so
-				// async rooms keep the column in step; it rides on the clock's write.
-				turnDeadline = await gameStore.resetTurnDeadline(session, room, nextTurn)
-				const actorSeat = seats.find((seat) => seat.userSession === actor)
-				await notifyAsyncYourTurn({
+		const turnDeadline = closed
+			? await settleTurn({
 					session,
+					room,
+					seats,
+					actor,
+					closing: recorded,
 					eventId: events[events.length - 1]?.id ?? -1,
-					nextUserAuth: handedTo?.userAuth ?? null,
-					opponentAuth: actorSeat?.userAuth ?? null,
-					turnTimeoutMs: clampAsyncTimeout(room?.turn_timeout_ms),
+					nextTurn,
+					handedTo,
 				})
-			}
-		}
+			: isAsync
+				? (room?.turn_deadline ?? null)
+				: null
 
 		// Push the recorded events to everyone in the room, as ONE frame. Best-effort
 		// — the event log above is the source of truth, and after an end-turn the

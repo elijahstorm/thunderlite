@@ -39,7 +39,19 @@ describe('a realtime connection', () => {
 		expect(h.minted[0]).toMatchObject({ channels: ['chat:global', 'dm:me'], publish: [] })
 	})
 
-	it.each(['game:theirs', 'chat:theirs', 'dm:them'])('is refused %s', async (channel) => {
+	it('only listens to what the server tells its own seat', async () => {
+		await connect('game:mine', 'seat:mine:seat')
+		expect(h.minted[0]).toMatchObject({ publish: ['game:mine'] })
+	})
+
+	it.each([
+		'game:theirs',
+		'chat:theirs',
+		'dm:them',
+		'seat:mine:other',
+		'seat:theirs:seat',
+		'seat:mine',
+	])('is refused %s', async (channel) => {
 		await expect(connect(channel)).rejects.toMatchObject({ status: 403 })
 		expect(h.minted).toHaveLength(0)
 	})

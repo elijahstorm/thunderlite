@@ -18,7 +18,7 @@ import {
 	unitSeenByViewer,
 	type ViewerFog,
 } from '#lib/Engine/visibility.ts'
-import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
+import { deriveFromHash, mapHasher } from '#lib/Map/Editor/mapExporter.ts'
 import { createReplay, onOpenBoard, type LoggedAction } from './matchVerdict'
 import { patchBetween, type FogEvent, type FogPlay, type FogView } from './fogView'
 
@@ -37,6 +37,13 @@ export const hasFog = (mapHash: string): boolean => {
 	const blocks = [script.start, ...script.conditions.map((c) => c.events)]
 	for (const round of Object.values(script.turns)) blocks.push(...Object.values(round ?? {}))
 	return blocks.some((events) => events?.some((e) => e.kind === 'fog' && e.on))
+}
+
+/** The board with nobody on it: a player's own view brings the units. */
+export const groundOnly = (mapHash: string): string => {
+	const map = deriveFromHash(mapHash)
+	const units = map.layers.units.map(() => null)
+	return mapHasher({ ...map, script: undefined, layers: { ...map.layers, units } } as MapObject)
 }
 
 type Play = {
@@ -329,15 +336,20 @@ export const playFogCpuTurn = (
 		}
 	})
 
-/** Which tiles `team` can see right now, for a still picture of the match. */
-export const fogSnapshot = (room: FogRoom, team: number): { view: FogView; visible: number[] } =>
+/** A still picture of the match as `team` sees it, in the shape asyncPreview.ts draws. */
+export const fogSnapshot = (room: FogRoom, team: number) =>
 	onFogBoard(room, ({ map, play }) => {
 		for (const past of room.log) {
 			if (isOver()) break
 			play(past)
 		}
+		const { units, buildings, ground } = viewFor(map, team, undefined).board
 		return {
-			view: viewFor(map, team, parseMapScript(map.script)),
+			cols: map.cols,
+			rows: map.rows,
+			ground: ground.map(({ type }) => ({ type })),
+			units,
+			buildings,
 			visible: [...computeTeamVisibility(map, team)],
 		}
 	})

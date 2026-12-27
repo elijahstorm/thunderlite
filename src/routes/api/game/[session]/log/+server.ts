@@ -1,5 +1,6 @@
 import { error, isHttpError } from '@sveltejs/kit'
 import { dev } from '$app/env'
+import { foggedBoard } from '#lib/Game/roomBoard.server.ts'
 import { gameStore } from '#lib/Game/store.server.ts'
 import { storage } from '#lib/dontcode/server.ts'
 import { noteRateLimit } from '#lib/Security/rateLimit.ts'
@@ -82,6 +83,10 @@ export const GET = async ({ params, locals, url }) => {
 	const members = await gameStore.members(session)
 	if (!dev && (members.length === 0 || !members.includes(userSession))) {
 		throw error(403, 'Not a member of this game session')
+	}
+
+	if ((await foggedBoard(session)) && !(await gameStore.matchRecorded(session))) {
+		throw error(403, 'The match is still being played')
 	}
 
 	const limitRaw = Number(url.searchParams.get('limit'))

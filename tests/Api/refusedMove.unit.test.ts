@@ -22,6 +22,7 @@ const has = (row: Row, where: Row = {}) =>
 const rows = (table: string) => (h.tables[table] ??= [])
 
 vi.mock('#lib/Game/refusal.ts', () => ({
+	FOG_ON_SERVER: false,
 	get REFUSE_ILLEGAL_MOVES() {
 		return h.refuse
 	},

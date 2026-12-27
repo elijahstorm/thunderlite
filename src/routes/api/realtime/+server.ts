@@ -12,6 +12,8 @@ import { logToErrorDb } from '#lib/Security/serverLogs.ts'
  *
  * Channel policy:
  *   game:{session} — members of that game room only
+ *   seat:{session}:{userSession} — that member only, and only to listen: what the
+ *                    server tells one side of a fog match (see fogRoom.server.ts)
  *   chat:{session} — members of that game room only (ephemeral group chat)
  *   chat:global    — any signed-in user (presence backbone for "who's online")
  *   dm:{auth}      — a user's own private mailbox; only that user may join it
@@ -34,6 +36,8 @@ const authorizeChannel = async (
 	if (dm) return dm[1] === auth // you may only listen on your own mailbox
 	const room = channel.match(/^(?:game|chat):(.+)$/)
 	if (room) return gameStore.isMember(room[1], userSession)
+	const seat = channel.match(/^seat:([^:]+):(.+)$/)
+	if (seat) return seat[2] === userSession && gameStore.isMember(seat[1], userSession)
 	return false
 }
 

@@ -1,7 +1,8 @@
 import { error, redirect } from '@sveltejs/kit'
 import { logToErrorDb } from '#lib/Security/serverLogs.ts'
-import { pinRoomBoard } from '#lib/Game/roomBoard.server.ts'
+import { foggedBoard, pinRoomBoard } from '#lib/Game/roomBoard.server.ts'
 import { parsePublicKey, type PublicKeyJwk } from '#lib/Security/frameSigning.ts'
+import { groundOnly } from '#lib/Game/fogMatch.ts'
 import { gameStore, roomSeed } from '#lib/Game/store.server.ts'
 import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
 import { teamsFromHash } from '#lib/Game/mapTeams.ts'
@@ -89,7 +90,10 @@ export const loadMatch = async (userSession: string, me: string, session: string
 		if (s.team != null) memberTeams[s.userSession] = s.team
 	}
 
+	const fogged = (await foggedBoard(session)) !== null
+
 	return {
+		fogged,
 		userSession,
 		gameSession: session,
 		seat,
@@ -103,7 +107,7 @@ export const loadMatch = async (userSession: string, me: string, session: string
 		roster,
 		aiTeams,
 		isAiDriver: aiDriver === userSession,
-		mapHash,
+		mapHash: fogged ? groundOnly(mapHash) : mapHash,
 		// Async turn clock, for the in-game countdown chip. The event poll keeps
 		// the deadline fresh after this initial value.
 		asyncGame,
@@ -111,7 +115,8 @@ export const loadMatch = async (userSession: string, me: string, session: string
 		turnTimeoutMs: room.turn_timeout_ms == null ? null : Number(room.turn_timeout_ms),
 		// The room's seed, so every client — including one that rejoins mid-match —
 		// resolves scripted spawns and CPU tie-breaks the same way.
-		seed: roomSeed(room),
+		// In a match that hides its moves nothing is worked out in the browser.
+		seed: fogged ? 0 : roomSeed(room),
 	}
 }
 
