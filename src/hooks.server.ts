@@ -4,6 +4,7 @@ import { env } from '$env/dynamic/private'
 import { auth } from '$lib/dontcode/server'
 import { resolveCachedUser } from '$lib/dontcode/sessionCache'
 import { requestSpend, withRequestSpend } from '$lib/Security/gatewayLedger'
+import { isProtectedRoute } from '$lib/Security/protectedRoutes'
 import { playerFacingCooldownSeconds } from '$lib/Security/rateLimit'
 import { SERVICE_BUSY_HEADER } from '$lib/Security/serviceBusy'
 
@@ -18,28 +19,6 @@ export const handle: Handle = (input) =>
 	withRequestSpend(input.event.route.id ?? input.event.url.pathname, () => handleRequest(input))
 
 const handleRequest: Handle = async ({ event, resolve }) => {
-	const protectedRoutes = [
-		'/onboarding',
-		'/me',
-		'/play',
-		'/games',
-		// `/my/*` (history, maps, friends, settings…) needs the derived game
-		// session too — the dashboard's "games waiting on your move" badge is
-		// counted from it — and a login redirect beats the 403 these pages used
-		// to render for a signed-out visitor. Deriving the session is a local
-		// HMAC, so this costs no gateway calls.
-		'/my',
-		'/make',
-		'/rooms',
-		'/chat',
-		'/api/game',
-		'/api/realtime',
-		'/api/chat',
-		'/api/user',
-		'/api/upload',
-		'/api/pro',
-	]
-
 	// Resolve the signed-in user once per request from the access_token cookie.
 	// Cached per token (see sessionCache) so repeat requests within the TTL skip
 	// the remote auth.me() round-trip, and so a transient backend failure keeps
@@ -66,7 +45,7 @@ const handleRequest: Handle = async ({ event, resolve }) => {
 	// Skip the auth/redirect dance while prerendering: there's no real request
 	// here, accessing `url.search` throws, and the protected pages themselves
 	// are `prerender = false` so nothing reaches the client anyway.
-	if (!building && protectedRoutes.some((url) => event.url.pathname.startsWith(url))) {
+	if (!building && isProtectedRoute(event.route.id)) {
 		if (!event.locals.user) {
 			// Preserve where they were headed (path + query) so /login can send
 			// them back after authenticating. API routes are fetched, not
@@ -128,7 +107,8 @@ const resolveUser = (accessToken: string) => auth.me(accessToken)
  */
 const getUserSession = async (event: RequestEvent): Promise<string> => {
 	const userId = event.locals.user ?? ''
-	const secret = env.DONTCODE_API_KEY ?? 'thunderlite-fallback-secret'
+	const secret = env.DONTCODE_API_KEY
+	if (!secret) throw new Error('DONTCODE_API_KEY is not set')
 	const key = await crypto.subtle.importKey(
 		'raw',
 		new TextEncoder().encode(secret),
