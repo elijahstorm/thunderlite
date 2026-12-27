@@ -197,9 +197,11 @@
 	     rail and the chat docks, so the match can still be read on the rail and
 	     talked about while the report is up. The veil is a button: a tap on the
 	     board puts the report away to look at the final position, and it stays
-	     translucent so the board is visibly still there behind it. -->
+	     translucent so the board is visibly still there behind it. The bottom
+	     padding is the closed chat dock's height: it sits above this layer and
+	     would otherwise take the taps meant for the footer buttons. -->
 	<div
-		class="fixed inset-y-0 left-0 z-30 flex items-center justify-center p-4"
+		class="fixed inset-y-0 left-0 z-30 flex items-center justify-center p-4 pb-24"
 		style="right: {$hudGutter}px"
 		data-testid="stats-screen"
 		transition:fade={{ duration: 140 }}
