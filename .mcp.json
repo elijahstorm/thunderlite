@@ -1,8 +1,8 @@
 {
 	"mcpServers": {
 		"dontcode": {
-			"command": "npx",
-			"args": ["-y", "dontcode", "mcp"]
+			"type": "http",
+			"url": "https://www.dontcode.co/ai"
 		}
 	}
 }
