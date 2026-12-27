@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
 	settled: [] as Record<string, unknown>[],
 	finished: 0,
 	board: '',
+	kept: true,
 }))
 
 vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
@@ -20,7 +21,10 @@ vi.mock('#lib/Notifications/email.server.ts', () => ({
 vi.mock('#lib/Game/matchSettlement.server.ts', () => ({
 	settleOnlineMatch: async (args: Record<string, unknown>) => void h.settled.push(args),
 }))
-vi.mock('#lib/Game/roomBoard.server.ts', () => ({ roomBoard: async () => h.board }))
+vi.mock('#lib/Game/roomBoard.server.ts', () => ({
+	roomBoard: async () => h.board,
+	pinnedBoard: async () => (h.kept ? h.board : null),
+}))
 vi.mock('#lib/Game/store.server.ts', () => ({
 	gameStore: {
 		roster: async () => [
@@ -88,6 +92,7 @@ const claim = (who: 'ada' | 'bob', winner: number | null) =>
 beforeEach(() => {
 	h.log = []
 	h.match = null
+	h.kept = true
 	h.matchRows.length = 0
 	h.settled.length = 0
 	h.finished = 0
@@ -119,7 +124,14 @@ describe('who won an online match', () => {
 		expect(h.settled[0]).toMatchObject({ winnerTeam: 0, rateable: false })
 	})
 
-	it('takes the claim on a scripted map, but never rates it', async () => {
+	it('counts the winner a script decides, whatever they say', async () => {
+		h.board = boardOf('<start>\ndefeat\n</start>')
+		expect(await (await claim('ada', 0)).json()).toMatchObject({ outcome: 'loss' })
+		expect(h.settled[0]).toMatchObject({ winnerTeam: 1, rateable: true })
+	})
+
+	it('takes the claim on a scripted map whose board was never kept, but never rates it', async () => {
+		h.kept = false
 		h.board = boardOf('<start></start>')
 		expect(await (await claim('ada', 0)).json()).toMatchObject({ outcome: 'win' })
 		expect(h.settled[0]).toMatchObject({ winnerTeam: 0, rateable: false })

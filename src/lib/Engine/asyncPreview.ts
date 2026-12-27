@@ -1,6 +1,8 @@
 import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
 import { initGameStateFromMap, resetGameState } from './gameState'
 import { dispatchSerializedAction, type SerializedAction } from './Interactor/serializedAction'
+import { startBoardScript } from '#lib/Campaign/boardScript.ts'
+import { withMatchSeed } from './matchSeed'
 import { computeTeamVisibility } from './visibility'
 
 export interface AsyncPreviewSnapshot {
@@ -36,33 +38,37 @@ const serialized = <T>(fn: () => T): Promise<T> => {
  */
 export const buildAsyncPreview = (
 	mapHash: string,
+	seed: number,
 	actions: SerializedAction[],
 	localTeam: number
 ): Promise<AsyncPreviewSnapshot> =>
-	serialized(() => {
-		const map = deriveFromHash(mapHash)
-		initGameStateFromMap(map)
-		try {
-			for (const action of actions) {
-				// A preview is best-effort: one action the reconstructed board can't
-				// apply shouldn't blank out the whole thumbnail.
-				try {
-					dispatchSerializedAction(map, action)
-				} catch {
-					// skip
+	serialized(() =>
+		withMatchSeed(seed, () => {
+			const map = deriveFromHash(mapHash)
+			initGameStateFromMap(map)
+			try {
+				startBoardScript(map)
+				for (const action of actions) {
+					// A preview is best-effort: one action the reconstructed board can't
+					// apply shouldn't blank out the whole thumbnail.
+					try {
+						dispatchSerializedAction(map, action)
+					} catch {
+						// skip
+					}
 				}
+				return {
+					cols: map.cols,
+					rows: map.rows,
+					ground: map.layers.ground.map((g) => ({ type: g.type })),
+					units: map.layers.units.map((u) =>
+						u ? { type: u.type, team: u.team, health: u.health, hidden: u.hidden } : null
+					),
+					buildings: map.layers.buildings.map((b) => (b ? { type: b.type, team: b.team } : null)),
+					visible: computeTeamVisibility(map, localTeam),
+				}
+			} finally {
+				resetGameState()
 			}
-			return {
-				cols: map.cols,
-				rows: map.rows,
-				ground: map.layers.ground.map((g) => ({ type: g.type })),
-				units: map.layers.units.map((u) =>
-					u ? { type: u.type, team: u.team, health: u.health, hidden: u.hidden } : null
-				),
-				buildings: map.layers.buildings.map((b) => (b ? { type: b.type, team: b.team } : null)),
-				visible: computeTeamVisibility(map, localTeam),
-			}
-		} finally {
-			resetGameState()
-		}
-	})
+		})
+	)

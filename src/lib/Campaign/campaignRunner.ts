@@ -17,7 +17,7 @@
 
 import { unitData } from '#lib/GameData/unit.ts'
 import { buildingData } from '#lib/GameData/building.ts'
-import type { CompareOp, CutsceneEvent, CutsceneScript } from './cutsceneTypes'
+import type { CompareOp, CutsceneEvent, CutsceneScript, TriggerCondition } from './cutsceneTypes'
 import { resolveRandomSpawn } from './randomSpawn'
 
 /** A value that may be produced synchronously or asynchronously. */
@@ -33,6 +33,18 @@ export interface ConditionMap {
 
 const compareCount = (n: number, op: CompareOp, k: number): boolean =>
 	op === '<' ? n < k : op === '<=' ? n <= k : op === '==' ? n === k : op === '>=' ? n >= k : n > k
+
+/** Whether a `<when>` condition is true of the board right now. */
+export const conditionHolds = (condition: TriggerCondition, map: ConditionMap): boolean => {
+	const buildings = condition.layer === 'buildings'
+	const table = buildings ? buildingData : unitData
+	const names = condition.typeNames && new Set(condition.typeNames)
+	const layer = buildings ? map.layers.buildings : map.layers.units
+	const n = layer.filter(
+		(entry) => entry?.team === condition.team && (!names || names.has(table[entry.type]?.name))
+	).length
+	return compareCount(n, condition.op, condition.count)
+}
 
 /**
  * The side-effecting surface the runner drives. Every method may return a
@@ -222,30 +234,9 @@ export const createCampaignRunner = (
 	let finished = false
 	const firedTurns = new Set<string>()
 
-	// Resolve each `<when>` block's type names to indices on its layer (units or
-	// buildings) once, and track whether it has already fired.
-	const conditions = script.conditions.map((block) => {
-		const table = block.condition.layer === 'buildings' ? buildingData : unitData
-		return {
-			...block,
-			typeIdx: block.condition.typeNames
-				? new Set(block.condition.typeNames.map((name) => table.findIndex((e) => e.name === name)))
-				: null,
-			fired: false,
-		}
-	})
-
-	type ResolvedCondition = (typeof conditions)[number]
-	const holds = (c: ResolvedCondition, map: ConditionMap): boolean => {
-		let n = 0
-		const layer = c.condition.layer === 'buildings' ? map.layers.buildings : map.layers.units
-		for (const entry of layer) {
-			if (!entry || entry.team !== c.condition.team) continue
-			if (c.typeIdx && !c.typeIdx.has(entry.type)) continue
-			n++
-		}
-		return compareCount(n, c.condition.op, c.condition.count)
-	}
+	const conditions = script.conditions.map((block) => ({ ...block, fired: false }))
+	const holds = (c: (typeof conditions)[number], map: ConditionMap): boolean =>
+		conditionHolds(c.condition, map)
 
 	return {
 		start: async () => {

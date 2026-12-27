@@ -1,6 +1,8 @@
 import { get } from 'svelte/store'
 import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
 import { gameState, initGameStateFromMap } from '#lib/Engine/gameState.ts'
+import { startBoardScript } from '#lib/Campaign/boardScript.ts'
+import { withMatchSeed } from '#lib/Engine/matchSeed.ts'
 import { applySimulated, withSimulated } from '#lib/Engine/cpuAi/sim.ts'
 import { resolveTeamDefeat } from '#lib/Engine/defeat.ts'
 import { isLegalAction, isOnBoard, newTurnLedger, noteApplied } from '#lib/Engine/legality.ts'
@@ -23,18 +25,26 @@ export type MatchVerdict =
 	| { status: 'decided'; winner: number | null; offenders: ReadonlySet<number> }
 	/** The log stops before anyone has won. */
 	| { status: 'undecided' }
-	/** The log can't settle it: a scripted map changes the board without logging it. */
+	/** The log can't settle it: a scripted map whose seed isn't known. */
 	| { status: 'unverifiable' }
 
-/** The room's board as the match opened, private to one synchronous replay. */
-const openBoard = (mapHash: string) => {
+/**
+ * Run `fn` on the room's board as the match opened, private to one synchronous replay.
+ * Null for a scripted map without a seed: what its script does can't be known.
+ */
+const onOpenBoard = <T>(
+	mapHash: string,
+	seed: number | null,
+	fn: (map: MapObject) => T
+): T | null => {
 	const start = deriveFromHash(mapHash)
-	if (start.script?.trim()) return null
-	return {
+	if (seed === null && start.script?.trim()) return null
+	const board = {
 		map: { ...start, layers: structuredClone(start.layers) } as MapObject,
 		state: get(gameState),
 		smoke: new Map<number, number>(),
 	}
+	return withMatchSeed(seed ?? 0, () => withSimulated(board, fn))
 }
 
 /**
@@ -43,9 +53,20 @@ const openBoard = (mapHash: string) => {
  * it is on both players' boards.
  */
 const createReplay = (map: MapObject) => {
-	initGameStateFromMap(map)
 	const cleared = new Set<number>()
 	const ledger = newTurnLedger()
+	const clearDefeated = () => {
+		if (get(gameState).phase === 'gameOver') return
+		for (const player of get(gameState).players) {
+			if (!player.hasLost || cleared.has(player.team)) continue
+			cleared.add(player.team)
+			resolveTeamDefeat(map, player.team)
+		}
+	}
+
+	initGameStateFromMap(map)
+	startBoardScript(map)
+	clearDefeated()
 
 	return ({ action, team, cpu }: LoggedAction): boolean => {
 		if (!isOnBoard(map, action)) return false
@@ -60,64 +81,59 @@ const createReplay = (map: MapObject) => {
 		} catch {
 			return false
 		}
-		if (get(gameState).phase === 'gameOver') return legal
-		for (const player of get(gameState).players) {
-			if (!player.hasLost || cleared.has(player.team)) continue
-			cleared.add(player.team)
-			resolveTeamDefeat(map, player.team)
-		}
+		clearDefeated()
 		return legal
 	}
 }
 
-export const judgeMatch = (mapHash: string, log: readonly LoggedAction[]): MatchVerdict => {
-	const board = openBoard(mapHash)
-	if (!board) return { status: 'unverifiable' }
-
-	return withSimulated(board, (map): MatchVerdict => {
+export const judgeMatch = (
+	mapHash: string,
+	log: readonly LoggedAction[],
+	seed: number | null = null
+): MatchVerdict =>
+	onOpenBoard(mapHash, seed, (map): MatchVerdict => {
 		const play = createReplay(map)
 		const offenders = new Set<number>()
 		for (const entry of log) {
+			if (get(gameState).phase === 'gameOver') break
 			const onTurn = get(gameState).currentTeam
 			if (!play(entry)) offenders.add(entry.team ?? onTurn)
-			const { phase, winner } = get(gameState)
-			if (phase === 'gameOver') return { status: 'decided', winner: winner ?? null, offenders }
 		}
-		return { status: 'undecided' }
-	})
-}
+		const { phase, winner } = get(gameState)
+		return phase === 'gameOver'
+			? { status: 'decided', winner: winner ?? null, offenders }
+			: { status: 'undecided' }
+	}) ?? { status: 'unverifiable' }
 
 export type TurnCheck =
 	/** `nextTeam`: who the engine says plays after the run, null once the match is over. */
 	| { status: 'legal'; nextTeam: number | null }
 	| { status: 'illegal'; index: number }
-	/** Nothing to judge it by: a scripted map, or a log that disagrees about whose turn it is. */
+	/** Nothing to judge it by: a scripted map without its seed, or a log that disagrees about whose turn it is. */
 	| { status: 'unknown' }
 
 /** Would the rules allow `run` as the next thing to happen in this room? */
 export const checkTurn = (
 	mapHash: string,
 	log: readonly LoggedAction[],
-	run: readonly LoggedAction[]
-): TurnCheck => {
-	const board = openBoard(mapHash)
-	if (!board) return { status: 'unknown' }
-
-	return withSimulated(board, (map): TurnCheck => {
+	run: readonly LoggedAction[],
+	seed: number | null = null
+): TurnCheck =>
+	onOpenBoard(mapHash, seed, (map): TurnCheck => {
 		const play = createReplay(map)
 		const isOver = () => get(gameState).phase === 'gameOver'
 		for (const entry of log) {
+			if (isOver()) break
 			play(entry)
-			if (isOver()) return { status: 'legal', nextTeam: null }
 		}
+		if (isOver()) return { status: 'legal', nextTeam: null }
 		if (run[0]?.team !== get(gameState).currentTeam) return { status: 'unknown' }
 		for (const [index, entry] of run.entries()) {
 			if (!play(entry)) return { status: 'illegal', index }
 			if (isOver()) return { status: 'legal', nextTeam: null }
 		}
 		return { status: 'legal', nextTeam: get(gameState).currentTeam }
-	})
-}
+	}) ?? { status: 'unknown' }
 
 /**
  * Where in a finished log the rules were broken, or null for a map that can't be
@@ -126,21 +142,19 @@ export const checkTurn = (
 export const illegalActions = (
 	mapHash: string,
 	log: readonly LoggedAction[],
+	seed: number | null = null,
 	describe: (map: MapObject, entry: LoggedAction) => string = () => ''
-): { index: number; why: string }[] | null => {
-	const board = openBoard(mapHash)
-	if (!board) return null
-	return withSimulated(board, (map) => {
+): { index: number; why: string }[] | null =>
+	onOpenBoard(mapHash, seed, (map) => {
 		const play = createReplay(map)
 		const found: { index: number; why: string }[] = []
 		for (const [index, entry] of log.entries()) {
+			if (get(gameState).phase === 'gameOver') break
 			const why = describe(map, entry)
 			if (!play(entry)) found.push({ index, why })
-			if (get(gameState).phase === 'gameOver') break
 		}
 		return found
 	})
-}
 
 /**
  * Whether the ladder may move on this verdict. A side that broke the rules can't

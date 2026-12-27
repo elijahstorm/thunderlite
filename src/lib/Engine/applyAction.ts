@@ -16,6 +16,7 @@ import { airLift, landUnload, shipOut, transportLoad } from './modifiers/transpo
 import { buildAdjacent } from './modifiers/builder'
 import { spawnBuiltUnit } from './build'
 import { endTurn } from './turnLoop'
+import { runTurnHook } from './turnHook'
 import { applyWinConditions } from './winConditions'
 import { audioEngine } from '#lib/Audio/audioEngine.ts'
 import { sfxForAction, type SfxAction, type SfxUnitRef } from '#lib/Audio/sfxMap.ts'
@@ -453,6 +454,7 @@ export const applyAction = (
 					stat({ kind: 'capture', team: activeTeam })
 				}
 			})
+			runTurnHook(map)
 			// Sample the board for the results chart, after the incoming side's
 			// Start_Turn income and captures have landed. Live only, like the stats
 			// above, so a replayed log doesn't re-plot points this client never saw.
@@ -476,6 +478,7 @@ export const applyAction = (
 			const after = get(gameState)
 			if (after.phase === 'playing' && after.currentTeam === action.team) {
 				endTurn({ map, silent: opts.simulated })
+				runTurnHook(map)
 			}
 			return
 		}

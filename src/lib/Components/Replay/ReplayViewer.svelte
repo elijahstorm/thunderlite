@@ -5,6 +5,7 @@
 	import MapRender from '#lib/Map/MapRender.svelte'
 	import { rendererStore } from '#lib/Sprites/spriteStore.ts'
 	import { gameState, initGameStateFromMap, resetGameState } from '#lib/Engine/gameState.ts'
+	import { startBoardScript } from '#lib/Campaign/boardScript.ts'
 	import { resetMatchEnd } from '#lib/Engine/matchEnd.ts'
 	import {
 		dispatchSerializedAction,
@@ -169,6 +170,14 @@
 		for (const team of takeNewDefeats()) resolveTeamDefeat(map, team)
 	}
 
+	/** The board as the match opened, its script's opening included. */
+	const openBoard = (): void => {
+		initGameStateFromMap(map)
+		defeatedTeams = new Set<number>()
+		startBoardScript(map)
+		clearDefeatsInstant()
+	}
+
 	const applyInstant = (): void => {
 		dispatchSerializedAction(map, actions[cursor])
 		cursor += 1
@@ -206,8 +215,7 @@
 		if (clamped < cursor) {
 			map.layers = structuredClone(initialLayers)
 			resetMatchEnd()
-			initGameStateFromMap(map)
-			defeatedTeams = new Set<number>()
+			openBoard()
 			cursor = 0
 		}
 		while (cursor < clamped) applyInstant()
@@ -339,7 +347,7 @@
 	// board pages all own this store while mounted (see GameStateManager).
 	untrack(() => {
 		resetMatchEnd()
-		initGameStateFromMap(map)
+		openBoard()
 		buildTimeline()
 	})
 

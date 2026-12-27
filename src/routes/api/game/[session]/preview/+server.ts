@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit'
-import { gameStore } from '#lib/Game/store.server.ts'
+import { gameStore, roomSeed } from '#lib/Game/store.server.ts'
 import { roomBoard } from '#lib/Game/roomBoard.server.ts'
 
 /**
@@ -27,6 +27,7 @@ export const GET = async ({ params, locals }) => {
 
 	return Response.json({
 		mapHash,
+		seed: roomSeed(room),
 		actions: log.events.map((e) => e.action),
 		localTeam: seat.team ?? 0,
 	})

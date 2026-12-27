@@ -5,7 +5,7 @@
 	import { writable } from 'svelte/store'
 	import { onMount } from 'svelte'
 	import type { CutsceneScript } from '#lib/Campaign/cutsceneTypes.ts'
-	import { parseCutsceneScript } from '#lib/Campaign/cutsceneScript.ts'
+	import { parseMapScript } from '#lib/Campaign/boardScript.ts'
 	import { gameState } from '#lib/Engine/gameState.ts'
 	import { viewerTeam, toggleAllThreats, clearThreatOverlay } from '#lib/Engine/threatOverlay.ts'
 
@@ -44,16 +44,7 @@
 
 	// An explicit `campaign` (the campaign-mode level scripts) always wins.
 	// Otherwise fall back to the map's own authored script (editor maps embed
-	// their cutscene DSL in `map.script`), parsing defensively so a malformed
-	// script never bricks the board — it just plays without scripting.
-	const parseMapScript = (source?: string): CutsceneScript | undefined => {
-		if (!source || source.trim() === '') return undefined
-		try {
-			return parseCutsceneScript(source)
-		} catch {
-			return undefined
-		}
-	}
+	// their cutscene DSL in `map.script`).
 	let resolvedCampaign = $derived(campaign ?? parseMapScript(map.script))
 
 	// The threat overlay is drawn from the local player's vantage point — keep the

@@ -15,6 +15,15 @@ This document is the complete reference for the script language.
 
 ---
 
+## Online matches
+
+Online, everything a script does to the board happens at once, the moment the turn
+starts. The dialogue, camera moves and pauses play afterwards and hold nobody up. So
+`wait` between two `add unit` lines paces the campaign, not an online match. Someone who
+reloads sees only what the latest move set off.
+
+The server runs the same script, so these matches are checked and rated like any other.
+
 ## Structure: blocks
 
 A script is a list of **blocks**. Each block fires at a specific moment in the
@@ -223,9 +232,9 @@ Consequences worth knowing:
 
 - A replay or review run at the match's seed reproduces the wave exactly, the
   same way it reproduces every CPU decision.
-- Online, every client resolves the wave off the room's shared seed. This matters:
-  script beats never reach the action log, so clients that disagreed here would
-  fork their boards with nothing to reconcile them.
+- Online, both players and the server resolve the wave off the room's shared seed.
+  Script beats never reach the action log, so a disagreement here would fork the
+  boards.
 - A campaign level resumed with Continue keeps its seed, so the waves still ahead
   are the ones that attempt was going to get. Restart takes a new seed, so a second
   run of the level plays differently.
@@ -272,6 +281,7 @@ defeat
 Immediately ends the match as a defeat for the player and plays the `<lose>`
 block. Takes no arguments. Almost always used inside a `<when>` block to enforce
 a custom failure condition (e.g. losing an escort unit you must keep alive).
+Online, the first side loses, for everyone in the match.
 
 ### `add building` — place a building
 
@@ -417,4 +427,6 @@ funds: team,amount                 adjust team funds (amount may be negative)
 - **Where it's implemented.** Parser: `src/lib/Campaign/cutsceneScript.ts`.
   Event types: `src/lib/Campaign/cutsceneTypes.ts`. Runtime dispatch:
   `src/lib/Campaign/campaignRunner.ts`. Engine-backed effects:
-  `src/lib/Campaign/campaignInterface.ts`.
+  `src/lib/Campaign/campaignInterface.ts`. Online, on the server and in replays:
+  `src/lib/Campaign/boardScript.ts`. What both do to the board:
+  `src/lib/Campaign/scriptEffects.ts`.

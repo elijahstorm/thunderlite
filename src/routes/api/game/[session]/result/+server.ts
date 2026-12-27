@@ -9,7 +9,8 @@ import {
 	type LoggedAction,
 	type MatchVerdict,
 } from '#lib/Game/matchVerdict.ts'
-import { roomBoard } from '#lib/Game/roomBoard.server.ts'
+import { pinnedBoard, roomBoard } from '#lib/Game/roomBoard.server.ts'
+import { resolveMatchSeed } from '#lib/Engine/matchSeed.ts'
 import { notify, profileName, rememberEmail } from '#lib/Notifications/email.server.ts'
 import { matchResult } from '#lib/Notifications/templates.ts'
 
@@ -22,7 +23,7 @@ import { matchResult } from '#lib/Notifications/templates.ts'
  *    is worked out here by replaying the room's event log (see matchVerdict.ts);
  *    the caller's own `winner` is only compared against it. A log that hasn't
  *    reached an end answers 409 `{ pending: true }` and records nothing. Only a
- *    match the log can't settle (a scripted map) still takes the first caller's
+ *    match the log can't settle (a map since deleted) still takes the first caller's
  *    word, and that never moves a rating.
  *  - mode 'hotseat' | 'campaign': there is no shared session, so we record only
  *    the signed-in caller's own row. The `session` path segment is ignored.
@@ -55,12 +56,16 @@ const lockedMatch = (session: string) =>
 const judge = async (
 	session: string,
 	mapId: string | null,
+	storedSeed: number | null,
 	entries: LoggedAction[]
 ): Promise<MatchVerdict> => {
 	if (!mapId) return { status: 'unverifiable' }
-	const board = await roomBoard(session, mapId)
+	// A room from before boards were kept may have run its script the old way.
+	const pinned = await pinnedBoard(session)
+	const seed = pinned ? resolveMatchSeed({ seed: storedSeed, gameSession: session }) : null
+	const board = pinned ?? (await roomBoard(session, mapId))
 	try {
-		return judgeMatch(board, entries)
+		return judgeMatch(board, entries, seed)
 	} catch (msg) {
 		await logToErrorDb(msg, `Could not replay ${session}`)
 		return { status: 'unverifiable' }
@@ -132,7 +137,12 @@ export const POST = async ({ request, params, locals }) => {
 			} else {
 				const summary = await gameStore.logSummary(session)
 				turns = summary.rounds
-				const verdict = await judge(session, room?.map_id ?? null, summary.entries)
+				const verdict = await judge(
+					session,
+					room?.map_id ?? null,
+					room?.seed == null ? null : Number(room.seed),
+					summary.entries
+				)
 				if (verdict.status === 'undecided') {
 					// The deciding turn may still be on its way; the client asks again.
 					return Response.json({ pending: true }, { status: 409 })

@@ -13,8 +13,7 @@
   ([liveReferee](../src/lib/Components/Socket/liveReferee.ts)). It ignores an illegal one and
   the rest of that turn. If a turn it was watching never reaches the log, it reloads onto
   the log.
-- **A check that can't be made** (a scripted map, a match whose starting board was never
-  kept, a failed read) accepts the turn: a server
+- **A check that can't be made** (a match whose starting board was never kept, a failed read) accepts the turn: a server
   problem must never cost an honest player their move.
 - **If a rule turns out to be wrong**, turn refusing off in
   [refusal](../src/lib/Game/refusal.ts): illegal turns are then played, and still logged.
@@ -36,8 +35,9 @@ the players' browsers claim is only compared against it.
 - **The board is the one the match started on** (`game_board`,
   [roomBoard](../src/lib/Game/roomBoard.server.ts)), so saving over a map can't change a
   match being played on it.
-- **Maps with their own script never move ratings.** Script events change the board without
-  reaching the log, so the winner there is still the first player's word.
+- **A map's script is replayed too** ([boardScript](../src/lib/Campaign/boardScript.ts)),
+  off the room's seed, so these matches count. Only one whose starting board was never kept
+  still goes by the first player's word, unrated.
 
 Checks are made on the full board, so a move that relied on seeing through fog is legal here.
 

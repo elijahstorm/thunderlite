@@ -12,6 +12,7 @@
 import { illegalActions, judgeMatch, type LoggedAction } from '#lib/Game/matchVerdict.ts'
 import { get } from 'svelte/store'
 import { gameState, hasTileActed } from '#lib/Engine/gameState.ts'
+import { resolveMatchSeed } from '#lib/Engine/matchSeed.ts'
 import { canAirLift, canShipOut } from '#lib/Engine/modifiers/transport.ts'
 import { unitData } from '#lib/GameData/unit.ts'
 import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
@@ -23,6 +24,7 @@ type Match = {
 	map_id: string | null
 	winner_team: number | null
 	ended_at: string
+	seed: number | string | null
 }
 type Run = {
 	seq: number
@@ -63,16 +65,25 @@ const pages = async <T>(name: string, where: object, key: string): Promise<T[]> 
 const utc = (time: string | null): number =>
 	time ? Date.parse(/Z|[+-]\d\d:?\d\d$/.test(time) ? time : `${time.replace(' ', 'T')}Z`) : 0
 
-const boardOf = async (match: Match, startedAt: number): Promise<string | 'edited' | null> => {
+const boardOf = async (
+	match: Match,
+	startedAt: number
+): Promise<{ board: string; seed: number | null } | 'edited' | null> => {
 	const kept = await table<{ map_data: string }>('game_board')
 		.findFirst({ where: { session: match.session_id } } as never)
 		.catch(() => null)
-	if (kept) return kept.map_data
+	if (kept) {
+		const seed = resolveMatchSeed({
+			seed: match.seed == null ? null : Number(match.seed),
+			gameSession: match.session_id,
+		})
+		return { board: kept.map_data, seed }
+	}
 	const map = await table<{ map_data: string; updated_at: string | null }>('maps').findFirst({
 		where: { public_id: match.map_id },
 	} as never)
 	if (!map) return null
-	return utc(map.updated_at) > startedAt ? 'edited' : map.map_data
+	return utc(map.updated_at) > startedAt ? 'edited' : { board: map.map_data, seed: null }
 }
 
 const unitAt = (map: MapObject, tile: number | undefined): string => {
@@ -108,12 +119,12 @@ const describe = (map: MapObject, { action, team }: LoggedAction): string => {
 const LIFTS_LOGGED_FROM = Date.parse('2026-09-02T15:00:00Z')
 
 /** Puts a missing lift back wherever a unit then moves or unloads as the carrier it became. */
-const restoreLifts = (board: string, log: LoggedAction[]): LoggedAction[] => {
+const restoreLifts = (board: string, seed: number | null, log: LoggedAction[]): LoggedAction[] => {
 	const out = [...log]
 	const tried = new Set<LoggedAction>()
 	for (;;) {
 		const lifts = new Map<LoggedAction, { kind: 'air-lift' | 'ship-out'; tile: number }>()
-		const illegal = illegalActions(board, out, (map, entry) => {
+		const illegal = illegalActions(board, out, seed, (map, entry) => {
 			const { action } = entry
 			const tile =
 				action.kind === 'move'
@@ -177,13 +188,14 @@ for (const match of matches) {
 	await new Promise((done) => setTimeout(done, PACE_MS))
 	try {
 		const { log: recorded, numbered, startedAt } = await logOf(match.session_id!)
-		const board = recorded.length ? await boardOf(match, startedAt) : null
+		const found = recorded.length ? await boardOf(match, startedAt) : null
 		if (recorded.length === 0) count(skipped, 'no moves kept')
-		else if (!board) count(skipped, 'map deleted')
-		else if (board === 'edited') count(skipped, 'map edited since')
+		else if (!found) count(skipped, 'map deleted')
+		else if (found === 'edited') count(skipped, 'map edited since')
 		else {
-			const log = startedAt < LIFTS_LOGGED_FROM ? restoreLifts(board, recorded) : recorded
-			const illegal = illegalActions(board, log, why ? describe : undefined)
+			const { board, seed } = found
+			const log = startedAt < LIFTS_LOGGED_FROM ? restoreLifts(board, seed, recorded) : recorded
+			const illegal = illegalActions(board, log, seed, why ? describe : undefined)
 			if (!illegal) {
 				count(skipped, 'map has a script')
 				continue
@@ -206,7 +218,7 @@ for (const match of matches) {
 					}
 				}
 			}
-			const verdict = judgeMatch(board, log)
+			const verdict = judgeMatch(board, log, seed)
 			if (verdict.status === 'decided' && verdict.winner !== match.winner_team) {
 				winners.push(`#${match.id}: recorded ${match.winner_team}, log says ${verdict.winner}`)
 			}

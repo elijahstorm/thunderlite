@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mapHasher } from '#lib/Map/Editor/mapExporter.ts'
+import { deriveFromHash, mapHasher } from '#lib/Map/Editor/mapExporter.ts'
 import { terrainData } from '#lib/GameData/terrain.ts'
 import { unitData } from '#lib/GameData/unit.ts'
 import { buildingData } from '#lib/GameData/building.ts'
@@ -126,6 +126,29 @@ describe('relaying a turn', () => {
 		h.tables.game_board = []
 		const { status } = await play('ada', [{ kind: 'move', from: 0, to: 60 }], 0, 'unkept')
 		expect(status).toBe(200)
+	})
+
+	it("knows where the room's own roll put a unit", async () => {
+		const tiles = [2, 3, 4, 5, 6]
+		const at = tiles.map((x) => `${x},3`).join('|')
+		const map = deriveFromHash(h.tables.game_board[0].map_data as string)
+		map.script = `<start>\nrandom unit: 0,"Strike Commando" @ ${at}\n</start>`
+		const landedBySeed: number[] = []
+		for (let seed = 1; seed <= 6; seed++) {
+			const landed: number[] = []
+			for (const x of tiles) {
+				const session = `rolled-${seed}-${x}`
+				h.tables.game_board = [{ session, map_data: mapHasher(map) }]
+				h.tables.game_event = []
+				Object.assign(h.tables.game_room[0], { session, seed })
+				for (const seat of h.tables.game_member) seat.session = session
+				const walk = { kind: 'move', from: 24 + x, to: 32 + x }
+				if ((await play('ada', [walk], 0, session)).status === 200) landed.push(x)
+			}
+			expect(landed).toHaveLength(1)
+			landedBySeed.push(landed[0])
+		}
+		expect(new Set(landedBySeed).size).toBeGreaterThan(1)
 	})
 
 	it('still answers a turn sent again after the next player has moved', async () => {

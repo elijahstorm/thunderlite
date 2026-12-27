@@ -9,6 +9,7 @@ import {
 	MAX_RUN_ACTIONS,
 	OutOfOrderEventError,
 	PartialAppendError,
+	roomSeed,
 } from '#lib/Game/store.server.ts'
 import { realtime } from '#lib/dontcode/server.ts'
 import {
@@ -75,12 +76,13 @@ const spansTurnHandover = (actions: SerializedAction[]): boolean => {
 const checkAgainstRules = async (
 	session: string,
 	log: LoggedAction[],
-	run: LoggedAction[]
+	run: LoggedAction[],
+	seed: number
 ): Promise<TurnCheck> => {
 	try {
 		// Never the map as it is now: an edit since would make honest moves look illegal.
 		const board = await pinnedBoard(session)
-		return board ? checkTurn(board, log, run) : { status: 'unknown' }
+		return board ? checkTurn(board, log, run, seed) : { status: 'unknown' }
 	} catch (msg) {
 		await logToErrorDb(msg, `Could not check a turn in ${session}`)
 		return { status: 'unknown' }
@@ -228,7 +230,8 @@ export const POST = async ({ request, params, locals }) => {
 			check = await checkAgainstRules(
 				session,
 				gameStore.asLogged(seats, history.events),
-				actions.map((action) => ({ action, team: seat?.team ?? null, cpu: seat?.isAi }))
+				actions.map((action) => ({ action, team: seat?.team ?? null, cpu: seat?.isAi })),
+				roomSeed(room)
 			)
 			// The stress harness plays made-up moves.
 			const madeUp = dev && request.headers.has('x-stress-user')

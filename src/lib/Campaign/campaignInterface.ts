@@ -23,9 +23,8 @@ import { invalidateThreatOverlay } from '#lib/Engine/threatOverlay.ts'
 import { beginMaterialize } from '#lib/Engine/materialize.ts'
 import { beginScriptedMutation, endScriptedMutation } from './scriptGate'
 import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
-import { runModifiers } from '#lib/Engine/modifiers/index.ts'
-import { validTerrain } from '#lib/Engine/Interactor/Pathing/movement.ts'
 import { applyWinConditions } from '#lib/Engine/winConditions.ts'
+import { destroyUnit, hurtUnit, landUnit, reshapeGround } from './scriptEffects'
 import { showDialogue, resetDialogueSkip } from './dialogueStore'
 import { setSpeakerColorOverride, resetSpeakerColors } from './speakerColors'
 import type { CampaignInterface } from './campaignRunner'
@@ -87,20 +86,7 @@ export const createCampaignInterface = (config: CampaignInterfaceConfig): Campai
 		repaintSignal.update((n) => n + 1)
 	}
 
-	// Destroy the unit on `tile`, mirroring the engine death path
-	// (applyAction.reduceHealth): play the explosion overlay, clear the tile, then
-	// run Death modifiers. Shared by the scripted `kill`, the spawn ambush and the
-	// terrain-flood drowning so all three read as a real kill, not a silent vanish.
-	// Callers re-check win conditions after (a death can end the match).
-	const destroyUnitAt = (tile: number, unit: UnitObject): void => {
-		void animateExplosion(map, tile)
-		map.layers.units[tile] = null
-		// A scripted death never runs through an action, so nothing else tells the
-		// enemy-range overlay the board moved — without this it keeps painting the
-		// dead unit's reach (see threatOverlay.invalidateThreatOverlay).
-		invalidateThreatOverlay()
-		runModifiers(unit, 'Death', { kind: 'unit', tile, state: get(gameState), map })
-	}
+	const explode = (tile: number): void => void animateExplosion(map, tile)
 
 	return {
 		// Each block starts fresh: a Skip in the previous block must not silence this one.
@@ -134,28 +120,7 @@ export const createCampaignInterface = (config: CampaignInterfaceConfig): Campai
 			const type = unitTypeByName(unit)
 			if (type < 0) return
 			const tile = tileFor(map, x, y)
-			const incoming: UnitObject = {
-				type,
-				state: 0,
-				team,
-				health: unitData[type].health,
-			}
-			// The arriving unit has to be able to stand here. Terrain it can't survive
-			// on (a land unit dropped onto sea) forfeits the reinforcement outright —
-			// the telegraph still warns of it, but nothing lands. This never strands a
-			// unit in an illegal tile the way the old unconditional placement could.
-			const ground = map.layers.ground[tile]
-			if (!ground || !validTerrain(ground, incoming)) return
-			const occupant = map.layers.units[tile]
-			if (occupant) {
-				// The owner's own unit still parked here blocks the drop and forfeits it
-				// (they had a turn's warning to clear the tile). An enemy sitting on it
-				// gets no such warning — the arrival ambushes it: run the engine death
-				// path first, then land on the freed tile.
-				if (occupant.team === team) return
-				destroyUnitAt(tile, occupant)
-			}
-			map.layers.units[tile] = incoming
+			if (!landUnit(map, team, type, tile, explode)) return
 			// Same as a scripted kill: the arrival is invisible to `gameState`, so the
 			// threat overlay has to be told the units layer changed under it.
 			invalidateThreatOverlay()
@@ -171,19 +136,15 @@ export const createCampaignInterface = (config: CampaignInterfaceConfig): Campai
 
 		kill: (x, y) => {
 			const tile = tileFor(map, x, y)
-			const unit = map.layers.units[tile]
-			if (!unit) return
-			destroyUnitAt(tile, unit)
+			if (!map.layers.units[tile]) return
+			destroyUnit(map, tile, explode)
+			// Nothing else tells the enemy-range overlay the board moved.
+			invalidateThreatOverlay()
 			applyWinConditions(map)
 		},
 
 		hurt: (x, y, health) => {
-			const unit = map.layers.units[tileFor(map, x, y)]
-			if (!unit) return
-			// Injure only — clamp into [1, max] so a script can batter a unit into
-			// fodder without destroying it (use `kill` for that).
-			const max = unitData[unit.type]?.health ?? health
-			unit.health = Math.max(1, Math.min(max, Math.round(health)))
+			hurtUnit(map, tileFor(map, x, y), health)
 		},
 
 		setTerrain: (terrain, x, y) => {
@@ -200,17 +161,7 @@ export const createCampaignInterface = (config: CampaignInterfaceConfig): Campai
 			beginScriptedMutation()
 			beginMaterialize(tile, 'terrain', {
 				onReveal: () => {
-					const ground: GroundObject = { type, state: 0 }
-					map.layers.ground[tile] = ground
-					// Natural-disaster rule: a unit the reshaped tile can no longer hold (a
-					// tank left standing where new sea appears) is drowned/crushed on the
-					// spot, no warning. Reuse the engine death path so Death modifiers and
-					// win conditions fire exactly as a combat kill would.
-					const occupant = map.layers.units[tile]
-					if (occupant && !validTerrain(ground, occupant)) {
-						destroyUnitAt(tile, occupant)
-						applyWinConditions(map)
-					}
+					if (reshapeGround(map, type, tile, explode)) applyWinConditions(map)
 					// Reshaped ground changes what units can drive over, and so the reach
 					// painted around them.
 					invalidateThreatOverlay()

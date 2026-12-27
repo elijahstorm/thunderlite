@@ -11,6 +11,7 @@
 		type GameEvent,
 		type SerializedAction,
 	} from '#lib/Engine/Interactor/serializedAction.ts'
+	import { asPlayedMove, openStage } from '#lib/Campaign/boardScript.ts'
 	import { animateRemoteAction } from '#lib/Engine/remoteAnimate.ts'
 	import { createEventQueue, type QueuedEvent } from './eventQueue'
 	import { createPushBuffer } from './pushBuffer'
@@ -370,7 +371,9 @@
 			if (refusesLive(action, entry)) return void refusedEntries.add(entry)
 			applyingHistory = !entry.live
 			try {
-				dispatchSerializedAction(map()!, action)
+				const apply = () => dispatchSerializedAction(map()!, action)
+				if (entry.live) apply()
+				else asPlayedMove(map()!, apply)
 			} finally {
 				applyingHistory = false
 			}
@@ -1453,6 +1456,8 @@
 			// event applies without awaiting, so the whole backlog is on the board by
 			// the time this resolves — the veil can come off in the same tick.
 			endHydration()
+			const board = map()
+			if (board) openStage(board)
 			pollTimer = setInterval(pollTimerTick, POLL_INTERVAL)
 		})
 		void connectRealtime()

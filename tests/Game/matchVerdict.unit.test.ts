@@ -148,7 +148,7 @@ describe('who won', () => {
 		expect(judgeMatch(duel(5), [])).toEqual({ status: 'undecided' })
 	})
 
-	it("can't be told on a map with its own script", () => {
+	it("can't be told on a scripted map whose seed isn't known", () => {
 		const hash = mapHasher(board({ units: [[0, TROOPER, 0]], script: '<start></start>' }))
 		expect(judgeMatch(hash, [])).toEqual({ status: 'unverifiable' })
 	})

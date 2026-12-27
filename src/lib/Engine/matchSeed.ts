@@ -136,6 +136,17 @@ export const setMatchSeed = (seed: number): number => {
 /** The seed this match is being played under (0 before one is installed). */
 export const currentMatchSeed = (): number => current
 
+/** Run `fn` as part of another match, leaving this one's seed in place afterwards. */
+export const withMatchSeed = <T>(seed: number, fn: () => T): T => {
+	const previous = current
+	setMatchSeed(seed)
+	try {
+		return fn()
+	} finally {
+		setMatchSeed(previous)
+	}
+}
+
 /** Resolve and install in one step. Returns the installed seed. */
 export const beginMatchWithSeed = (source: MatchSeedSource): number =>
 	setMatchSeed(resolveMatchSeed(source))

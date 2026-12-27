@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte'
+	import { onDestroy, onMount, untrack } from 'svelte'
 	import { goto } from '$app/navigation'
 	import type { socketSelect } from '#lib/Components/Socket/socket.ts'
 	import { gameState, initGameStateFromMap } from './gameState'
@@ -35,6 +35,8 @@
 	import StatsScreen from './HUD/StatsScreen.svelte'
 	import TurnTransition from './HUD/TurnTransition.svelte'
 	import { turnTransitionActive } from './HUD/turnTransitionStore'
+	import { dialogueState } from '#lib/Campaign/dialogueStore.ts'
+	import { startBoardScript } from '#lib/Campaign/boardScript.ts'
 	import { campaignScriptActive } from '#lib/Campaign/scriptGate.ts'
 	import { syncLocked } from './desync'
 
@@ -173,6 +175,7 @@
 			// replays identically. A campaign resume re-installs the saved seed once the
 			// player picks Continue (see Game.svelte) — this is the fresh-start value.
 			beginMatchWithSeed({ seed, gameSession })
+			if (isMultiplayer) startBoardScript(map, { live: true })
 			// F3 weather → env ambience: loop the matching track while sky weather is
 			// on the board, stop it otherwise. Idempotent (no-op when unchanged), so
 			// re-renders and replayed states never restack the loop.
@@ -388,6 +391,7 @@
 		resetMatchStats()
 		recordTimelineStart(map)
 		resetDevLog(localTeam)
+		if (isMultiplayer) startBoardScript(map, { live: true })
 	}
 
 	// `$turnTransitionActive` is part of the key so the CPU only starts thinking
@@ -538,6 +542,14 @@
 					? Date.now() + (myOnlineTurn ? TURN_TIMEOUT_MS : AI_STALL_TIMEOUT_MS)
 					: 0
 		}
+	})
+
+	// Reading a script's dialogue isn't idling: each new line restarts the clock.
+	$effect(() => {
+		if (!$dialogueState.active) return
+		untrack(() => {
+			if (myOnlineTurn) turnExpiresAt = Date.now() + TURN_TIMEOUT_MS
+		})
 	})
 
 	// Music director: keyed to game phase. In single-player every opponent is a

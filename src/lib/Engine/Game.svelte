@@ -12,7 +12,8 @@
 	import { gameState } from './gameState'
 	import { onMatchEnd } from './matchEnd'
 	import { outgoingActions } from './outgoingActions'
-	import { createCampaignRunner } from '#lib/Campaign/campaignRunner.ts'
+	import { listenToScript, showable } from '#lib/Campaign/boardScript.ts'
+	import { createCampaignRunner, runCutsceneEvents } from '#lib/Campaign/campaignRunner.ts'
 	import { createCampaignInterface } from '#lib/Campaign/campaignInterface.ts'
 	import { upcomingSpawns } from '#lib/Campaign/spawnTelegraph.ts'
 	import { repaintSignal } from '#lib/Engine/Animator/animator.ts'
@@ -33,7 +34,7 @@
 	} from '#lib/Campaign/campaignSave.ts'
 	import Dialogue from '#lib/Campaign/Dialogue.svelte'
 	import ResumePrompt from '#lib/Campaign/ResumePrompt.svelte'
-	import type { CutsceneScript } from '#lib/Campaign/cutsceneTypes.ts'
+	import type { CutsceneEvent, CutsceneScript } from '#lib/Campaign/cutsceneTypes.ts'
 
 	interface Props {
 		map: MapObject
@@ -177,7 +178,41 @@
 		// the minimap from spawning a second resume prompt / raising the freeze gate.
 		if (!campaign) return
 
-		const runner = createCampaignRunner(campaign, createCampaignInterface({ map }))
+		const iface = createCampaignInterface({ map })
+		const telegraph = () => {
+			const { players, currentTeam, turnNumber } = get(gameState)
+			map.scheduledSpawns = upcomingSpawns(campaign, players, currentTeam, turnNumber, map.cols)
+			repaintSignal.update((n) => n + 1)
+		}
+
+		// Online, the script has already changed the board (see boardScript). Only its
+		// dialogue and camera are left to play, and nobody has to wait for them.
+		let playing: Promise<void> = Promise.resolve()
+		const show = (events: CutsceneEvent[]) => {
+			playing = playing.then(() => runCutsceneEvents(events, iface)).catch(() => {})
+		}
+		const offScript = listenToScript(map, show)
+		if (offScript) {
+			let turn = ''
+			const offState = gameState.subscribe((state) => {
+				const now = `${state.turnNumber}:${state.currentTeam}`
+				if (now === turn) return
+				turn = now
+				telegraph()
+			})
+			const offEnd = onMatchEnd((result) => {
+				const won = result.players.find((p) => p.isLocal)?.outcome === 'win'
+				show(showable(won ? campaign.win : campaign.lose))
+			})
+			return () => {
+				offScript()
+				offState()
+				offEnd()
+				resetScriptGate()
+			}
+		}
+
+		const runner = createCampaignRunner(campaign, iface)
 
 		// Mid-match save/resume is keyed by campaign level id. It stays null for editor
 		// maps that merely embed a script (`map.script`) — those get scripting but no
@@ -235,14 +270,7 @@
 					// indicator (owner-only marker + CPU planning); the spawns still fire
 					// when their own turn block runs. Recomputed on every side-turn so a
 					// team eliminated mid-match, or a spawn that just landed, drops out.
-					map.scheduledSpawns = upcomingSpawns(
-						campaign,
-						state.players,
-						team,
-						state.turnNumber,
-						map.cols
-					)
-					repaintSignal.update((n) => n + 1)
+					telegraph()
 					void (async () => {
 						await runGated(campaign.turns[round]?.[team], () => runner.enterTurn(round, team))
 						// After the side-turn block, fire any `<when>` triggers whose condition
