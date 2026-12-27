@@ -62,6 +62,21 @@ const proUrl = link('/my/pro')
 
 const prefsFooter = `\n\n---\n\nYou can change which emails you get from [Settings](${siteUrl}/my/settings) in ThunderLite.`
 
+/** One line of a player's own words, for a subject. */
+const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * A player's own words, for a body. Escaped so a name or message cannot put its
+ * own link or heading in an email that comes from us.
+ */
+const quoted = (text: string): string =>
+	oneLine(text)
+		.replace(/[\\`*_[\]()<>~|@&]/g, '\\$&')
+		.replace(/:\/\//g, '\\://')
+		.replace(/www\./gi, (www) => `${www.slice(0, -1)}\\.`)
+		.replace(/^[#+=-]/, '\\$&')
+		.replace(/^(\d+)([.)])/, '$1\\$2')
+
 const formatDate = (iso: string | null): string =>
 	iso
 		? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -110,28 +125,28 @@ Your **${amountLabel}** donation to ThunderLite went through.
 // ── Social / inbox ───────────────────────────────────────────────────────────
 
 export const friendRequest = (fromName: string, fromAuth: string): EmailContent => ({
-	subject: `${fromName} sent you a friend request`,
+	subject: `${oneLine(fromName)} sent you a friend request`,
 	markdownText: `# New friend request
 
-**[${fromName}](${profileUrl(fromAuth)})** wants to be friends on ThunderLite.
+**[${quoted(fromName)}](${profileUrl(fromAuth)})** wants to be friends on ThunderLite.
 
 [Accept or ignore the request](${friendsUrl})${prefsFooter}`,
 })
 
 export const friendAccepted = (fromName: string, fromAuth: string): EmailContent => ({
-	subject: `${fromName} accepted your friend request`,
+	subject: `${oneLine(fromName)} accepted your friend request`,
 	markdownText: `# You are friends now
 
-**[${fromName}](${profileUrl(fromAuth)})** accepted your friend request on ThunderLite.
+**[${quoted(fromName)}](${profileUrl(fromAuth)})** accepted your friend request on ThunderLite.
 
 [Send them a message](${chatUrl(fromAuth)}) or [open your friends list](${friendsUrl})${prefsFooter}`,
 })
 
 export const newMessage = (fromName: string, preview: string, fromAuth: string): EmailContent => ({
-	subject: `New message from ${fromName}`,
-	markdownText: `# ${fromName} sent you a message
+	subject: `New message from ${oneLine(fromName)}`,
+	markdownText: `# ${quoted(fromName)} sent you a message
 
-> ${preview}
+> ${quoted(preview)}
 
 [Open the conversation](${chatUrl(fromAuth)})${prefsFooter}`,
 })
@@ -143,7 +158,7 @@ export const matchResult = (
 	opponentName: string | null,
 	matchId: number | string
 ): EmailContent => {
-	const vs = opponentName ? ` against ${opponentName}` : ''
+	const vs = opponentName ? ` against ${quoted(opponentName)}` : ''
 	const headline =
 		outcome === 'win' ? 'Victory!' : outcome === 'loss' ? 'Hard-fought loss' : 'It ended in a draw'
 	const line =
@@ -173,7 +188,7 @@ export const asyncYourTurn = (
 	subject: 'Your move in your async ThunderLite match',
 	markdownText: `# Your move
 
-${opponentName ? `**${opponentName}** finished their turn. ` : ''}You have **${timeLabel}** on the clock.
+${opponentName ? `**${quoted(opponentName)}** finished their turn. ` : ''}You have **${timeLabel}** on the clock.
 
 [Take your turn](${playUrl(session)}) or [see every game you have going](${gamesUrl})${prefsFooter}`,
 })
@@ -186,7 +201,7 @@ export const asyncAutoResigned = (
 	subject: 'Your async match timed out',
 	markdownText: `# Out of time
 
-Your turn clock of **${timeLabel}** ran out, so your async ThunderLite match${opponentName ? ` against **${opponentName}**` : ''} was resigned automatically.
+Your turn clock of **${timeLabel}** ran out, so your async ThunderLite match${opponentName ? ` against **${quoted(opponentName)}**` : ''} was resigned automatically.
 
 [Look back at your match history](${historyUrl})${prefsFooter}`,
 })
@@ -199,7 +214,7 @@ export const asyncOpponentResigned = (
 	subject: 'Your opponent resigned your async match',
 	markdownText: `# Victory by resignation
 
-${opponentName ? `**${opponentName}**` : 'Your opponent'} resigned your async ThunderLite match, so the win is yours.
+${opponentName ? `**${quoted(opponentName)}**` : 'Your opponent'} resigned your async ThunderLite match, so the win is yours.
 
 [See the final board](${roomUrl(session)}) or [start a rematch](${roomsUrl}).${prefsFooter}`,
 })
@@ -212,7 +227,7 @@ export const asyncOpponentTimedOut = (
 	subject: 'You won your async match on time',
 	markdownText: `# Victory on time
 
-${opponentName ? `**${opponentName}**` : 'Your opponent'} ran out of time in your async ThunderLite match, so the win is yours.
+${opponentName ? `**${quoted(opponentName)}**` : 'Your opponent'} ran out of time in your async ThunderLite match, so the win is yours.
 
 [See the final board](${roomUrl(session)}) or [start a rematch](${roomsUrl}).${prefsFooter}`,
 })
