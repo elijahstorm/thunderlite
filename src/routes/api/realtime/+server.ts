@@ -67,6 +67,11 @@ export const POST = async ({ request, locals }) => {
 	try {
 		const token = await realtime.mintToken({
 			channels,
+			// Players send live moves and match chat themselves. Global chat and
+			// mailboxes are sent by the server, which checks who is writing.
+			publish: channels.filter(
+				(channel) => /^(?:game|chat):/.test(channel) && channel !== 'chat:global'
+			),
 			identity,
 			ttl: TOKEN_TTL_SECONDS,
 		})

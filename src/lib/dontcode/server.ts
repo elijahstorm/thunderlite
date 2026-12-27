@@ -428,9 +428,10 @@ export interface RealtimeToken {
 }
 
 export const realtime = {
-	/** Mint a connection token scoped to `channels` for one browser session. */
+	/** A connection token for one browser: hears `channels`, sends only to `publish`. */
 	mintToken(input: {
 		channels: string[]
+		publish: string[]
 		identity?: string
 		ttl?: number
 	}): Promise<RealtimeToken> {
