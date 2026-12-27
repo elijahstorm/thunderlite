@@ -4,10 +4,12 @@ import { db, realtime } from '$lib/dontcode/server'
 import { notify, profileName, rememberEmail } from '$lib/Notifications/email.server'
 import { newMessage } from '$lib/Notifications/templates'
 import { getBlockState } from '$lib/Database/Relationships/blocking'
+import { MAX_MESSAGE_CHARS } from '$lib/Database/validators'
 
 export const POST = async ({ params, request, locals }) => {
 	const message = (await request.formData()).get('chat-input')?.toString()
 	if (!message) return json({ status: 'no message' })
+	if (message.length > MAX_MESSAGE_CHARS) return json({ status: 'too long' })
 	const { userAuth } = params
 	const source = locals.user
 	const target = userAuth

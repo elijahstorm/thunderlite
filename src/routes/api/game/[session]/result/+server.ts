@@ -64,7 +64,7 @@ export const POST = async ({ request, params, locals }) => {
 		throw error(400, 'Invalid mode')
 	}
 
-	const team = asTeam(body.team)
+	let team = asTeam(body.team)
 	if (team === null) throw error(400, 'Invalid team')
 
 	// The caller's own round count. Only ever a FALLBACK online (see below): it is
@@ -82,10 +82,10 @@ export const POST = async ({ request, params, locals }) => {
 		let turns = claimedTurns
 
 		if (mode === 'online') {
-			const members = await gameStore.members(session)
-			if (members.length === 0 || !members.includes(userSession)) {
-				throw error(403, 'Not a member of this game session')
-			}
+			const seat = (await gameStore.roster(session)).find((m) => m.userSession === userSession)
+			if (!seat) throw error(403, 'Not a member of this game session')
+			// The seat's own team wins over the claimed one, which decides who won.
+			if (seat.team !== null) team = seat.team
 
 			// The played map, read from the room row (which outlives its logical
 			// TTL) and pinned onto the match so the replay viewer can rebuild the

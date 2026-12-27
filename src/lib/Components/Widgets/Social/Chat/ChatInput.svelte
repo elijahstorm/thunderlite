@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms'
 	import { addToast } from 'as-toast'
+	import { MAX_MESSAGE_CHARS } from '$lib/Database/validators'
 
 	interface Props {
 		target: string
@@ -41,6 +42,7 @@
 		type="text"
 		placeholder="Write a message…"
 		autocomplete="off"
+		maxlength={MAX_MESSAGE_CHARS}
 		class="flex-1 rounded-full bg-muted px-4 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
 	/>
 	<button

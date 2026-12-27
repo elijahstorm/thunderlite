@@ -1,3 +1,6 @@
+/** The longest chat message a player can send. */
+export const MAX_MESSAGE_CHARS = 1000
+
 export const validate = (data: FormData, validators: { [key: string]: string }) => {
 	const errors: { [key: string]: string[] } = {}
 	const validated: { [key: string]: unknown } = {}
