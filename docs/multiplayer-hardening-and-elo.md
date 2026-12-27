@@ -1,7 +1,7 @@
 # Multiplayer Hardening & Ranked ELO — Plan
 
 > Status: ratings are live, and the server **refuses illegal moves** and **decides who won**
-> (both below). They replace Phase 1. Server-side fog (Phase 3) is not built.
+> (both below). They replace Phase 1. Phase 3 is built too: see "Matches with fog".
 
 ## How an illegal move is refused
 
@@ -39,7 +39,32 @@ the players' browsers claim is only compared against it.
   off the room's seed, so these matches count. Only one whose starting board was never kept
   still goes by the first player's word, unrated.
 
-Checks are made on the full board, so a move that relied on seeing through fog is legal here.
+## Matches with fog
+
+The server runs these. A player's browser is only ever sent what their side can see, so
+there is nothing hidden in it to find. It covers maps that start with fog or
+whose script turns it on, decided when the match opens (`game_board.fogged`).
+
+- **One route**, [fog](../src/routes/api/game/[session]/fog/+server.ts), takes a player's
+  move and answers with what they saw. The log, the event feed, the map's units and the seed
+  are closed to players until the match has been recorded.
+- **What a side sees** comes from replaying the log
+  ([fogMatch](../src/lib/Game/fogMatch.ts)) with the same visibility rules the board draws
+  with. A walk that bumps into a hidden enemy is stopped by the server, so the browser waits
+  for the answer before a unit sets off.
+- **An action nobody saw is still sent, empty**, so a player can count hidden actions but
+  not tell what they were.
+- **Other players' news** goes over a channel only that player may join (`seat:`), and
+  polling carries the match without it.
+- **Computer sides** are played by the server, in the request that hands them the turn.
+- **A side that is out** watches the rest of the match with nothing hidden.
+- **The browser half** is [FogSocket](../src/lib/Components/Socket/FogSocket.svelte), over
+  [fogLink](../src/lib/Components/Socket/fogLink.ts) (the conversation with the server) and
+  [fogBoard](../src/lib/Components/Socket/fogBoard.ts) (putting a view on the board).
+- **To go back**, turn `FOG_ON_SERVER` off in [refusal](../src/lib/Game/refusal.ts). Matches
+  being played carry on over the ordinary route.
+
+On maps without fog, both browsers hold the whole board, cloaked units included.
 
 ## Context
 
@@ -116,18 +141,9 @@ coverage.
 - **Effort:** medium–high (engine must run server-side; `deriveFromHash` +
   `derivePlayersFromMap` already do on the server, so the engine is largely isomorphic).
 
-### Phase 3 — Server-side fog (closes dev-tools peeking)
+### Phase 3 — Server-side fog
 
-**What:** The server computes each recipient's visibility and sends only what their team can
-legally see — filtered initial state **and** filtered per-event deltas — instead of the full
-`mapHash` + full log. Hidden enemy units simply aren't in the client's data.
-
-- **Files:** move visibility ([src/lib/Engine/visibility.ts](../src/lib/Engine/visibility.ts)) to a
-  server path; per-recipient event projection in the events/realtime push.
-- **Stops:** the information cheat you asked about (dev-tools map reveal, stealth reveal,
-  spawn telegraph peeking).
-- **Effort:** high; depends on Phase 2's server-side engine. Biggest correctness surface
-  (fog must exactly match what the client would have derived).
+Built. See "Matches with fog" above.
 
 ### Phase 4 — Fully server-authoritative simulation (end state)
 
@@ -198,7 +214,7 @@ Compute at **match finalization in the [result endpoint](../src/routes/api/game/
 2. **Casual ELO plumbing** — compute + store + display ratings as _unranked_ (validates the
    Part B integration end-to-end with low stakes).
 3. **Phase 2** (server legality) — then flip on **Ranked** mode + rated ELO.
-4. **Phase 3** (server fog) — closes information cheats for competitive play.
+4. **Phase 3** (server fog) — built.
 5. **Glicko-2 / decay / seasons** — refinements once ranked is live.
 
 ## Open decisions (need Elijah's call before building)

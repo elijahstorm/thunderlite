@@ -540,7 +540,8 @@
 	// my own, or a CPU side I drive. The two are mutually exclusive (a CPU seat is
 	// never `localTeam`), so one clock serves both with its own allowance.
 	$effect(() => {
-		const watched = myOnlineTurn || drivenAiTurn
+		// Nobody is idling at a board they can't touch yet.
+		const watched = (myOnlineTurn || drivenAiTurn) && !$syncLocked
 		const key = watched ? `${$gameState.currentTeam}:${$gameState.turnNumber}` : ''
 		if (key !== armedTurnKey) {
 			armedTurnKey = key
@@ -599,7 +600,6 @@
 				(myOnlineTurn || drivenAiTurn) &&
 				turnExpiresAt &&
 				turnNow >= turnExpiresAt &&
-				!$syncLocked &&
 				timedOutTurnKey !== armedTurnKey
 			) {
 				timedOutTurnKey = armedTurnKey

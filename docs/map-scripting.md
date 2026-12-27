@@ -371,6 +371,9 @@ fog: off
 Turns fog of war on or off for the rest of the match. (The map's starting fog
 state is set separately in the editor's **Options → Rules → Fog of war**.)
 
+Online, a map that starts with fog or whose script ever turns it on is run by the server,
+which only sends each player what they can see.
+
 ### `funds` — adjust team funds
 
 ```

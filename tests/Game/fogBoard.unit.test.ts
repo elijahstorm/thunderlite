@@ -5,6 +5,7 @@ import { gameState, initGameStateFromMap } from '#lib/Engine/gameState.ts'
 import { interactor } from '#lib/Engine/Interactor/interactor.ts'
 import { interactionSource, interactionState } from '#lib/Engine/Interactor/interactionState.ts'
 import { matchStatsList } from '#lib/Engine/matchStats.ts'
+import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 import { outgoingActions } from '#lib/Engine/outgoingActions.ts'
 import { setReferee } from '#lib/Engine/referee.ts'
 import { applyAction } from '#lib/Engine/applyAction.ts'
@@ -116,7 +117,7 @@ describe('while the server decides', () => {
 		const sent: unknown[] = []
 		const off = outgoingActions.subscribe((action) => void sent.push(action))
 		sent.length = 0
-		let rule = (_: never) => {}
+		let rule: (ruled: never) => void = () => {}
 		setReferee({ ruling: () => new Promise((resolve) => (rule = resolve as never)) })
 		walkTo(3)
 		expect(sent).toMatchObject([{ kind: 'move', from: 0, to: 3, path: [0, 1, 2, 3] }])
@@ -141,13 +142,16 @@ describe('while the server decides', () => {
 it('counts the results from the whole match, leaving the board on screen alone', () => {
 	setReferee({ ruling: async () => null })
 	const before = get(gameState)
-	recountMatch(hash, 1, [
+	const actions: SerializedAction[] = [
 		{ kind: 'end-turn' },
 		{ kind: 'move', from: 2, to: 1, path: [2, 1] },
 		{ kind: 'attack', from: 1, to: 0 },
 		{ kind: 'end-turn' },
 		{ kind: 'surrender', team: 0 },
-	])
+	]
+	// Twice, as when a player comes back to a finished match.
+	recountMatch(hash, 1, actions)
+	recountMatch(hash, 1, actions)
 	const [first, second] = matchStatsList()
 	expect(first.turnsTaken).toBe(1)
 	expect(second.turnsTaken).toBe(1)

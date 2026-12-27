@@ -433,3 +433,21 @@ it('lets a side that is out watch the rest of the match, and nobody else', () =>
 	const [, seen] = only({ ...of, log: [quit, walk] }, 1, -1)
 	expect(seen.play).toMatchObject({ kind: 'walk', stretches: [[0, 1]] })
 })
+
+it("keeps what an enemy carries to itself, and shows your own unit's", () => {
+	const HAULER = U('Transporter')
+	const of = room([
+		[0, 0, HAULER],
+		[2, 1, HAULER],
+	])
+	const mapHash = onOpenBoard(of.mapHash, 1, (map) => {
+		for (const unit of map.layers.units) {
+			if (unit) unit.rescuedUnit = { type: TROOPER, state: 0, team: unit.team } as UnitObject
+		}
+		return mapHasher(map)
+	})!
+	const { units } = viewOf({ ...of, mapHash }, 0).board
+	expect(units[0]!.rescuedUnit).toMatchObject({ type: TROOPER })
+	expect(units[2]).toMatchObject({ type: HAULER, team: 1 })
+	expect(units[2]).not.toHaveProperty('rescuedUnit')
+})

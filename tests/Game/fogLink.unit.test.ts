@@ -91,13 +91,13 @@ describe('listening', () => {
 		expect(boards()).toEqual(['board 4', 'board 5'])
 	})
 
-	it('starts over when something in between is missing', async () => {
+	it('asks for what it missed when something in between is missing', async () => {
 		const link = open()
 		replies = [answer([full(4)]), answer([full(7)])]
 		await link.poll()
 		link.hear([event(7)])
 		await settle()
-		expect(sent.at(-1)!.query).not.toContain('since=6')
+		expect(sent.map(({ query }) => query)).toEqual(['', 'since=4'])
 		expect(boards().at(-1)).toBe('board 7')
 	})
 
