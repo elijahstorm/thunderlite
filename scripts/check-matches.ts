@@ -12,6 +12,7 @@
 import { illegalActions, judgeMatch, type LoggedAction } from '#lib/Game/matchVerdict.ts'
 import { get } from 'svelte/store'
 import { gameState, hasTileActed } from '#lib/Engine/gameState.ts'
+import { canAirLift, canShipOut } from '#lib/Engine/modifiers/transport.ts'
 import { unitData } from '#lib/GameData/unit.ts'
 import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 import { loadEnv, makeClient } from './_dontcode'
@@ -103,6 +104,35 @@ const describe = (map: MapObject, { action, team }: LoggedAction): string => {
 	}`
 }
 
+/** Until this release a unit boarding its own carrier was never sent to the log. */
+const LIFTS_LOGGED_FROM = Date.parse('2026-09-02T15:00:00Z')
+
+/** Puts a missing lift back wherever a unit then moves or unloads as the carrier it became. */
+const restoreLifts = (board: string, log: LoggedAction[]): LoggedAction[] => {
+	const out = [...log]
+	const tried = new Set<LoggedAction>()
+	for (;;) {
+		const lifts = new Map<LoggedAction, SerializedAction>()
+		const illegal = illegalActions(board, out, (map, entry) => {
+			const { action } = entry
+			const tile =
+				action.kind === 'move'
+					? action.from
+					: action.kind === 'transport-unload'
+						? action.transport
+						: null
+			if (tile !== null && canAirLift(map, tile)) lifts.set(entry, { kind: 'air-lift', tile })
+			else if (tile !== null && canShipOut(map, tile)) lifts.set(entry, { kind: 'ship-out', tile })
+			return ''
+		})
+		const next = illegal?.find(({ index }) => lifts.has(out[index]) && !tried.has(out[index]))
+		if (!next) return out
+		const entry = out[next.index]
+		tried.add(entry)
+		out.splice(next.index, 0, { ...entry, action: lifts.get(entry)! })
+	}
+}
+
 const logOf = async (
 	session: string
 ): Promise<{ log: LoggedAction[]; numbered: boolean; startedAt: number }> => {
@@ -131,6 +161,7 @@ const flagged: string[] = []
 const winners: string[] = []
 let checked = 0
 let moves = 0
+let lifts = 0
 const reasons = new Map<string, number>()
 /** Refusals shown per match: the first is the cause as often as not. */
 const SHOWN = 12
@@ -139,19 +170,21 @@ const count = (tally: Map<string, number>, key: string) => tally.set(key, (tally
 for (const match of matches) {
 	await new Promise((done) => setTimeout(done, PACE_MS))
 	try {
-		const { log, numbered, startedAt } = await logOf(match.session_id!)
-		const board = log.length ? await boardOf(match, startedAt) : null
-		if (log.length === 0) count(skipped, 'no moves kept')
+		const { log: recorded, numbered, startedAt } = await logOf(match.session_id!)
+		const board = recorded.length ? await boardOf(match, startedAt) : null
+		if (recorded.length === 0) count(skipped, 'no moves kept')
 		else if (!board) count(skipped, 'map deleted')
 		else if (board === 'edited') count(skipped, 'map edited since')
 		else {
+			const log = startedAt < LIFTS_LOGGED_FROM ? restoreLifts(board, recorded) : recorded
 			const illegal = illegalActions(board, log, why ? describe : undefined)
 			if (!illegal) {
 				count(skipped, 'map has a script')
 				continue
 			}
 			checked += 1
-			moves += log.length
+			moves += recorded.length
+			lifts += log.length - recorded.length
 			for (const { index, why } of illegal) {
 				if (why) count(reasons, why.split(' | ')[0])
 				count(kinds, log[index].action.kind + (log[index].cpu ? ' (computer)' : ''))
@@ -181,6 +214,7 @@ for (const match of matches) {
 const list = (title: string, lines: string[]) =>
 	console.log(`${title}: ${lines.length ? `\n  ${lines.join('\n  ')}` : 'none'}`)
 console.log(`\n\n${matches.length} online matches, ${checked} checked, ${moves} moves replayed.`)
+if (lifts) console.log(`Lifts put back into matches from before they were logged: ${lifts}.`)
 list(
 	'Skipped',
 	[...skipped].map(([why, n]) => `${why}: ${n}`)
