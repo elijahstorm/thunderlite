@@ -2,6 +2,7 @@ import { error, json } from '@sveltejs/kit'
 import { dev } from '$app/environment'
 import { env } from '$env/dynamic/private'
 import { ledgerWindow } from '$lib/Security/gatewayLedger'
+import { secretMatches } from '$lib/Security/secrets'
 import {
 	budgetSnapshot,
 	GATEWAY_BUDGET_PER_MINUTE,
@@ -25,15 +26,15 @@ import {
  * the project's total. `seconds` says how much history the reader is looking at.
  *
  * Access: open in dev. In production it needs `DIAGNOSTICS_TOKEN` to be set and
- * matched, via the `x-diagnostics-token` header or a `token` query parameter.
+ * matched via the `x-diagnostics-token` header, never the URL, which ends up in
+ * logs and browser history.
  * Unset means unreachable in production rather than open — an operational view
  * of a deployment is not something to leave on by default.
  */
-export const GET = async ({ request, url }) => {
+export const GET = async ({ request }) => {
 	if (!dev) {
-		const expected = env.DIAGNOSTICS_TOKEN
-		const offered = request.headers.get('x-diagnostics-token') ?? url.searchParams.get('token')
-		if (!expected || offered !== expected) throw error(404, 'Not found')
+		const offered = request.headers.get('x-diagnostics-token')
+		if (!secretMatches(offered, env.DIAGNOSTICS_TOKEN)) throw error(404, 'Not found')
 	}
 
 	const window = ledgerWindow()

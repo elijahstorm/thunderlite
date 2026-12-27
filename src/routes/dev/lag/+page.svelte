@@ -78,8 +78,9 @@
 
 	const loadLedger = async () => {
 		try {
-			const query = token ? `?token=${encodeURIComponent(token)}` : ''
-			const res = await fetch(`/api/diagnostics/gateway${query}`)
+			const res = await fetch('/api/diagnostics/gateway', {
+				headers: token ? { 'x-diagnostics-token': token } : {},
+			})
 			if (!res.ok) {
 				ledgerError = `${res.status} ${res.statusText}`
 				return

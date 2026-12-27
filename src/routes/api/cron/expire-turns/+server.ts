@@ -1,5 +1,6 @@
 import { error, json } from '@sveltejs/kit'
 import { env } from '$env/dynamic/private'
+import { secretMatches } from '$lib/Security/secrets'
 import { logToErrorDb } from '$lib/Security/serverLogs.js'
 import { gameStore } from '$lib/Game/store.server'
 import { budgetPressure } from '$lib/Security/rateLimit'
@@ -18,8 +19,8 @@ import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
  * intentionally NOT a session-protected route.
  */
 export const GET = async ({ request }) => {
-	const secret = env.CRON_SECRET
-	if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+	const secret = env.CRON_SECRET && `Bearer ${env.CRON_SECRET}`
+	if (!secretMatches(request.headers.get('authorization'), secret)) {
 		throw error(401, 'Unauthorized')
 	}
 
