@@ -36,15 +36,34 @@ type ResultResponse = {
 	ratings?: (RawMove & { team?: unknown })[] | null
 }
 
+/**
+ * How long to wait before asking again when the server answers `pending`: the
+ * deciding turn is still on its way to the log, from here or from the opponent.
+ */
+const PENDING_RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000]
+
+/** Bumped per match, so an answer for an earlier one is dropped. */
+let currentPost = 0
+
+const send = async (path: string, payload: unknown): Promise<ResultResponse | null> => {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(path, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(payload),
+		})
+		if (response.ok) return response.json()
+		if (response.status !== 409 || attempt >= PENDING_RETRY_MS.length) return null
+		if ((await response.json())?.pending !== true) return null
+		await new Promise((resolve) => setTimeout(resolve, PENDING_RETRY_MS[attempt]))
+	}
+}
+
 const post = (path: string, payload: unknown, onResult?: (data: ResultResponse) => void): void => {
 	if (typeof fetch !== 'function') return
-	void fetch(path, {
-		method: 'POST',
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(payload),
-	})
-		.then((response) => (onResult && response.ok ? response.json() : null))
-		.then((data) => data && onResult?.(data as ResultResponse))
+	const id = ++currentPost
+	void send(path, payload)
+		.then((data) => data && id === currentPost && onResult?.(data))
 		.catch(() => {
 			// Persistence is best-effort; swallow network/server errors.
 		})

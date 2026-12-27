@@ -2,6 +2,7 @@
 	import { onDestroy, onMount, untrack } from 'svelte'
 	import { browser } from '$app/environment'
 	import { updated } from '$app/state'
+	import { get } from 'svelte/store'
 	import LocalInteracter from '$lib/Engine/Interactor/LocalInteracter.svelte'
 	import {
 		actionFingerprint,
@@ -13,6 +14,8 @@
 	import { animateRemoteAction } from '$lib/Engine/remoteAnimate'
 	import { createEventQueue } from './eventQueue'
 	import { createPushBuffer } from './pushBuffer'
+	import { isRunReady } from './relayRun'
+	import { gameState } from '$lib/Engine/gameState'
 	import { outgoingActions } from '$lib/Engine/outgoingActions'
 	import {
 		desyncReports,
@@ -212,6 +215,7 @@
 	/** The `sender:turn` we last refreshed keys for, so an unknown sender costs one read a turn. */
 	let keysRefreshedFor = ''
 	let outgoingUnsubscribe: (() => void) | null = null
+	let matchOverUnsubscribe: (() => void) | null = null
 	let requestRedraw: number = $state(0)
 	let wrongTurn = $state(false)
 	let wrongTurnTimer: ReturnType<typeof setTimeout> | null = null
@@ -1143,18 +1147,10 @@
 		return outbox.splice(0, size)
 	}
 
-	/**
-	 * Whether what is queued is ready to go. In a live room the run is the turn:
-	 * it leaves at the handover (or at the size cap), as one request the server
-	 * stores as one row. That is where the per-action server call went. Async
-	 * rooms still relay each action at once; the opponent is offline and a
-	 * closed tab must not lose a move there.
-	 */
-	const runReady = (): boolean => {
-		if (asyncGame) return true
-		if (outbox.length >= MAX_RELAY_BATCH) return true
-		return outbox.some((action) => action.kind === 'end-turn' || action.kind === 'surrender')
-	}
+	const matchOver = (): boolean => get(gameState).phase === 'gameOver'
+
+	const runReady = (): boolean =>
+		isRunReady(outbox, { asyncGame, matchOver: matchOver(), maxBatch: MAX_RELAY_BATCH })
 
 	/** Live frames leave a few at a time, under the service's per-socket rate. */
 	const drainLive = () => {
@@ -1195,7 +1191,7 @@
 	}
 
 	const pumpRelay = () => {
-		if (relayBusy || outbox.length === 0 || !runReady()) return
+		if (relayBusy || !runReady()) return
 		relayBusy = true
 		const batch = takeBatch()
 		inFlight = batch
@@ -1388,6 +1384,9 @@
 			)
 		})
 		outgoingUnsubscribe = outgoingActions.subscribe(onOutgoing)
+		matchOverUnsubscribe = gameState.subscribe((state) => {
+			if (multiplayer && state.phase === 'gameOver') pumpRelay()
+		})
 		hydrationTimer = setTimeout(() => (hydrating = false), HYDRATION_TIMEOUT_MS)
 		void poll().then(() => {
 			// The backlog is on the board; from here on, live pushes animate.
@@ -1430,6 +1429,7 @@
 		if (hydrationTimer) clearTimeout(hydrationTimer)
 		if (gaugeTimer) clearInterval(gaugeTimer)
 		if (outgoingUnsubscribe) outgoingUnsubscribe()
+		if (matchOverUnsubscribe) matchOverUnsubscribe()
 		realtimeConn?.close()
 	})
 
