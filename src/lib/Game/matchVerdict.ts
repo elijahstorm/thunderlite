@@ -119,15 +119,23 @@ export const checkTurn = (
 	})
 }
 
-/** Where in a finished log the rules were broken, or null for a map that can't be replayed. */
-export const illegalActions = (mapHash: string, log: readonly LoggedAction[]): number[] | null => {
+/**
+ * Where in a finished log the rules were broken, or null for a map that can't be
+ * replayed. `describe` reads the board as it stood before each action.
+ */
+export const illegalActions = (
+	mapHash: string,
+	log: readonly LoggedAction[],
+	describe: (map: MapObject, entry: LoggedAction) => string = () => ''
+): { index: number; why: string }[] | null => {
 	const board = openBoard(mapHash)
 	if (!board) return null
 	return withSimulated(board, (map) => {
 		const play = createReplay(map)
-		const found: number[] = []
+		const found: { index: number; why: string }[] = []
 		for (const [index, entry] of log.entries()) {
-			if (!play(entry)) found.push(index)
+			const why = describe(map, entry)
+			if (!play(entry)) found.push({ index, why })
 			if (get(gameState).phase === 'gameOver') break
 		}
 		return found

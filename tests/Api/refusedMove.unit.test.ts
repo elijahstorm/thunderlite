@@ -6,7 +6,11 @@ import { unitData } from '#lib/GameData/unit.ts'
 import { buildingData } from '#lib/GameData/building.ts'
 
 type Row = Record<string, unknown>
-const h = vi.hoisted(() => ({ tables: {} as Record<string, Row[]>, published: [] as unknown[] }))
+const h = vi.hoisted(() => ({
+	refuse: true,
+	tables: {} as Record<string, Row[]>,
+	published: [] as unknown[],
+}))
 
 const has = (row: Row, where: Row = {}) =>
 	Object.entries(where).every(([key, want]) => {
@@ -17,6 +21,11 @@ const has = (row: Row, where: Row = {}) =>
 	})
 const rows = (table: string) => (h.tables[table] ??= [])
 
+vi.mock('#lib/Game/refusal.ts', () => ({
+	get REFUSE_ILLEGAL_MOVES() {
+		return h.refuse
+	},
+}))
 vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: async () => {} }))
 vi.mock('#lib/Game/asyncNotify.server.ts', () => ({}))
 vi.mock('#lib/dontcode/server.ts', () => ({
@@ -66,6 +75,7 @@ beforeEach(() => {
 	map.layers.units[56] = { type: TROOPER, state: 0, team: 2 }
 	map.layers.buildings[63] = { type: REFINERY, state: 0, team: 1 }
 	h.published = []
+	h.refuse = true
 	h.tables = {
 		game_member: [
 			{ session: 'room', user_session: 'ada', seat: 0, team: 0 },
@@ -101,6 +111,13 @@ describe('relaying a turn', () => {
 		expect(body).toEqual({ refused: 1 })
 		expect(h.tables.game_event ?? []).toHaveLength(0)
 		expect(h.published).toHaveLength(0)
+	})
+
+	it('records an illegal move too while refusing is off', async () => {
+		h.refuse = false
+		const { status } = await play('ada', [{ kind: 'move', from: 0, to: 60 }], 0)
+		expect(status).toBe(200)
+		expect(h.tables.game_event).toHaveLength(1)
 	})
 
 	it('still answers a turn sent again after the next player has moved', async () => {

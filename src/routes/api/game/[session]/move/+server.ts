@@ -18,6 +18,7 @@ import {
 } from '#lib/Game/asyncNotify.server.ts'
 import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 import { checkTurn, type LoggedAction, type TurnCheck } from '#lib/Game/matchVerdict.ts'
+import { REFUSE_ILLEGAL_MOVES } from '#lib/Game/refusal.ts'
 import { roomBoard } from '#lib/Game/roomBoard.server.ts'
 
 /**
@@ -234,9 +235,9 @@ export const POST = async ({ request, params, locals }) => {
 			const madeUp = dev && request.headers.has('x-stress-user')
 			if (check.status === 'illegal' && !madeUp) {
 				await logToErrorDb(
-					`Refused a turn in ${session}: ${JSON.stringify(actions[check.index])} by team ${seat?.team}`
+					`${REFUSE_ILLEGAL_MOVES ? 'Refused' : 'Would refuse'} a turn in ${session}: ${JSON.stringify(actions[check.index])} by team ${seat?.team}`
 				)
-				return Response.json({ refused: check.index }, { status: 422 })
+				if (REFUSE_ILLEGAL_MOVES) return Response.json({ refused: check.index }, { status: 422 })
 			}
 		}
 

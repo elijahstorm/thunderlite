@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { gameState, initGameStateFromMap } from '#lib/Engine/gameState.ts'
 import { applyAction } from '#lib/Engine/applyAction.ts'
 import { createLiveReferee, isTurnAbandoned } from '#lib/Components/Socket/liveReferee.ts'
 import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 import { terrainData } from '#lib/GameData/terrain.ts'
 import { unitData } from '#lib/GameData/unit.ts'
+
+vi.mock('#lib/Game/refusal.ts', () => ({ REFUSE_ILLEGAL_MOVES: true }))
 
 const TROOPER = unitData.findIndex((u) => u.name === 'Strike Commando')
 const PLAINS = terrainData.findIndex((t) => t.name === 'Plains')

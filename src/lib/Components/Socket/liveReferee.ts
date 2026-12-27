@@ -1,4 +1,5 @@
 import { get } from 'svelte/store'
+import { REFUSE_ILLEGAL_MOVES } from '#lib/Game/refusal.ts'
 import { gameState } from '#lib/Engine/gameState.ts'
 import { isLegalAction, isOnBoard, newTurnLedger, noteApplied } from '#lib/Engine/legality.ts'
 import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
@@ -17,6 +18,7 @@ export const createLiveReferee = (seats: {
 
 	return {
 		allows(map: MapObject, sender: string, action: SerializedAction): boolean {
+			if (!REFUSE_ILLEGAL_MOVES) return true
 			const team = seats.teamOf(sender)
 			if (team === null || !isOnBoard(map, action)) return false
 			if (action.kind === 'surrender') return action.team === team
