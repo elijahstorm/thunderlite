@@ -13,8 +13,8 @@
   ([liveReferee](../src/lib/Components/Socket/liveReferee.ts)). It ignores an illegal one and
   the rest of that turn. If a turn it was watching never reaches the log, it reloads onto
   the log.
-- **A check that can't be made** (a match whose starting board was never kept, a failed read) accepts the turn: a server
-  problem must never cost an honest player their move.
+- **A check that can't be made** (a match whose starting board was never kept, a failed
+  read) accepts the turn: a server problem must never cost an honest player their move.
 - **If a rule turns out to be wrong**, turn refusing off in
   [refusal](../src/lib/Game/refusal.ts): illegal turns are then played, and still logged.
 - **After changing a rule**, run `pnpm check:matches <env file>` against production. It
