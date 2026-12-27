@@ -1,12 +1,9 @@
 # Multiplayer Hardening & Ranked ELO — Plan
 
-> Status: ratings are live, and the server **checks every move** and **decides who won**
+> Status: ratings are live, and the server **refuses illegal moves** and **decides who won**
 > (both below). They replace Phase 1. Server-side fog (Phase 3) is not built.
 
 ## How an illegal move is refused
-
-**Off for now** ([refusal](../src/lib/Game/refusal.ts)): `pnpm check:matches` still finds moves it
-would refuse in real matches. Until then an illegal turn is logged and played.
 
 - **The server** replays the match so far with the new turn on top of it
   ([checkTurn](../src/lib/Game/matchVerdict.ts)) before recording anything. One illegal
@@ -16,8 +13,11 @@ would refuse in real matches. Until then an illegal turn is logged and played.
   ([liveReferee](../src/lib/Components/Socket/liveReferee.ts)). It ignores an illegal one and
   the rest of that turn. If a turn it was watching never reaches the log, it reloads onto
   the log.
-- **A check that can't be made** (a scripted map, a failed read) accepts the turn: a server
+- **A check that can't be made** (a scripted map, a match whose starting board was never
+  kept, a failed read) accepts the turn: a server
   problem must never cost an honest player their move.
+- **If a rule turns out to be wrong**, turn refusing off in
+  [refusal](../src/lib/Game/refusal.ts): illegal turns are then played, and still logged.
 - **After changing a rule**, run `pnpm check:matches <env file>` against production. It
   replays finished matches, changes nothing, and counts the moves the rules would refuse.
 

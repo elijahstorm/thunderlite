@@ -6,7 +6,8 @@ import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 const KEPT_BOARDS = 100
 const kept = new Map<string, string>()
 
-const pinned = async (session: string): Promise<string | null> => {
+/** The board kept when the match opened, or null if none was. */
+export const pinnedBoard = async (session: string): Promise<string | null> => {
 	const known = kept.get(session)
 	if (known) return known
 	try {
@@ -26,16 +27,16 @@ const pinned = async (session: string): Promise<string | null> => {
 
 /** The board this room is played on. Rooms from before boards were kept use the map as it is now. */
 export const roomBoard = async (session: string, mapId: string): Promise<string> =>
-	(await pinned(session)) ?? (await getMapData(mapId)).mapHash
+	(await pinnedBoard(session)) ?? (await getMapData(mapId)).mapHash
 
 /** `roomBoard`, keeping the map as it is now if this room has no board yet. */
 export const pinRoomBoard = async (session: string, mapId: string): Promise<string> => {
-	const board = await pinned(session)
+	const board = await pinnedBoard(session)
 	if (board) return board
 	const { mapHash } = await getMapData(mapId)
 	try {
 		const inserted = await db.insertIgnoreConflict('game_board', { session, map_data: mapHash })
-		if (!inserted) return (await pinned(session)) ?? mapHash
+		if (!inserted) return (await pinnedBoard(session)) ?? mapHash
 	} catch (msg) {
 		await logToErrorDb(msg, 'Could not keep the room board')
 	}

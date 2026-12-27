@@ -112,7 +112,7 @@ const restoreLifts = (board: string, log: LoggedAction[]): LoggedAction[] => {
 	const out = [...log]
 	const tried = new Set<LoggedAction>()
 	for (;;) {
-		const lifts = new Map<LoggedAction, SerializedAction>()
+		const lifts = new Map<LoggedAction, { kind: 'air-lift' | 'ship-out'; tile: number }>()
 		const illegal = illegalActions(board, out, (map, entry) => {
 			const { action } = entry
 			const tile =
@@ -129,7 +129,13 @@ const restoreLifts = (board: string, log: LoggedAction[]): LoggedAction[] => {
 		if (!next) return out
 		const entry = out[next.index]
 		tried.add(entry)
-		out.splice(next.index, 0, { ...entry, action: lifts.get(entry)! })
+		const lift = lifts.get(entry)!
+		// Landing straight after a move means it was already flying when it moved.
+		const before = out[next.index - 1]?.action
+		const flown = entry.action.kind === 'transport-unload' && before?.kind === 'move'
+		if (flown && before.to === entry.action.transport) {
+			out.splice(next.index - 1, 0, { ...entry, action: { kind: lift.kind, tile: before.from } })
+		} else out.splice(next.index, 0, { ...entry, action: lift })
 	}
 }
 

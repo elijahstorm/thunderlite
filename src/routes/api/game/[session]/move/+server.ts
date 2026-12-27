@@ -19,7 +19,7 @@ import {
 import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 import { checkTurn, type LoggedAction, type TurnCheck } from '#lib/Game/matchVerdict.ts'
 import { REFUSE_ILLEGAL_MOVES } from '#lib/Game/refusal.ts'
-import { roomBoard } from '#lib/Game/roomBoard.server.ts'
+import { pinnedBoard } from '#lib/Game/roomBoard.server.ts'
 
 /**
  * Ceiling on one relayed batch.
@@ -74,13 +74,13 @@ const spansTurnHandover = (actions: SerializedAction[]): boolean => {
 /** A check that can't be made must never cost an honest player their turn. */
 const checkAgainstRules = async (
 	session: string,
-	mapId: string | null | undefined,
 	log: LoggedAction[],
 	run: LoggedAction[]
 ): Promise<TurnCheck> => {
-	if (!mapId) return { status: 'unknown' }
 	try {
-		return checkTurn(await roomBoard(session, mapId), log, run)
+		// Never the map as it is now: an edit since would make honest moves look illegal.
+		const board = await pinnedBoard(session)
+		return board ? checkTurn(board, log, run) : { status: 'unknown' }
 	} catch (msg) {
 		await logToErrorDb(msg, `Could not check a turn in ${session}`)
 		return { status: 'unknown' }
@@ -227,7 +227,6 @@ export const POST = async ({ request, params, locals }) => {
 			const seat = seats.find((s) => s.userSession === actor)
 			check = await checkAgainstRules(
 				session,
-				room?.map_id,
 				gameStore.asLogged(seats, history.events),
 				actions.map((action) => ({ action, team: seat?.team ?? null, cpu: seat?.isAi }))
 			)

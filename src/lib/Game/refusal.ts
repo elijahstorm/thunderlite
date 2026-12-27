@@ -1,5 +1,5 @@
 /**
- * Off: an illegal turn is recorded and logged as an error, but still played. Turn it
- * on once `pnpm check:matches` refuses nothing an honest player did.
+ * The way back if a rule turns out to be wrong: `false` records and plays an illegal
+ * turn, and still logs it.
  */
-export const REFUSE_ILLEGAL_MOVES = false
+export const REFUSE_ILLEGAL_MOVES = true

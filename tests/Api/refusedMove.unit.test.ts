@@ -46,13 +46,13 @@ const TROOPER = unitData.findIndex((u) => u.name === 'Strike Commando')
 const PLAINS = terrainData.findIndex((t) => t.name === 'Plains')
 const REFINERY = buildingData.findIndex((b) => b.name === 'Oil Refinery')
 
-const play = async (user: string, events: object[], clientSeq: number) => {
+const play = async (user: string, events: object[], clientSeq: number, session = 'room') => {
 	const response = await POST({
 		request: new Request('https://game.test', {
 			method: 'POST',
 			body: JSON.stringify({ events, clientSeq }),
 		}),
-		params: { session: 'room' },
+		params: { session },
 		locals: { session: user },
 	} as unknown as Parameters<typeof POST>[0])
 	return { status: response.status, body: await response.json() }
@@ -118,6 +118,14 @@ describe('relaying a turn', () => {
 		const { status } = await play('ada', [{ kind: 'move', from: 0, to: 60 }], 0)
 		expect(status).toBe(200)
 		expect(h.tables.game_event).toHaveLength(1)
+	})
+
+	it('refuses nothing without the board the match opened on', async () => {
+		h.tables.game_room[0].session = 'unkept'
+		for (const seat of h.tables.game_member) seat.session = 'unkept'
+		h.tables.game_board = []
+		const { status } = await play('ada', [{ kind: 'move', from: 0, to: 60 }], 0, 'unkept')
+		expect(status).toBe(200)
 	})
 
 	it('still answers a turn sent again after the next player has moved', async () => {
