@@ -16,7 +16,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ success: false, error: 'Enter your email address' }, { status: 400 })
 	}
 
-	const result = await auth.forgotPassword(email)
+	const result = await auth.forgotPassword(email, request)
 	if (!result.success && /limit|toomany|throttl/i.test(result.code ?? '')) {
 		return json(
 			{ success: false, error: 'Too many attempts. Please wait a few minutes and try again.' },

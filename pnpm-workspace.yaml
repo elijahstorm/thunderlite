@@ -6,3 +6,9 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - 'dontcode'
+
+# Published holes in pins the build tools hold: remove a line once its parent moves past it.
+overrides:
+  '@mapbox/node-pre-gyp>tar': 8.1.10
+  '@sveltejs/kit>cookie': 0.7.2
+  '@tailwindcss/postcss>postcss': 8.5.35

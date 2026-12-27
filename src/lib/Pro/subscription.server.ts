@@ -13,7 +13,7 @@
 import {
 	payments,
 	type BillingPlan,
-	type PaymentMethod,
+	type SubscriptionMethod,
 	type ReserveSubscriptionResult,
 	type Subscription as SdkSubscription,
 } from '$lib/dontcode/server'
@@ -26,7 +26,7 @@ const sdkInterval = (interval: 'month' | 'year'): 'monthly' | 'yearly' =>
 	interval === 'year' ? 'yearly' : 'monthly'
 
 /** Build the `BillingPlan` for a reservation, converting price to the method's currency. */
-function billingPlanFor(planId: PlanId, method: PaymentMethod): BillingPlan {
+function billingPlanFor(planId: PlanId, method: SubscriptionMethod): BillingPlan {
 	const plan = PLANS[planId]
 	const { amount, currency } = chargeFor(method, plan.priceCents)
 	return {
@@ -38,9 +38,11 @@ function billingPlanFor(planId: PlanId, method: PaymentMethod): BillingPlan {
 	}
 }
 
-/** A subscription grants Pro while active/trialing, or canceled-but-not-yet-lapsed. */
+/** A subscription grants Pro while active, or canceled-but-not-yet-lapsed. */
 function isLive(sub: SdkSubscription): boolean {
-	if (sub.status === 'active' || sub.status === 'trialing') return true
+	if (sub.status === 'active') return true
+	// Reserved but never paid for.
+	if (sub.status === 'incomplete') return false
 	// Soft-canceled or past_due: still Pro until the paid period actually ends.
 	return new Date(sub.currentPeriodEnd).getTime() > Date.now()
 }
@@ -52,7 +54,7 @@ export function toView(sub: SdkSubscription | null): SubscriptionView | null {
 	const plan = PLANS[planId]
 	return {
 		plan: planId,
-		status: sub.status === 'active' || sub.status === 'trialing' ? 'active' : 'canceled',
+		status: sub.status === 'active' ? 'active' : 'canceled',
 		priceCents: plan.priceCents,
 		interval: plan.interval,
 		currentPeriodEnd: sub.currentPeriodEnd ?? null,
@@ -79,7 +81,7 @@ export function userIsPro(userAuth: string): Promise<boolean> {
 export function reserveSubscription(
 	userAuth: string,
 	planId: PlanId,
-	method: PaymentMethod
+	method: SubscriptionMethod
 ): Promise<ReserveSubscriptionResult> {
 	return payments.reserveSubscription({
 		plan: billingPlanFor(planId, method),
@@ -113,10 +115,13 @@ export async function cancelSubscription(userAuth: string): Promise<Subscription
 	return toView(updated)
 }
 
-/** Undo a pending cancellation — flip a canceling subscription back to active. */
+/**
+ * Undo a pending cancellation. Only a paid, still-active one: setting `active`
+ * charges nothing, so on a lapsed subscription it would be free support.
+ */
 export async function resumeSubscription(userAuth: string): Promise<SubscriptionView | null> {
 	const sub = await payments.getSubscription(userAuth)
-	if (!sub) return null
+	if (!sub || sub.status !== 'active' || !sub.cancelAtPeriodEnd) return null
 	const updated = await payments.updateSubscriptionStatus(sub, 'active')
 	return toView(updated)
 }

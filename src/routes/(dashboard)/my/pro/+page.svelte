@@ -193,7 +193,9 @@
 		try {
 			const response = await fetch('/api/pro/resume', { method: 'POST' })
 			if (!response.ok) throw new Error(`HTTP ${response.status}`)
-			addToast('Your support is active again. Thank you!')
+			const { status } = await response.json()
+			if (status === 'ok') addToast('Your support is active again. Thank you!')
+			else addToast('That support has already ended. You can start it again below.', 'warn')
 			await invalidateAll()
 		} catch (err) {
 			addToast(`Could not resume. ${err}`, 'warn')

@@ -15,7 +15,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		)
 	}
 
-	const result = await auth.resetPassword(code, password, email || undefined)
+	const result = await auth.resetPassword(code, password, email || undefined, request)
 	if (!result.success) {
 		return json(
 			{ success: false, error: result.error ?? 'That code is invalid or has expired' },

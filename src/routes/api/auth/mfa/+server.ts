@@ -16,7 +16,11 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	const challengeToken = cookies.get(MFA_CHALLENGE_COOKIE)
 	if (!challengeToken) {
 		return json(
-			{ success: false, expired: true, error: 'Your sign-in session expired. Please sign in again.' },
+			{
+				success: false,
+				expired: true,
+				error: 'Your sign-in session expired. Please sign in again.',
+			},
 			{ status: 401 }
 		)
 	}
@@ -28,10 +32,11 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		return json({ success: false, error: 'Enter your authentication code' }, { status: 400 })
 	}
 
-	const result = await auth.mfaChallenge(challengeToken, {
-		code: code || undefined,
-		recoveryCode: recoveryCode || undefined,
-	})
+	const result = await auth.mfaChallenge(
+		challengeToken,
+		{ code: code || undefined, recoveryCode: recoveryCode || undefined },
+		request
+	)
 	if (!result.success || !result.tokens) {
 		if (result.code === 'ChallengeExpired') {
 			clearMfaChallengeCookie(cookies)
@@ -44,10 +49,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 				{ status: 401 }
 			)
 		}
-		return json(
-			{ success: false, error: result.error ?? 'That code is invalid' },
-			{ status: 401 }
-		)
+		return json({ success: false, error: result.error ?? 'That code is invalid' }, { status: 401 })
 	}
 
 	setAccessTokenCookie(cookies, result.tokens.AccessToken, result.tokens.ExpiresIn)

@@ -9,7 +9,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		return json({ success: false, error: 'Email and password are required' }, { status: 400 })
 	}
 
-	const result = await auth.login(email, password)
+	const result = await auth.login(email, password, request)
 
 	// Account exists but the email hasn't been confirmed yet — send the user to
 	// the verification step instead of showing a generic failure.

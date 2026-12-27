@@ -6,11 +6,15 @@ import { readJsonBody } from '$lib/dontcode/cookies'
 export const POST: RequestHandler = async ({ request }) => {
 	const body = await readJsonBody(request)
 	const code = typeof body.code === 'string' ? body.code.trim() : ''
-	if (!code) {
-		return json({ success: false, error: 'Enter the code from your email' }, { status: 400 })
+	const email = typeof body.email === 'string' ? body.email.trim() : ''
+	if (!code || !email) {
+		return json(
+			{ success: false, error: 'Enter your email and the code we sent to it' },
+			{ status: 400 }
+		)
 	}
 
-	const result = await auth.verifyEmail(code)
+	const result = await auth.verifyEmail(code, email, request)
 	if (!result.success) {
 		return json(
 			{ success: false, error: result.error ?? 'That code is invalid or has expired' },

@@ -48,6 +48,7 @@ import {
 	type SendEmailInput,
 	type SendEmailResult,
 	type Subscription,
+	type SubscriptionMethod,
 	type SubscriptionStatus,
 } from 'dontcode'
 
@@ -58,6 +59,7 @@ export type {
 	PaymentReceipt,
 	ReserveSubscriptionResult,
 	Subscription,
+	SubscriptionMethod,
 	SubscriptionStatus,
 } from 'dontcode'
 
@@ -253,18 +255,22 @@ async function inBand(call: () => Promise<{ success: boolean }>): Promise<AuthRe
 	}
 }
 
+/**
+ * Every sign-in call takes the visitor's `request`, so the platform's guess
+ * limits count each visitor instead of this server as one caller.
+ */
 export const auth = {
-	signup(email: string, password: string): Promise<AuthResponse> {
-		return inBand(() => client().auth.signup({ email, password }))
+	signup(email: string, password: string, request: Request): Promise<AuthResponse> {
+		return inBand(() => client().auth.signup({ email, password, request }))
 	},
 
-	login(email: string, password: string): Promise<AuthResponse> {
-		return inBand(() => client().auth.login({ email, password }))
+	login(email: string, password: string, request: Request): Promise<AuthResponse> {
+		return inBand(() => client().auth.login({ email, password, request }))
 	},
 
 	/** Confirm a new account with the 6-digit code emailed to the user. */
-	verifyEmail(code: string, email?: string): Promise<AuthResponse> {
-		return inBand(() => client().auth.verifyEmail({ code, email }))
+	verifyEmail(code: string, email: string, request: Request): Promise<AuthResponse> {
+		return inBand(() => client().auth.verifyEmail({ code, email, request }))
 	},
 
 	/**
@@ -273,9 +279,12 @@ export const auth = {
 	 */
 	mfaChallenge(
 		challengeToken: string,
-		{ code, recoveryCode }: { code?: string; recoveryCode?: string }
+		{ code, recoveryCode }: { code?: string; recoveryCode?: string },
+		request: Request
 	): Promise<AuthResponse> {
-		return inBand(() => client().auth.mfa.challenge({ challengeToken, code, recoveryCode }))
+		return inBand(() =>
+			client().auth.mfa.challenge({ challengeToken, code, recoveryCode, request })
+		)
 	},
 
 	/** Resolve the current user from an access token. Null when invalid/expired. */
@@ -289,12 +298,17 @@ export const auth = {
 		}
 	},
 
-	forgotPassword(email: string): Promise<AuthResponse> {
-		return inBand(() => client().auth.forgotPassword({ email }))
+	forgotPassword(email: string, request: Request): Promise<AuthResponse> {
+		return inBand(() => client().auth.forgotPassword({ email, request }))
 	},
 
-	resetPassword(code: string, password: string, email?: string): Promise<AuthResponse> {
-		return inBand(() => client().auth.resetPassword({ code, password, email }))
+	resetPassword(
+		code: string,
+		password: string,
+		email: string | undefined,
+		request: Request
+	): Promise<AuthResponse> {
+		return inBand(() => client().auth.resetPassword({ code, password, email, request }))
 	},
 }
 
@@ -520,7 +534,7 @@ export const payments = {
 	reserveSubscription(params: {
 		plan: BillingPlan
 		userId: string
-		method: PaymentMethod
+		method: SubscriptionMethod
 	}): Promise<ReserveSubscriptionResult> {
 		return client().payments.reserveSubscription(params)
 	},

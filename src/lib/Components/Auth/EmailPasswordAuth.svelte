@@ -117,7 +117,7 @@
 	}
 
 	const submitVerifyEmail = async () => {
-		const data = await postJson('/api/auth/verify-email', { code })
+		const data = await postJson('/api/auth/verify-email', { code, email })
 		if (!data.success) {
 			errorMessage = data.error ?? 'That code is invalid or has expired.'
 			return
