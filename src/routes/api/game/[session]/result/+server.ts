@@ -1,8 +1,15 @@
-import { error, isHttpError, json } from '@sveltejs/kit'
+import { error, json } from '@sveltejs/kit'
 import { logToErrorDb } from '$lib/Security/serverLogs.js'
 import { db } from '$lib/dontcode/server'
 import { gameStore } from '$lib/Game/store.server'
 import { settleOnlineMatch } from '$lib/Game/matchSettlement.server'
+import {
+	isRateable,
+	judgeMatch,
+	type LoggedAction,
+	type MatchVerdict,
+} from '$lib/Game/matchVerdict'
+import { roomBoard } from '$lib/Game/roomBoard.server'
 import { notify, profileName, rememberEmail } from '$lib/Notifications/email.server'
 import { matchResult } from '$lib/Notifications/templates'
 
@@ -11,16 +18,12 @@ import { matchResult } from '$lib/Notifications/templates'
  *
  * This is the server side of `recordMatch`. Two shapes flow through it:
  *
- *  - mode 'online': the caller must be a member of the H2 game session. The
- *    winning team is locked by the FIRST writer via the `matches.session_id`
- *    unique constraint — that writer's row carries the authoritative
- *    `winner_team`, and every later writer reads it back, so all participants
- *    record one consistent winner rather than each client's own claim. (This
- *    is the lock that used to live in KV; the unique constraint now serves the
- *    same purpose with no separate store. Replaying the H2 event log to
- *    *re-derive* the winner is future hardening — but the round count IS now
- *    derived from the log rather than claimed, and a claim the log outright
- *    contradicts is refused; see `logSummary`.)
+ *  - mode 'online': the caller must be a member of the H2 game session. Who won
+ *    is worked out here by replaying the room's event log (see matchVerdict.ts);
+ *    the caller's own `winner` is only compared against it. A log that hasn't
+ *    reached an end answers 409 `{ pending: true }` and records nothing. Only a
+ *    match the log can't settle (a scripted map) still takes the first caller's
+ *    word, and that never moves a rating.
  *  - mode 'hotseat' | 'campaign': there is no shared session, so we record only
  *    the signed-in caller's own row. The `session` path segment is ignored.
  *
@@ -42,6 +45,27 @@ const asSeed = (v: unknown): number | null =>
 	typeof v === 'number' && Number.isFinite(v) ? Math.trunc(v) >>> 0 : null
 const outcomeFor = (winner: number | null, team: number): Outcome =>
 	winner === null ? 'draw' : winner === team ? 'win' : 'loss'
+
+const lockedMatch = (session: string) =>
+	db.findOne<{ id: number; winner_team: number | null }>('matches', {
+		where: { session_id: session },
+		select: ['id', 'winner_team'],
+	})
+
+const judge = async (
+	session: string,
+	mapId: string | null,
+	entries: LoggedAction[]
+): Promise<MatchVerdict> => {
+	if (!mapId) return { status: 'unverifiable' }
+	const board = await roomBoard(session, mapId)
+	try {
+		return judgeMatch(board, entries)
+	} catch (msg) {
+		await logToErrorDb(msg, `Could not replay ${session}`)
+		return { status: 'unverifiable' }
+	}
+}
 
 export const POST = async ({ request, params, locals }) => {
 	const userSession = locals.session
@@ -101,80 +125,73 @@ export const POST = async ({ request, params, locals }) => {
 			})
 			isAsyncMatch = room?.mode === 'async'
 
-			// Round count and log position, derived from the room's own event log
-			// rather than taken from this client's engine — which is the one number
-			// in this payload that provably went wrong in match 19 (row: 46 rounds,
-			// log: 24). The claim stands in only if the log can't be read.
-			let lastEventId: number | null = null
-			try {
+			const locked = await lockedMatch(session)
+			if (locked) {
+				matchId = locked.id
+				winnerTeam = locked.winner_team
+			} else {
 				const summary = await gameStore.logSummary(session)
 				turns = summary.rounds
-				lastEventId = summary.lastEventId
-				// A side that quit cannot have won it. This is the one part of the
-				// winner claim the server can check on its own — the log records every
-				// surrender, but an elimination in combat leaves no event at all, so
-				// the rest of the claim still has to be taken on trust.
-				if (claimedWinner !== null && summary.surrendered.has(claimedWinner)) {
-					await logToErrorDb(
-						`Result claim for ${session} names team ${claimedWinner} as winner, but the log records its surrender`
-					)
+				const verdict = await judge(session, room?.map_id ?? null, summary.entries)
+				if (verdict.status === 'undecided') {
+					// The deciding turn may still be on its way; the client asks again.
+					return json({ pending: true }, { status: 409 })
+				}
+				if (
+					verdict.status === 'unverifiable' &&
+					claimedWinner !== null &&
+					summary.surrendered.has(claimedWinner)
+				) {
 					throw error(409, 'That result contradicts the match log')
 				}
-			} catch (msg) {
-				if (isHttpError(msg)) throw msg
-				// Diagnostics and a derived count must never cost an already-finished
-				// match its row; fall back to the caller's claim.
-				await logToErrorDb(msg, 'Could not derive match turns from the event log')
-			}
-
-			// The first writer locks the winner: their row carries the
-			// authoritative `winner_team`. A later writer hits the `session_id`
-			// unique constraint, reads that row back, and records the same winner.
-			const inserted = await db.insertIgnoreConflict('matches', {
-				session_id: session,
-				map_sha: mapSha,
-				map_id: room?.map_id ?? null,
-				mode,
-				winner_team: claimedWinner,
-				turns,
-				last_event_id: lastEventId,
-				// The seed the room was played under, read from the room row rather
-				// than the payload — every client shares it, so there is nothing here
-				// worth trusting a claim for. Legacy rooms carry NULL; a replay of one
-				// re-derives the seed from the session id (see Engine/matchSeed).
-				seed: room?.seed == null ? null : Number(room.seed),
-			})
-			if (inserted) {
-				matchId = inserted.id as number | undefined
-				winnerTeam = claimedWinner
-				// Winner locked by THIS writer — settle once: history rows for every
-				// human seat and elo for rated 1v1s. Best-effort; a settlement failure
-				// must not 500 an already-recorded result (the caller's own row still
-				// lands via the insert below, and stats degrade to unrated).
-				if (typeof matchId === 'number') {
-					try {
-						await settleOnlineMatch({ matchId, session, winnerTeam })
-					} catch (msg) {
-						await logToErrorDb(msg)
-					}
-				}
-			} else {
-				const existing = await db.findOne<{ id: number; winner_team: number | null }>('matches', {
-					where: { session_id: session },
-					select: ['id', 'winner_team'],
-				})
-				matchId = existing?.id
-				winnerTeam = existing ? (existing.winner_team ?? null) : null
-				// Two participants who watched the same match should not disagree about
-				// who won it. When they do, one of their boards diverged from the room
-				// and the recorded winner is a coin flip on who POSTed first — exactly
-				// what match 19 looks like from the outside. The locked row stands (an
-				// elo settlement already hangs off it), but the disagreement is worth
-				// knowing about instead of being silently resolved by arrival order.
-				if (existing && claimedWinner !== winnerTeam) {
+				winnerTeam = verdict.status === 'decided' ? verdict.winner : claimedWinner
+				if (claimedWinner !== winnerTeam) {
 					await logToErrorDb(
-						`Result conflict for ${session}: locked winner ${winnerTeam}, team ${team} claims ${claimedWinner}`
+						`Result conflict for ${session}: the log says ${winnerTeam}, team ${team} claims ${claimedWinner}`
 					)
+				}
+				if (verdict.status === 'decided' && verdict.offenders.size > 0) {
+					await logToErrorDb(
+						`Match ${session} has moves the rules don't allow, by team ${[...verdict.offenders].join(', ')}`
+					)
+				}
+
+				// `matches.session_id` is unique, so two players finishing at once still
+				// make one row, and only the writer that made it settles the match.
+				const inserted = await db.insertIgnoreConflict('matches', {
+					session_id: session,
+					map_sha: mapSha,
+					map_id: room?.map_id ?? null,
+					mode,
+					winner_team: winnerTeam,
+					turns,
+					last_event_id: summary.lastEventId,
+					// The seed the room was played under, read from the room row rather
+					// than the payload. Legacy rooms carry NULL; a replay of one
+					// re-derives the seed from the session id (see Engine/matchSeed).
+					seed: room?.seed == null ? null : Number(room.seed),
+				})
+				if (inserted) {
+					matchId = inserted.id as number | undefined
+					// Best-effort: a settlement failure must not 500 an already-recorded
+					// result (the caller's own row still lands via the insert below, and
+					// stats degrade to unrated).
+					if (typeof matchId === 'number') {
+						try {
+							await settleOnlineMatch({
+								matchId,
+								session,
+								winnerTeam,
+								rateable: isRateable(verdict),
+							})
+						} catch (msg) {
+							await logToErrorDb(msg)
+						}
+					}
+				} else {
+					const existing = await lockedMatch(session)
+					matchId = existing?.id
+					winnerTeam = existing?.winner_team ?? null
 				}
 			}
 			outcome = outcomeFor(winnerTeam, team)

@@ -4,6 +4,7 @@ import { logToErrorDb } from '$lib/Security/serverLogs'
 import { db } from '$lib/dontcode/server'
 import { gameStore } from '$lib/Game/store.server'
 import { getMapData } from '$lib/Map/hashLoader'
+import { roomBoard } from '$lib/Game/roomBoard.server'
 import { queryUsersByAuth } from '$lib/Database/getUserData'
 import type { SerializedAction } from '$lib/Engine/Interactor/serializedAction'
 
@@ -85,8 +86,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		}
 		if (!mapId) throw error(404, 'The map for this match is no longer available')
 
-		const [{ mapHash, mapName, mapDeleted }, log] = await Promise.all([
+		const [{ mapName, mapDeleted }, mapHash, log] = await Promise.all([
 			getMapData(mapId),
+			roomBoard(match.session_id, mapId),
 			gameStore.events(match.session_id, -1),
 		])
 		if (log.events.length === 0) {

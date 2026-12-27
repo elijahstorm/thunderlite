@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit'
 import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { getMapData } from '$lib/Map/hashLoader'
+import { pinRoomBoard } from '$lib/Game/roomBoard.server'
 import { parsePublicKey, type PublicKeyJwk } from '$lib/Security/frameSigning'
 import { gameStore, roomSeed } from '$lib/Game/store.server'
 import { queryUsersByAuth } from '$lib/Database/getUserData'
@@ -32,7 +32,7 @@ export const loadMatch = async (userSession: string, me: string, session: string
 		throw redirect(303, `/rooms/${session}`)
 	}
 
-	const { mapHash } = await getMapData(room.map_id)
+	const mapHash = await pinRoomBoard(session, room.map_id)
 	const asyncGame = room.mode === 'async'
 
 	// The team a client commands is authoritative and server-owned. Derive the

@@ -52,7 +52,7 @@ export type StressOptions = {
 	 * would find nobody and resign the turn holder. A healthy room never asks.
 	 */
 	stallCheckMs: number
-	/** POST a result when the script ends, so settlement writes are counted too. */
+	/** POST a result when the script ends. Its moves are made up, so the server reads the log and answers `pending`. */
 	settle: boolean
 	/** Start a fresh room when one finishes, holding the room count steady. */
 	loop: boolean

@@ -26,6 +26,7 @@ import { budgetPressure, gatewayThrottled, noteRateLimit } from '$lib/Security/r
 import { clampAsyncTimeout, type GameMode } from '$lib/Game/asyncConfig'
 import type { GameEvent, SerializedAction } from '$lib/Engine/Interactor/serializedAction'
 import { roundsFromLog } from '$lib/Game/matchTurns'
+import type { LoggedAction } from '$lib/Game/matchVerdict'
 
 /**
  * Seat count bounds. A room's real capacity is `game_room.max_players`, derived
@@ -1599,6 +1600,17 @@ async function standing(
 	return { seats, surrendered }
 }
 
+/** Every event in the room, past the one-page cap a single `events` read has. */
+async function wholeLog(session: string): Promise<{ events: GameEvent[]; lastEventId: number }> {
+	const log = await events(session, -1)
+	while (log.events.length > 0 && log.events[log.events.length - 1].id < log.lastEventId) {
+		const next = await events(session, log.events[log.events.length - 1].id)
+		if (next.events.length === 0) break
+		log.events.push(...next.events)
+	}
+	return log
+}
+
 /**
  * What the room's own event log says about a finished match: how many rounds it
  * ran, which sides quit, and where the log stood when we looked.
@@ -1620,19 +1632,22 @@ async function logSummary(session: string): Promise<{
 	rounds: number
 	surrendered: Set<number>
 	lastEventId: number
+	/** The whole log, each action with the team of the seat it was recorded under. */
+	entries: LoggedAction[]
 }> {
-	const [seats, log] = await Promise.all([roster(session), events(session, -1)])
-	const teamOfSession = new Map(seats.map((seat) => [seat.userSession, seat.team ?? null]))
+	const [seats, log] = await Promise.all([roster(session), wholeLog(session)])
+	const seatOfSession = new Map(seats.map((seat) => [seat.userSession, seat]))
 	const surrendered = new Set<number>()
-	const entries: { action: SerializedAction; team: number | null }[] = []
+	const entries: LoggedAction[] = []
 	for (const e of log.events) {
 		if (!e.action) continue
 		if (e.action.kind === 'surrender' && typeof e.action.team === 'number') {
 			surrendered.add(e.action.team)
 		}
-		entries.push({ action: e.action, team: teamOfSession.get(e.userSession) ?? null })
+		const seat = seatOfSession.get(e.userSession)
+		entries.push({ action: e.action, team: seat?.team ?? null, cpu: seat?.isAi })
 	}
-	return { rounds: roundsFromLog(entries), surrendered, lastEventId: log.lastEventId }
+	return { rounds: roundsFromLog(entries), surrendered, lastEventId: log.lastEventId, entries }
 }
 
 /**

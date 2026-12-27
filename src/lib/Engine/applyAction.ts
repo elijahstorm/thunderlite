@@ -475,7 +475,7 @@ export const applyAction = (
 			// without the quitter and somebody has to be given the turn.
 			const after = get(gameState)
 			if (after.phase === 'playing' && after.currentTeam === action.team) {
-				endTurn({ map })
+				endTurn({ map, silent: opts.simulated })
 			}
 			return
 		}

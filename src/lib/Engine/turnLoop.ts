@@ -202,7 +202,7 @@ export const endTurn = ({ map, silent = false }: EndTurnOptions = {}): void => {
 			settled.phase === 'playing' &&
 			settled.players.find((p) => p.team === settled.currentTeam)?.hasLost
 		) {
-			endTurn({ map })
+			endTurn({ map, silent })
 		}
 	}
 }

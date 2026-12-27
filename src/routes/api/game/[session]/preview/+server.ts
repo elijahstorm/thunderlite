@@ -1,6 +1,6 @@
 import { error, json } from '@sveltejs/kit'
 import { gameStore } from '$lib/Game/store.server'
-import { getMapData } from '$lib/Map/hashLoader'
+import { roomBoard } from '$lib/Game/roomBoard.server'
 
 /**
  * Read-only ingredients for a static board preview: the map hash and the raw
@@ -20,8 +20,8 @@ export const GET = async ({ params, locals }) => {
 	const seat = seats.find((m) => m.userSession === userSession)
 	if (!seat) throw error(403, 'Not a member of this game session')
 
-	const [{ mapHash }, log] = await Promise.all([
-		getMapData(room.map_id),
+	const [mapHash, log] = await Promise.all([
+		roomBoard(session, room.map_id),
 		gameStore.events(session, -1),
 	])
 

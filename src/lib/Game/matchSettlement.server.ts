@@ -17,7 +17,8 @@ import { DEFAULT_ELO, eloUpdatesFor1v1, type EloUpdate } from '$lib/progression'
  *    is conflict-ignored against these rows.
  *
  *  - Applies elo for rated games: exactly two seats, both human, distinct
- *    accounts, both teams known. Anything else (CPU seat, FFA map, missing
+ *    accounts, both teams known, and a result the event log vouches for (see
+ *    matchVerdict.ts). Anything else (CPU seat, FFA map, missing
  *    team assignment, self-play) records history but leaves ratings alone.
  *    Ratings persist in `user_stats.elo` (seeded at DEFAULT_ELO); each side's
  *    before/delta also lands on its `match_players` row so history can show
@@ -50,8 +51,10 @@ export const settleOnlineMatch = async (args: {
 	matchId: number
 	session: string
 	winnerTeam: number | null
+	/** False when the log couldn't vouch for this result: history only, no elo. */
+	rateable: boolean
 }): Promise<void> => {
-	const { matchId, session, winnerTeam } = args
+	const { matchId, session, winnerTeam, rateable } = args
 
 	const roster = await gameStore.roster(session)
 	const humans: HumanSeat[] = roster
@@ -59,6 +62,7 @@ export const settleOnlineMatch = async (args: {
 		.map((m) => ({ userAuth: m.userAuth as string, team: m.team as number }))
 
 	const rated =
+		rateable &&
 		roster.length === 2 &&
 		humans.length === 2 &&
 		humans[0].userAuth !== humans[1].userAuth &&

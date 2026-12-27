@@ -29,6 +29,7 @@ import { CreateGameAsync } from './create_game_async.sql'
 import { CreateGameReady } from './create_game_ready.sql'
 import { CreateGameCapacity } from './create_game_capacity.sql'
 import { CreateGameSeed } from './create_game_seed.sql'
+import { CreateGameBoard } from './create_game_board.sql'
 import { CreatePlayerGame } from './create_player_game.sql'
 import { CreateEmailLog } from './create_email_log.sql'
 import { CreateNotificationPrefs } from './create_notification_prefs.sql'
@@ -82,6 +83,7 @@ export const consolidatedSchema = [
 	CreateGameCapacity,
 	// After CreateGameRoom + CreateMatches: its alters target both.
 	CreateGameSeed,
+	CreateGameBoard,
 	CreatePlayerGame,
 	CreateEmailLog,
 	CreateNotificationPrefs,
@@ -111,6 +113,7 @@ export const appTables = [
 	'game_member',
 	'game_event',
 	'game_log',
+	'game_board',
 	'player_game',
 	'email_log',
 	'notification_prefs',
