@@ -36,7 +36,7 @@
 	import TurnTransition from './HUD/TurnTransition.svelte'
 	import { turnTransitionActive } from './HUD/turnTransitionStore'
 	import { dialogueState } from '#lib/Campaign/dialogueStore.ts'
-	import { startBoardScript } from '#lib/Campaign/boardScript.ts'
+	import { setRemoteStage, startBoardScript } from '#lib/Campaign/boardScript.ts'
 	import { campaignScriptActive } from '#lib/Campaign/scriptGate.ts'
 	import { syncLocked } from './desync'
 
@@ -63,6 +63,8 @@
 		/** Async match: passed through to the HUD so the End Turn button can offer
 		 * a jump to the next async game once it's not this client's move. */
 		asyncGame?: boolean
+		/** The server runs this match and tells us what we see of it (FogSocket). */
+		fogged?: boolean
 		// K4 — campaign integration. When `mode` is supplied it overrides the
 		// hotseat/online derivation (campaign is single-player, never a socket match);
 		// `campaignLevelId` rides into the match result so K3's unlock subscriber knows
@@ -101,6 +103,7 @@
 		minimap = false,
 		fogOfWar = false,
 		asyncGame = false,
+		fogged = false,
 		mode = undefined,
 		campaignLevelId = undefined,
 		onContinue = undefined,
@@ -175,7 +178,8 @@
 			// replays identically. A campaign resume re-installs the saved seed once the
 			// player picks Continue (see Game.svelte) — this is the fresh-start value.
 			beginMatchWithSeed({ seed, gameSession })
-			if (isMultiplayer) startBoardScript(map, { live: true })
+			if (fogged) setRemoteStage(map)
+			else if (isMultiplayer) startBoardScript(map, { live: true })
 			// F3 weather → env ambience: loop the matching track while sky weather is
 			// on the board, stop it otherwise. Idempotent (no-op when unchanged), so
 			// re-renders and replayed states never restack the loop.
@@ -391,7 +395,7 @@
 		resetMatchStats()
 		recordTimelineStart(map)
 		resetDevLog(localTeam)
-		if (isMultiplayer) startBoardScript(map, { live: true })
+		if (isMultiplayer && !fogged) startBoardScript(map, { live: true })
 	}
 
 	// `$turnTransitionActive` is part of the key so the CPU only starts thinking

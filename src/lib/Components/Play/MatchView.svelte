@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MapLoader from '#lib/Map/MapLoader.svelte'
+	import FogSocket from '#lib/Components/Socket/FogSocket.svelte'
 	import GameSocket from '#lib/Components/Socket/GameSocket.svelte'
 	import GameStateManager from '#lib/Engine/GameStateManager.svelte'
 	import GameBoard from '#lib/Map/GameBoard.svelte'
@@ -9,6 +10,15 @@
 	import PlayerRosterSync from '#lib/Engine/HUD/PlayerRosterSync.svelte'
 	import GameChat from '#lib/Components/Socket/GameChat.svelte'
 	import type { PublicKeyJwk } from '#lib/Security/frameSigning.ts'
+
+	type SocketView = {
+		socket: WebSocket
+		requestRedraw: number
+		aiTeams?: number[]
+		isAiDriver?: boolean
+		/** Set when ending the turn is the server's to do. */
+		endTurn?: () => void
+	}
 
 	/**
 	 * The board itself, shared by both entry points: `/play/[session]` (a room
@@ -29,6 +39,8 @@
 		asyncGame?: boolean
 		turnDeadline?: number | null
 		seed?: number | null
+		/** The server runs the match and only sends what this player can see. */
+		fogged?: boolean
 	}
 
 	let {
@@ -44,6 +56,7 @@
 		asyncGame = false,
 		turnDeadline = null,
 		seed = null,
+		fogged = false,
 	}: Props = $props()
 
 	// Where the in-game menu goes when you back out. A correspondence match is
@@ -63,51 +76,65 @@
 		<MapLoader {mapHash}>
 			{#snippet children({ map })}
 				<PlayerRosterSync {roster} />
-				<GameSocket
-					map={() => map}
-					{gameSession}
-					{userSession}
-					{memberKeys}
-					{memberTeams}
-					{asyncGame}
-					{turnDeadline}
-					{aiTeams}
-					{isAiDriver}
-				>
-					{#snippet children({
-						socket,
-						requestRedraw,
-						aiTeams: liveAiTeams,
-						isAiDriver: liveDriver,
-					})}
-						<GameStateManager
-							{userSession}
-							{gameSession}
-							{seed}
-							{map}
-							minimap
-							{localTeam}
-							aiTeams={liveAiTeams ?? aiTeams}
-							isAiDriver={liveDriver ?? isAiDriver}
-							fogOfWar={map.fog ?? true}
-							{asyncGame}
-							interactor={socket ? socketSelect(socket, () => map) : undefined}
-							endTurnAction={socket ? socketEndTurn(socket, () => map) : undefined}
-						>
-							{#snippet children({ select })}
-								<GameBoard
-									{map}
-									{requestRedraw}
-									{select}
-									{localTeam}
-									fogOfWar={map.fog ?? true}
-									{menuHref}
-									{asyncGame}
-								/>
-							{/snippet}
-						</GameStateManager>
-					{/snippet}
-				</GameSocket>
+				{#snippet board({
+					socket,
+					requestRedraw,
+					aiTeams: liveAiTeams,
+					isAiDriver: liveDriver,
+					endTurn,
+				}: SocketView)}
+					<GameStateManager
+						{userSession}
+						{gameSession}
+						{seed}
+						{map}
+						minimap
+						{localTeam}
+						aiTeams={liveAiTeams ?? aiTeams}
+						isAiDriver={liveDriver ?? isAiDriver}
+						fogOfWar={map.fog ?? true}
+						{asyncGame}
+						interactor={socket ? socketSelect(socket, () => map) : undefined}
+						endTurnAction={endTurn ?? (socket ? socketEndTurn(socket, () => map) : undefined)}
+						{fogged}
+					>
+						{#snippet children({ select })}
+							<GameBoard
+								{map}
+								{requestRedraw}
+								{select}
+								{localTeam}
+								fogOfWar={map.fog ?? true}
+								{menuHref}
+								{asyncGame}
+							/>
+						{/snippet}
+					</GameStateManager>
+				{/snippet}
+				{#if fogged}
+					<FogSocket
+						map={() => map}
+						{gameSession}
+						{userSession}
+						{asyncGame}
+						{turnDeadline}
+						{aiTeams}
+						children={board}
+					/>
+				{:else}
+					<GameSocket
+						map={() => map}
+						{gameSession}
+						{userSession}
+						{memberKeys}
+						{memberTeams}
+						{asyncGame}
+						{turnDeadline}
+						{aiTeams}
+						{isAiDriver}
+						children={board}
+					/>
+				{/if}
 			{/snippet}
 		</MapLoader>
 

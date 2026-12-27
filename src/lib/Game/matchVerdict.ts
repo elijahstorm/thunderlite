@@ -52,7 +52,13 @@ export const onOpenBoard = <T>(
  * An action that breaks them is still applied when it can be: it is in the log, so
  * it is on both players' boards.
  */
-export const createReplay = (map: MapObject, watch?: ScriptWatch) => {
+export const createReplay = (
+	map: MapObject,
+	{
+		watch,
+		apply = applySimulated,
+	}: { watch?: ScriptWatch; apply?: (map: MapObject, action: SerializedAction) => void } = {}
+) => {
 	const cleared = new Set<number>()
 	const ledger = newTurnLedger()
 	const clearDefeated = () => {
@@ -76,7 +82,7 @@ export const createReplay = (map: MapObject, watch?: ScriptWatch) => {
 			legal =
 				(action.kind === 'surrender' || (team ?? onTurn) === onTurn) &&
 				isLegalAction(map, action, ledger, cpu)
-			applySimulated(map, action)
+			apply(map, action)
 			noteApplied(map, action, ledger)
 		} catch {
 			return false

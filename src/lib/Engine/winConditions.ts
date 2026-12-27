@@ -1,5 +1,6 @@
 import { get } from 'svelte/store'
 import { gameState, type GameState } from './gameState'
+import { currentReferee } from './referee'
 
 export type WinConditionsResult = {
 	gameOver: boolean
@@ -48,6 +49,7 @@ export const evaluateWinConditions = (
 
 export const applyWinConditions = (map?: MapObject | MapProcesser): WinConditionsResult => {
 	const state = get(gameState)
+	if (currentReferee()) return { gameOver: false, losers: [] }
 
 	// Latch `hasFielded` first: any team that currently has a unit is now (and
 	// stays) "fielded", so the moment it builds its first unit it becomes subject

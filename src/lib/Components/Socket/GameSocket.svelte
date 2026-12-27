@@ -40,7 +40,6 @@
 		stopLiveLog,
 	} from '#lib/Engine/liveLog.ts'
 	import { RealtimeConnection, type RealtimeMessage } from '#lib/dontcode/realtimeClient.ts'
-	import { formatTimeLeft } from '#lib/Game/asyncConfig.ts'
 	import { noteServiceBusy } from '#lib/Stores/serviceHealth.ts'
 	import { addToast } from 'as-toast'
 	import {
@@ -51,6 +50,8 @@
 	} from '#lib/Security/frameSigning.ts'
 	import { loadOrCreateMatchKey, type MatchKey } from './matchKey'
 	import { fade, fly } from 'svelte/transition'
+	import StaleBuildToast from './StaleBuildToast.svelte'
+	import TurnClock from './TurnClock.svelte'
 	import BoardSkeleton from '#lib/Components/Feedback/BoardSkeleton.svelte'
 
 	interface Props {
@@ -269,7 +270,7 @@
 
 	// Async turn clock: the deadline the current player must END their turn by.
 	// Seeded from the loader (initial value only — polls own it after that),
-	// refreshed by every poll/move response; a ticker re-renders the countdown.
+	// refreshed by every poll/move response.
 	let deadline: number | null = $state(untrack(() => turnDeadline))
 	// CPU seats and whether WE run them. Seeded from the loader, then owned by the
 	// poll: the lowest-seat human drives the AI, and that seat can change during
@@ -278,10 +279,7 @@
 	// AI's turn — the same deadlock as a side with no member.
 	let liveAiTeams = $state(untrack(() => aiTeams))
 	let liveIsAiDriver = $state(untrack(() => isAiDriver))
-	let clockNow = $state(Date.now())
-	let clockTimer: ReturnType<typeof setInterval> | null = null
 	let gaugeTimer: ReturnType<typeof setInterval> | null = null
-	const deadlineLeftMs = $derived(deadline != null ? deadline - clockNow : null)
 
 	// The last event id actually committed to the board (vs `lastEventId`, which is
 	// the last id we've accepted into the queue). Board digests are anchored to
@@ -1463,7 +1461,6 @@
 		void connectRealtime()
 		// Presence is checked only once the room has gone quiet; see STALL_CHECK_MS.
 		stallTimer = setInterval(stallTick, STALL_CHECK_MS / 3)
-		if (asyncGame) clockTimer = setInterval(() => (clockNow = Date.now()), 1000)
 		gaugeTimer = setInterval(gaugeTick, GAUGE_INTERVAL)
 		// A last flush as the tab goes away, so the trace of a match someone walked
 		// out of still reaches the server. `pagehide` fires where `unload` doesn't
@@ -1488,7 +1485,6 @@
 		if (stallTimer) clearInterval(stallTimer)
 		if (liveDrainTimer) clearTimeout(liveDrainTimer)
 		if (wrongTurnTimer) clearTimeout(wrongTurnTimer)
-		if (clockTimer) clearInterval(clockTimer)
 		if (hydrationTimer) clearTimeout(hydrationTimer)
 		if (gaugeTimer) clearInterval(gaugeTimer)
 		if (outgoingUnsubscribe) outgoingUnsubscribe()
@@ -1564,22 +1560,8 @@
 		aiTeams: liveAiTeams,
 		isAiDriver: liveIsAiDriver,
 	})}
-	{#if asyncGame && deadlineLeftMs != null}
-		<div
-			class="fixed top-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-full shadow z-40 pointer-events-none {deadlineLeftMs <
-			3 * 60 * 60 * 1000
-				? 'bg-red-600 text-white'
-				: 'bg-black/70 text-white'}"
-			data-testid="turn-clock"
-			title="Time left to finish the current turn"
-		>
-			<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
-				<path
-					d="M6 2h12v2l-4.5 4.5a2 2 0 0 0 0 3L18 16v2h.5a1 1 0 1 1 0 2h-13a1 1 0 1 1 0-2H6v-2l4.5-4.5a2 2 0 0 0 0-3L6 4V2z"
-				/>
-			</svg>
-			{formatTimeLeft(deadlineLeftMs)}
-		</div>
+	{#if asyncGame && deadline != null}
+		<TurnClock {deadline} />
 	{/if}
 	{#if desynced}
 		<div
@@ -1597,18 +1579,7 @@
 		</div>
 	{/if}
 	{#if staleBuild}
-		<div
-			class="fixed bottom-16 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-sky-700 text-white text-sm px-4 py-2 rounded shadow-lg z-50"
-			in:fly={{ y: 10 }}
-			data-testid="stale-build-toast"
-		>
-			<span>A new version of the game is out.</span>
-			<button
-				class="underline font-semibold"
-				onclick={reloadForUpdate}
-				data-testid="stale-build-reload">Reload</button
-			>
-		</div>
+		<StaleBuildToast onReload={reloadForUpdate} />
 	{/if}
 	{#if wrongTurn}
 		<div

@@ -12,7 +12,7 @@
 	import { gameState } from './gameState'
 	import { onMatchEnd } from './matchEnd'
 	import { outgoingActions } from './outgoingActions'
-	import { listenToScript, showable } from '#lib/Campaign/boardScript.ts'
+	import { listenToScript, runsElsewhere, showable } from '#lib/Campaign/boardScript.ts'
 	import { createCampaignRunner, runCutsceneEvents } from '#lib/Campaign/campaignRunner.ts'
 	import { createCampaignInterface } from '#lib/Campaign/campaignInterface.ts'
 	import { upcomingSpawns } from '#lib/Campaign/spawnTelegraph.ts'
@@ -198,7 +198,8 @@
 				const now = `${state.turnNumber}:${state.currentTeam}`
 				if (now === turn) return
 				turn = now
-				telegraph()
+				// What the server runs, it also announces.
+				if (!runsElsewhere(map)) telegraph()
 			})
 			const offEnd = onMatchEnd((result) => {
 				const won = result.players.find((p) => p.isLocal)?.outcome === 'win'

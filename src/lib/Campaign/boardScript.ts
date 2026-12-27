@@ -51,6 +51,8 @@ type Stage = {
 	open: boolean
 	/** The last sight a script set, for a viewer who arrives after it did. */
 	fog: boolean | null
+	/** The script itself runs on the server. */
+	remote?: boolean
 }
 
 const stages = new WeakMap<object, Stage>()
@@ -85,7 +87,10 @@ const flush = (stage: Stage): void => {
 const newStage = (): Stage => ({ waiting: [], listener: null, open: false, fog: null })
 
 /** A board whose script runs on the server: `showOn` plays the dialogue it sends. */
-export const setStage = (map: MapObject): void => void stages.set(map, newStage())
+export const setRemoteStage = (map: MapObject): void =>
+	void stages.set(map, { ...newStage(), remote: true })
+
+export const runsElsewhere = (map: MapObject): boolean => !!stages.get(map)?.remote
 
 export const showOn = (map: MapObject, events: CutsceneEvent[]): void => {
 	const stage = stages.get(map)

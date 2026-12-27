@@ -8,7 +8,13 @@ import {
 import { computeThreatSeverity } from './Pathing/threat'
 import { toggleThreatUnit, viewerTeam } from '../threatOverlay'
 import { get } from 'svelte/store'
-import { animateRoute, animateHealthBar, animateBlocked } from '../Animator/animator'
+import {
+	animateRoute,
+	animateHealthBar,
+	animateBlocked,
+	beginAnimationBeat,
+	endAnimationBeat,
+} from '../Animator/animator'
 import { animateAttackSequence } from '../attackSequence'
 import { interactionSource, interactionState } from './interactionState'
 import { buildingData } from '#lib/GameData/building.ts'
@@ -22,6 +28,7 @@ import { canSelectUnit, gameState } from '../gameState'
 import { openBuildMenu, closeBuildMenu } from '../HUD/buildMenuStore'
 import { applyAction, type CommitOptions } from '../applyAction'
 import { emitOutgoingAction } from '../outgoingActions'
+import { currentReferee, type Referee } from '../referee'
 import { isSyncLocked } from '../desync'
 import { findFriendlyTransporters } from '../modifiers/transport'
 import { buildableAdjacentTiles, resolveAdjacentBuild } from '../modifiers/builder'
@@ -70,6 +77,8 @@ const commit = (map: MapObject, action: SerializedAction, opts?: CommitOptions):
 	// is exempt — quitting must always be possible, and the server attributes it to
 	// the sender's own team rather than trusting the board it came from.
 	if (action.kind !== 'surrender' && isSyncLocked()) return
+	// What giving up does to the board is the referee's to say.
+	if (action.kind === 'surrender' && currentReferee()) return emitOutgoingAction(action)
 	// Every non-move local action settles whatever unit was mid-decision, so any
 	// pre-move sight freeze is over (see `frozenSight`). The move itself never
 	// lands here (it applies + relays inline once its walk finishes), which is what
@@ -229,6 +238,9 @@ const move: Interactor = ({ map, tile, choice, callback }) => {
 			: pathFinder(map, unit, tile, destination, concealed)
 	map.pathHistory = []
 
+	const referee = currentReferee()
+	if (referee) return void moveAsRuled(map, unit, plannedRoute, destination, referee, callback)
+
 	// In fog / against stealth the planned route can run through an enemy the player
 	// couldn't see. Stop on the last clear tile: the unit walks into the ambush,
 	// halts, and its turn ends — no post-move menu, and any queued attack is aborted.
@@ -251,10 +263,6 @@ const move: Interactor = ({ map, tile, choice, callback }) => {
 	// the post-move menu resolves, fog and the attack list are judged from here, so
 	// stepping up beside an enemy in the dark can't unveil and shoot it in one go.
 	freezeSight(map, unit.team)
-	map.layers.units[tile] = null
-	// Footsteps roll *with* the walk, not after it: voice the movement sfx as the
-	// slide starts.
-	playActionSfx('move', unit)
 	// Relay the move to opponents at the START of our slide so they animate it
 	// concurrently instead of only after our walk finishes. The authoritative state
 	// is applied locally when the slide ends; the relayed action is deduped when its
@@ -274,6 +282,55 @@ const move: Interactor = ({ map, tile, choice, callback }) => {
 	if (route.length > 1) moveAction.path = route.slice()
 	if (blocked !== undefined) moveAction.blocked = blocked
 	emitOutgoingAction(moveAction)
+	walk(map, unit, moveAction, route, callback)
+}
+
+/**
+ * The same move when only the server knows what stands in the dark: ask first, then walk
+ * as far as the answer says. The board stays busy meanwhile, so nothing else can start.
+ */
+const moveAsRuled = async (
+	map: MapObject,
+	unit: UnitObject,
+	route: number[],
+	destination: number,
+	referee: Referee,
+	callback?: VoidFunction
+) => {
+	const tile = route[0]
+	freezeSight(map, unit.team)
+	beginAnimationBeat()
+	try {
+		emitOutgoingAction({ kind: 'move', from: tile, to: destination, path: route })
+		const action = await referee.ruling()
+		if (map.layers.units[tile] !== unit || (action?.kind !== 'move' && action?.kind !== 'wait')) {
+			releaseSight()
+			return
+		}
+		if (action.kind === 'move') {
+			walk(map, unit, action, action.path ?? [tile, action.to], callback)
+			return
+		}
+		applyAction(map, action, { live: true })
+		releaseSight()
+		if (action.blocked !== undefined) void animateBlocked(map, unit, tile, action.blocked)
+	} finally {
+		endAnimationBeat()
+	}
+}
+
+const walk = (
+	map: MapObject,
+	unit: UnitObject,
+	moveAction: Extract<SerializedAction, { kind: 'move' }>,
+	route: number[],
+	callback?: VoidFunction
+) => {
+	const { from: tile, to: finalTile, blocked } = moveAction
+	map.layers.units[tile] = null
+	// Footsteps roll *with* the walk, not after it: voice the movement sfx as the
+	// slide starts.
+	playActionSfx('move', unit)
 	animateRoute(map, unit, tile, finalTile, route).then(() => {
 		map.layers.units[tile] = unit
 		// A stealth unit that slipped through an enemy jammer's radar mid-route is
@@ -283,9 +340,9 @@ const move: Interactor = ({ map, tile, choice, callback }) => {
 		// Walked into a concealed enemy mid-route: turn over, skip menu / callback.
 		// The unit bumps the tile it hit so the halt reads as an ambush, not a stroll.
 		// No decision left to make, so the held pre-move sight lifts here.
-		if (collided) {
+		if (blocked !== undefined) {
 			releaseSight()
-			if (blocked !== undefined) void animateBlocked(map, unit, finalTile, blocked)
+			void animateBlocked(map, unit, finalTile, blocked)
 			return
 		}
 		if (callback) {

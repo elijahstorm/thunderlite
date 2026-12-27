@@ -43,7 +43,7 @@ export const hasFog = (mapHash: string): boolean => {
 export const groundOnly = (mapHash: string): string => {
 	const map = deriveFromHash(mapHash)
 	const units = map.layers.units.map(() => null)
-	return mapHasher({ ...map, script: undefined, layers: { ...map.layers, units } } as MapObject)
+	return mapHasher({ ...map, layers: { ...map.layers, units } } as MapObject)
 }
 
 type Play = {
@@ -61,8 +61,10 @@ const onFogBoard = <T>({ mapHash, seed }: FogRoom, fn: (match: Play) => T): T =>
 			fogOfWarEnabled.set(map.fog ?? true)
 			let shown: (readonly CutsceneEvent[])[] = []
 			const replay = createReplay(map, {
-				show: (events) => shown.push(events),
-				fog: (on) => fogOfWarEnabled.set(on),
+				watch: {
+					show: (events) => shown.push(events),
+					fog: (on) => fogOfWarEnabled.set(on),
+				},
 			})
 			let thinking = ''
 			const play = (entry: LoggedAction): boolean => {
@@ -130,12 +132,14 @@ const viewFor = (
 	script: ReturnType<typeof parseMapScript>
 ): FogView => {
 	const state = get(gameState)
-	const hidden = concealedEnemyTiles(map, team)
+	// Once it's over there is nothing left to hide, and the results are about both armies.
+	const over = isOver()
+	const hidden = over ? new Set<number>() : concealedEnemyTiles(map, team)
 	const { units, buildings, ground, sky } = map.layers
 	return {
 		board: {
 			units: cells(map, units, (unit, tile) =>
-				hidden.has(tile) ? null : copyUnit(unit, unit.team === team)
+				hidden.has(tile) ? null : copyUnit(unit, over || unit.team === team)
 			),
 			buildings: cells(map, buildings, (b) => ({ ...b })),
 			ground: ground.map(({ type, state }) => ({ type, state })),
@@ -155,7 +159,7 @@ const viewFor = (
 			acted: [...state.actedTiles].filter((tile) => !hidden.has(tile)),
 			phase: state.phase,
 			winner: state.winner ?? null,
-			fog: get(fogOfWarEnabled),
+			fog: !over && get(fogOfWarEnabled),
 			smoke: [...get(smokeTiles)],
 			spawns: script
 				? upcomingSpawns(
