@@ -1,5 +1,6 @@
 import { error, json } from '@sveltejs/kit'
 import { db, storage, isDontCodeError } from '$lib/dontcode/server'
+import { rasterImageType } from '$lib/Security/imageBytes'
 import { generateMapId } from '$lib/Security/keys'
 import { logToErrorDb } from '$lib/Security/serverLogs.js'
 import { wouldWipeBoard } from '$lib/Map/mapContent'
@@ -15,7 +16,10 @@ const MAX_MAPS_PER_USER = 30
 // Retries for the (astronomically unlikely) public_id collision on insert.
 const ID_RETRIES = 5
 
-/** Decode a `data:<type>;base64,<data>` URL into bytes for storage upload. */
+const MAX_MAP_CHARS = 1_000_000
+const MAX_MAP_NAME_CHARS = 100
+
+/** Decode a `data:` URL, typed by its bytes: the type it claims is not trusted. */
 const parseDataUrl = (
 	dataUrl: string
 	// Uint8Array<ArrayBuffer> (not the wider ArrayBufferLike default) so the bytes
@@ -23,7 +27,9 @@ const parseDataUrl = (
 ): { contentType: string; bytes: Uint8Array<ArrayBuffer> } | null => {
 	const match = /^data:([^;,]+);base64,(.*)$/s.exec(dataUrl)
 	if (!match) return null
-	return { contentType: match[1], bytes: new Uint8Array(Buffer.from(match[2], 'base64')) }
+	const bytes = new Uint8Array(Buffer.from(match[2], 'base64'))
+	const contentType = rasterImageType(bytes)
+	return contentType && { contentType, bytes }
 }
 
 const isConflict = (err: unknown) => isDontCodeError(err) && err.status === 409
@@ -81,6 +87,9 @@ export const POST = async ({ request, locals }) => {
 	if (!encoded || typeof encoded !== 'string') {
 		throw error(400, { message: 'No map to upload.' })
 	}
+	if (encoded.length > MAX_MAP_CHARS) {
+		throw error(413, { message: 'That map is too large to save.' })
+	}
 
 	// A published map must carry a thumbnail (the /make listing renders it), so a
 	// missing/oversized/garbage snapshot is a 400 rather than an empty column.
@@ -92,7 +101,8 @@ export const POST = async ({ request, locals }) => {
 		throw error(400, { message: 'A map preview is required to publish.' })
 	}
 
-	const mapName = typeof name === 'string' && name.trim() ? name.trim() : 'Untitled map'
+	const mapName =
+		(typeof name === 'string' && name.trim().slice(0, MAX_MAP_NAME_CHARS)) || 'Untitled map'
 	const version = await thumbnailVersion(parsedThumbnail.bytes)
 
 	// ── Update in place ──────────────────────────────────────────────────────

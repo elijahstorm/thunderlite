@@ -26,7 +26,7 @@
 		oncomplete,
 	}: Props = $props()
 
-	const accept = '.jpg, .jpeg, .png, .svg'
+	const accept = '.jpg, .jpeg, .png, .gif, .webp'
 	const icon = 'akar-icons:cloud-upload'
 	const failedIcon = 'akar-icons:triangle-alert-fill'
 	const finishedIcon = 'ic:round-cloud-done'
@@ -49,17 +49,14 @@
 		uploadState = 'uploading'
 
 		try {
-			const { url } = await (
-				await fetch(`/api/user/${auth}/image`, {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						'x-sveltekit-action': 'true',
-					},
-					body: blob,
-				})
-			).json()
-			src = url
+			const response = await fetch(`/api/user/${auth}/image`, {
+				method: 'POST',
+				headers: { 'Content-Type': blob.type || 'application/octet-stream' },
+				body: blob,
+			})
+			const data = await response.json()
+			if (!response.ok) throw new Error(data.message ?? 'Could not upload the picture')
+			src = data.url
 			uploadState = 'finished'
 			addToast('Image uploaded')
 			oncomplete?.()
@@ -72,6 +69,7 @@
 			} else {
 				errorMessage = e ?? 'Unknown error'
 			}
+			addToast(errorMessage, 'warn')
 		}
 	}
 
