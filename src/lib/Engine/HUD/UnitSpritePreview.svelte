@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte'
-	import { unitData } from '$lib/GameData/unit'
+	import { unitData } from '#lib/GameData/unit.ts'
 
 	interface Props {
 		/** Idle sprite sheet for this unit/team (from `spriteStore.units[type][team]`). */

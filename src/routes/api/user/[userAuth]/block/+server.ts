@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { clearRelationship, setRelationship } from '$lib/Database/Relationships/relationships.js'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { clearRelationship, setRelationship } from '#lib/Database/Relationships/relationships.ts'
 
 /** Block a player. Severs their side of the pair too (see setRelationship). */
 export const POST = async ({ params, locals }) => {
 	try {
-		return json(
+		return Response.json(
 			await setRelationship({
 				source: locals.user,
 				target: params.userAuth,
@@ -28,10 +28,10 @@ export const POST = async ({ params, locals }) => {
  */
 export const DELETE = async ({ params, locals }) => {
 	const source = locals.user
-	if (!source) return json({ status: 'unknown', cleared: false })
+	if (!source) return Response.json({ status: 'unknown', cleared: false })
 	try {
 		const cleared = await clearRelationship(source, params.userAuth, ['blocked'])
-		return json({ status: 'unknown', cleared })
+		return Response.json({ status: 'unknown', cleared })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not access database')

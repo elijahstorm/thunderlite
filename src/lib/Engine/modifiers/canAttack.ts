@@ -1,4 +1,4 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import type { ModifierKey } from './index'
 
 const modifiersOf = (unit: UnitObject): readonly ModifierKey[] =>

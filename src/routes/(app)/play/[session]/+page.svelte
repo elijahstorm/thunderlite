@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import MatchView from '$lib/Components/Play/MatchView.svelte'
+	import MatchView from '#lib/Components/Play/MatchView.svelte'
 
 	interface Props {
 		data: PageData

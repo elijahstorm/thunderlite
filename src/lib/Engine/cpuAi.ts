@@ -5,7 +5,7 @@ import { emitOutgoingAction } from './outgoingActions'
 import { isSyncLocked } from './desync'
 import { animateRoute, animateBlocked } from './Animator/animator'
 import { animateAttackSequence } from './attackSequence'
-import { playActionSfx } from '$lib/Audio/playActionSfx'
+import { playActionSfx } from '#lib/Audio/playActionSfx.ts'
 import { pathFinder } from './Interactor/Pathing/pathFinder'
 import { truncateRouteAtCollision } from './Interactor/Pathing/movement'
 import { concealedEnemyTiles } from './visibility'
@@ -34,7 +34,7 @@ import {
 	type SearchTelemetry,
 } from './cpuAi/search'
 import { canDeployFromFactory, discountedUnitCost } from './build'
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 
 // Gap inserted *between* consecutive CPU actions. Each move/attack now plays its
 // own animation (same helpers a human's actions use), so the bulk of the pacing

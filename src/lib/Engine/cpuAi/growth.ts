@@ -1,6 +1,6 @@
 import { get } from 'svelte/store'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 import { gameState } from '../gameState'
 import { discountedUnitCost, isProducibleUnit, playerCanBuildType } from '../build'
 import { DEPLETED_INCOME_FACTOR } from '../modifiers/supplyIncome'

@@ -61,7 +61,7 @@ different match than the one they left.
 ## Drawing from it
 
 ```ts
-import { SeedStream, matchRandom } from '$lib/Engine/matchSeed'
+import { SeedStream, matchRandom } from '#lib/Engine/matchSeed.ts'
 
 const roll = matchRandom(SeedStream.ScriptSpawn, line, team)
 ```

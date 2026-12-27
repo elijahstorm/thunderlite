@@ -1,6 +1,6 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore } from '$lib/Game/store.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
 
 /**
  * Rematch a finished online match into a FRESH lobby. The first player to ask
@@ -17,7 +17,7 @@ export const POST = async ({ params, locals }) => {
 	try {
 		const next = await gameStore.rematchRoom(session, userSession, locals.user ?? '')
 		if (!next) throw error(404, 'Original game session is gone')
-		return json({ session: next })
+		return Response.json({ session: next })
 	} catch (msg) {
 		if (msg && typeof msg === 'object' && 'status' in msg) throw msg
 		await logToErrorDb(msg)

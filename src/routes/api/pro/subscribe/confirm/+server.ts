@@ -1,11 +1,11 @@
-import { error, isHttpError, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { readJsonBody } from '$lib/dontcode/cookies'
-import { PLANS } from '$lib/Pro/plans'
-import { confirmSubscription } from '$lib/Pro/subscription.server'
-import { dontCodeCheckoutPayload } from '$lib/Pro/checkoutError'
-import { notify } from '$lib/Notifications/email.server'
-import { proActivated } from '$lib/Notifications/templates'
+import { error, isHttpError } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { readJsonBody } from '#lib/dontcode/cookies.ts'
+import { PLANS } from '#lib/Pro/plans.ts'
+import { confirmSubscription } from '#lib/Pro/subscription.server.ts'
+import { dontCodeCheckoutPayload } from '#lib/Pro/checkoutError.ts'
+import { notify } from '#lib/Notifications/email.server.ts'
+import { proActivated } from '#lib/Notifications/templates.ts'
 
 /**
  * Split-flow step 2: confirm a reserved subscription with the billing key the
@@ -34,7 +34,7 @@ export const POST = async ({ locals, request }) => {
 			content: proActivated(PLANS[subscription.plan].label, subscription.currentPeriodEnd),
 		})
 
-		return json({ status: 'ok', subscription })
+		return Response.json({ status: 'ok', subscription })
 	} catch (err) {
 		// Forward an actionable gateway error (e.g. 402 BANK_ACCOUNT_REQUIRED)
 		// before anything else — a DontCodeError also carries a `status`, so it
@@ -42,7 +42,7 @@ export const POST = async ({ locals, request }) => {
 		const forwarded = dontCodeCheckoutPayload(err)
 		if (forwarded) {
 			await logToErrorDb(err)
-			return json(forwarded.body, { status: forwarded.status })
+			return Response.json(forwarded.body, { status: forwarded.status })
 		}
 		if (isHttpError(err)) throw err
 		await logToErrorDb(err)

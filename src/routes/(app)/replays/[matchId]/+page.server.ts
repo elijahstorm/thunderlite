@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { logToErrorDb } from '$lib/Security/serverLogs'
-import { db } from '$lib/dontcode/server'
-import { gameStore } from '$lib/Game/store.server'
-import { getMapData } from '$lib/Map/hashLoader'
-import { roomBoard } from '$lib/Game/roomBoard.server'
-import { queryUsersByAuth } from '$lib/Database/getUserData'
-import type { SerializedAction } from '$lib/Engine/Interactor/serializedAction'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db } from '#lib/dontcode/server.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { roomBoard } from '#lib/Game/roomBoard.server.ts'
+import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 
 /**
  * Replay loader — everything needed to watch a finished online match back:

@@ -2,12 +2,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ env: { DONTCODE_API_KEY: 'dc_test' } as Record<string, string> }))
-vi.mock('$env/dynamic/private', () => ({ env: h.env }))
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('$app/env/private', () => ({
+	get DONTCODE_API_KEY() {
+		return h.env.DONTCODE_API_KEY
+	},
+}))
+// Tests load SvelteKit's browser build, whose redirect() reads the page's address.
+vi.stubGlobal('window', { location: new URL('https://game.test') })
+vi.mock('#lib/dontcode/server.ts', () => ({
 	auth: { me: async (token: string) => (token === 'good' ? { id: 'me', email: null } : null) },
 }))
 
-import { isProtectedRoute } from '$lib/Security/protectedRoutes'
+import { isProtectedRoute } from '#lib/Security/protectedRoutes.ts'
 import { handle } from '../../src/hooks.server'
 
 type HandleInput = Parameters<typeof handle>[0]

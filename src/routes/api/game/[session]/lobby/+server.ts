@@ -1,9 +1,9 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore, roomCapacity } from '$lib/Game/store.server'
-import { getMapData } from '$lib/Map/hashLoader'
-import { teamsFromHash } from '$lib/Game/mapTeams'
-import { realtime } from '$lib/dontcode/server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore, roomCapacity } from '#lib/Game/store.server.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { teamsFromHash } from '#lib/Game/mapTeams.ts'
+import { realtime } from '#lib/dontcode/server.ts'
 
 /**
  * Pre-game lobby seat management.
@@ -158,7 +158,7 @@ export const POST = async ({ request, params, locals }) => {
 		await realtime.tryPublish(`game:${session}`, {
 			lobby: { count: await gameStore.memberCount(session), startAt },
 		})
-		return json({ ok: true, startAt })
+		return Response.json({ ok: true, startAt })
 	} catch (msg) {
 		if (msg && typeof msg === 'object' && 'status' in msg) throw msg
 		await logToErrorDb(msg)

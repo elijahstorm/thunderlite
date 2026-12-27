@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from 'svelte'
 	import { addToast } from 'as-toast'
 	import { gameState } from '../gameState'
-	import { spriteStore } from '$lib/Sprites/spriteStore'
+	import { spriteStore } from '#lib/Sprites/spriteStore.ts'
 	import { buildableUnits, canDeployFromFactory, type BuildableUnit } from '../build'
 	import { buildableAdjacentTiles } from '../modifiers/builder'
 	import { beginBuildPlacement, commitFactoryBuild } from '../Interactor/interactor'

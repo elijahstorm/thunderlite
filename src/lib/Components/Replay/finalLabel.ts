@@ -1,4 +1,4 @@
-import type { GameState } from '$lib/Engine/gameState'
+import type { GameState } from '#lib/Engine/gameState.ts'
 
 /**
  * What the replay says when the log runs out, reconciled against the log itself.

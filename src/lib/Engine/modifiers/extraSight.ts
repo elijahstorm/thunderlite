@@ -1,5 +1,5 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
 import { isRanged } from './canAttack'
 import { heightTier } from './height'
 

@@ -1,6 +1,6 @@
-import { error, json } from '@sveltejs/kit'
-import { db, storage } from '$lib/dontcode/server'
-import { logToErrorDb } from '$lib/Security/serverLogs'
+import { error } from '@sveltejs/kit'
+import { db, storage } from '#lib/dontcode/server.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 
 /**
  * Soft-delete a map the caller owns, by its `public_id`.
@@ -17,15 +17,15 @@ import { logToErrorDb } from '$lib/Security/serverLogs'
  */
 export const DELETE = async ({ params, locals }) => {
 	const owner = locals.user
-	if (!owner) throw error(401, { message: 'Sign in to delete a map.' })
+	if (!owner) throw error(401, 'Sign in to delete a map.')
 
 	const map = await db.findOne<{ id: number; owner_auth: string }>('maps', {
 		where: { public_id: params.id },
 		select: ['id', 'owner_auth'],
 	})
-	if (!map) throw error(404, { message: 'That map no longer exists.' })
+	if (!map) throw error(404, 'That map no longer exists.')
 	if (map.owner_auth !== owner) {
-		throw error(403, { message: 'You can only delete maps you own.' })
+		throw error(403, 'You can only delete maps you own.')
 	}
 
 	try {
@@ -37,7 +37,7 @@ export const DELETE = async ({ params, locals }) => {
 		await db.update('maps', { public_id: params.id }, { deleted_at: new Date() })
 	} catch (msg) {
 		await logToErrorDb(msg)
-		throw error(500, { message: 'Could not delete map.' })
+		throw error(500, 'Could not delete map.')
 	}
 
 	try {
@@ -46,5 +46,5 @@ export const DELETE = async ({ params, locals }) => {
 		await logToErrorDb(msg)
 	}
 
-	return json({ deleted: true })
+	return Response.json({ deleted: true })
 }

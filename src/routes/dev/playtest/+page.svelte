@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte'
 	import { get } from 'svelte/store'
-	import DevMatch from '$lib/Dev/DevMatch.svelte'
-	import ScoreTimeline from '$lib/Engine/HUD/ScoreTimeline.svelte'
-	import { devScenes } from '$lib/Dev/devScenes'
-	import { devHudEnabled } from '$lib/Dev/devHud'
-	import { runBatch, type BatchSummary } from '$lib/Dev/aiBatch'
-	import { gameState, derivePlayersFromMap } from '$lib/Engine/gameState'
-	import { fogOfWarEnabled } from '$lib/Engine/fogState'
-	import { matchTimeline, metricValue } from '$lib/Engine/matchTimeline'
-	import { teamColor } from '$lib/Engine/teamColors'
-	import { randomMatchSeed } from '$lib/Engine/matchSeed'
-	import { generateMovementList } from '$lib/Engine/Interactor/Pathing/movement'
-	import { scorePositionBonus } from '$lib/Engine/cpuAi/score'
-	import { beginCpuPlanning, endCpuPlanning } from '$lib/Engine/cpuAi/planningContext'
-	import type { CpuPolicy } from '$lib/Engine/cpuAi'
-	import type { SearchConfig, SearchTelemetry } from '$lib/Engine/cpuAi/search'
+	import DevMatch from '#lib/Dev/DevMatch.svelte'
+	import ScoreTimeline from '#lib/Engine/HUD/ScoreTimeline.svelte'
+	import { devScenes } from '#lib/Dev/devScenes.ts'
+	import { devHudEnabled } from '#lib/Dev/devHud.ts'
+	import { runBatch, type BatchSummary } from '#lib/Dev/aiBatch.ts'
+	import { gameState, derivePlayersFromMap } from '#lib/Engine/gameState.ts'
+	import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
+	import { matchTimeline, metricValue } from '#lib/Engine/matchTimeline.ts'
+	import { teamColor } from '#lib/Engine/teamColors.ts'
+	import { randomMatchSeed } from '#lib/Engine/matchSeed.ts'
+	import { generateMovementList } from '#lib/Engine/Interactor/Pathing/movement.ts'
+	import { scorePositionBonus } from '#lib/Engine/cpuAi/score.ts'
+	import { beginCpuPlanning, endCpuPlanning } from '#lib/Engine/cpuAi/planningContext.ts'
+	import type { CpuPolicy } from '#lib/Engine/cpuAi.ts'
+	import type { SearchConfig, SearchTelemetry } from '#lib/Engine/cpuAi/search.ts'
 	import {
 		DEFAULT_WEIGHTS,
 		WEIGHT_GROUPS,
@@ -24,8 +24,8 @@
 		setCpuWeights,
 		weights,
 		type CpuWeightKey,
-	} from '$lib/Engine/cpuAi/weights'
-	import { unitData } from '$lib/GameData/unit'
+	} from '#lib/Engine/cpuAi/weights.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
 
 	// ── Scene & seats ───────────────────────────────────────────────────────────
 	type Seat = 'human' | 'greedy' | 'search'

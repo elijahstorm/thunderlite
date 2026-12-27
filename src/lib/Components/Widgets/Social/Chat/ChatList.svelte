@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Loader from '$lib/Components/Widgets/Helpers/Loader.svelte'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
+	import Loader from '#lib/Components/Widgets/Helpers/Loader.svelte'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
 	import UserImageAndName from '../UserImageAndName.svelte'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { writable, type Writable } from 'svelte/store'
 	import { onDestroy, onMount } from 'svelte'
-	import { isServiceBusy } from '$lib/Stores/serviceHealth'
+	import { isServiceBusy } from '#lib/Stores/serviceHealth.ts'
 
 	interface Props {
 		socketMessages: Writable<
@@ -117,7 +117,7 @@
 
 	onMount(() => {
 		if (!browser) return
-		import('$lib/dontcode/client').then((session) => {
+		import('#lib/dontcode/client.ts').then((session) => {
 			auth = session.userAuth
 			// Keep the subscription so a late-arriving auth still populates the
 			// header avatar (the store may be null on first paint).

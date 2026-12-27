@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
-	import { redirectAfterLogin, refreshSession } from '$lib/dontcode/client'
+	import { redirectAfterLogin, refreshSession } from '#lib/dontcode/client.ts'
 
 	type Mode = 'login' | 'signup' | 'verify-email' | 'mfa' | 'forgot-password' | 'reset-password'
 

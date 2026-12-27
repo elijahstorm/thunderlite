@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { UserStats } from '$lib/Database/getUserStats'
-	import type { EloHistory } from '$lib/Database/getEloHistory'
+	import type { UserStats } from '#lib/Database/getUserStats.ts'
+	import type { EloHistory } from '#lib/Database/getEloHistory.ts'
 	import EloChart from './EloChart.svelte'
 
 	interface Props {

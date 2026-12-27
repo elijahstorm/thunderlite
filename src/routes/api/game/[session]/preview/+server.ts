@@ -1,10 +1,10 @@
-import { error, json } from '@sveltejs/kit'
-import { gameStore } from '$lib/Game/store.server'
-import { roomBoard } from '$lib/Game/roomBoard.server'
+import { error } from '@sveltejs/kit'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { roomBoard } from '#lib/Game/roomBoard.server.ts'
 
 /**
  * Read-only ingredients for a static board preview: the map hash and the raw
- * action log. The client folds these itself (see `$lib/Engine/asyncPreview`) —
+ * action log. The client folds these itself (see `#lib/Engine/asyncPreview.ts`) —
  * this never runs the engine, so it can't affect the match.
  */
 export const GET = async ({ params, locals }) => {
@@ -25,7 +25,7 @@ export const GET = async ({ params, locals }) => {
 		gameStore.events(session, -1),
 	])
 
-	return json({
+	return Response.json({
 		mapHash,
 		actions: log.events.map((e) => e.action),
 		localTeam: seat.team ?? 0,

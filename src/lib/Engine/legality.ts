@@ -7,7 +7,7 @@ import { hasModifier, isRanged } from './modifiers/canAttack'
 import { canMineAt } from './modifiers/miner'
 import { canRepair } from './modifiers/repair'
 import { findFriendlyTransporters, hasRescuedUnit } from './modifiers/transport'
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 
 /**
  * Would the interface have let the side on turn take this action?

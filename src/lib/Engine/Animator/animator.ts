@@ -1,11 +1,11 @@
 import { derived, get, writable } from 'svelte/store'
 import { pathFinder } from '../Interactor/Pathing/pathFinder'
-import { animationData, ANIMATION_EXPLOSION } from '$lib/GameData/animation'
-import { animationFrame, overlayFrame } from '$lib/Sprites/animationFrameCount'
-import { rendererStore } from '$lib/Sprites/spriteStore'
-import { clearMaterialize } from '$lib/Engine/materialize'
-import { clearBuildFade } from '$lib/Engine/buildFade'
-import { generateKey } from '$lib/Security/keys'
+import { animationData, ANIMATION_EXPLOSION } from '#lib/GameData/animation.ts'
+import { animationFrame, overlayFrame } from '#lib/Sprites/animationFrameCount.ts'
+import { rendererStore } from '#lib/Sprites/spriteStore.ts'
+import { clearMaterialize } from '#lib/Engine/materialize.ts'
+import { clearBuildFade } from '#lib/Engine/buildFade.ts'
+import { generateKey } from '#lib/Security/keys.ts'
 import {
 	ANIMATION_TIME,
 	BLOCKED_ANIMATION_TIME,

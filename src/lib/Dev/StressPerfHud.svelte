@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte'
-	import type { StressStats } from '$lib/Dev/stressMap'
+	import type { StressStats } from '#lib/Dev/stressMap.ts'
 
 	// Live main-thread health readout for the stress playground. A requestAnimation
 	// Frame loop is the honest instrument here: the browser only serves the next

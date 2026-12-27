@@ -1,5 +1,5 @@
 <script lang="ts">
-	import HalfPageInfoAndGraphic from '$lib/Components/PageContainers/HalfPageInfoAndGraphic.svelte'
+	import HalfPageInfoAndGraphic from '#lib/Components/PageContainers/HalfPageInfoAndGraphic.svelte'
 	interface Props {
 		children?: import('svelte').Snippet
 	}

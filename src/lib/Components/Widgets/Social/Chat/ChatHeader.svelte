@@ -1,6 +1,6 @@
 <script lang="ts">
 	import UserImageAndName from '../UserImageAndName.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
 
 	interface Props {
 		user: UserDBData

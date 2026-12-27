@@ -1,24 +1,24 @@
-import { browser } from '$app/environment'
+import { browser } from '$app/env'
 import { get } from 'svelte/store'
 import {
 	audioSettings,
 	defaultAudioSettings,
 	type AudioSettings,
 	type ChannelSettings,
-} from '$lib/Stores/audioSettings'
+} from '#lib/Stores/audioSettings.ts'
 import {
 	lookupAudio,
 	resolveAudioPath,
 	AUDIO_MIME,
 	type AudioChannel,
 	type AudioFormat,
-} from '$lib/Audio/assetManifest'
+} from '#lib/Audio/assetManifest.ts'
 import {
 	browserMusicBed,
 	type MusicBed,
 	type MusicBedStatus,
 	type StemSource,
-} from '$lib/Audio/musicBed'
+} from '#lib/Audio/musicBed.ts'
 
 /**
  * Audio playback engine with three independent channels:

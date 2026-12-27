@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit'
-import { env } from '$env/dynamic/private'
-import { secretMatches } from '$lib/Security/secrets'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore } from '$lib/Game/store.server'
-import { budgetPressure } from '$lib/Security/rateLimit'
-import { notifyAsyncTimeout } from '$lib/Game/asyncNotify.server'
-import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
+import { error } from '@sveltejs/kit'
+import { CRON_SECRET } from '$app/env/private'
+import { secretMatches } from '#lib/Security/secrets.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { budgetPressure } from '#lib/Security/rateLimit.ts'
+import { notifyAsyncTimeout } from '#lib/Game/asyncNotify.server.ts'
+import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 
 /**
  * Hourly sweep of async games whose turn deadline passed: the current player
@@ -19,7 +19,7 @@ import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
  * intentionally NOT a session-protected route.
  */
 export const GET = async ({ request }) => {
-	const secret = env.CRON_SECRET && `Bearer ${env.CRON_SECRET}`
+	const secret = CRON_SECRET && `Bearer ${CRON_SECRET}`
 	if (!secretMatches(request.headers.get('authorization'), secret)) {
 		throw error(401, 'Unauthorized')
 	}
@@ -49,7 +49,7 @@ export const GET = async ({ request }) => {
 				await logToErrorDb(msg)
 			}
 		}
-		return json({ checked: rooms.length, resigned, skipped })
+		return Response.json({ checked: rooms.length, resigned, skipped })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not sweep expired turns')

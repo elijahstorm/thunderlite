@@ -1,20 +1,20 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { goto } from '$app/navigation'
 	import Icon from '@iconify/svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import Loader from '$lib/Components/Widgets/Helpers/Loader.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import MakeGameMapCard from '$lib/Components/Widgets/Social/MakeGameMapCard.svelte'
-	import InviteLink from '$lib/Components/Games/InviteLink.svelte'
-	import { dbUsersStore } from '$lib/Stores/dbStores'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import Loader from '#lib/Components/Widgets/Helpers/Loader.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import MakeGameMapCard from '#lib/Components/Widgets/Social/MakeGameMapCard.svelte'
+	import InviteLink from '#lib/Components/Games/InviteLink.svelte'
+	import { dbUsersStore } from '#lib/Stores/dbStores.ts'
 	import {
 		ASYNC_TURN_TIMEOUT_DEFAULT_MS,
 		ASYNC_TURN_TIMEOUT_PRESETS,
 		formatTurnTimeout,
 		type GameMode,
-	} from '$lib/Game/asyncConfig'
+	} from '#lib/Game/asyncConfig.ts'
 
 	interface Props {
 		data: PageData

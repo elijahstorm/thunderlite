@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import * as t from '$lib/Notifications/templates'
+import * as t from '#lib/Notifications/templates.ts'
 
 /**
  * Every notification is about something the reader can open. A body with no

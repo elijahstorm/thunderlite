@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import Casing from '$lib/Components/PageContainers/Casing.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
+	import { page } from '$app/state'
+	import Casing from '#lib/Components/PageContainers/Casing.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
 	import Icon from '@iconify/svelte'
 </script>
 
@@ -14,9 +14,9 @@
 				<Icon icon="lucide:triangle-alert" width={24} />
 			</div>
 			<div class="space-y-2">
-				<p class="section-eyebrow">Error {$page.status}</p>
+				<p class="section-eyebrow">Error {page.status}</p>
 				<h1 class="text-3xl font-semibold tracking-tight text-foreground">
-					{$page.error?.message ?? 'Something went wrong'}
+					{page.error?.message ?? 'Something went wrong'}
 				</h1>
 			</div>
 			<div class="flex items-center gap-3 pt-2">

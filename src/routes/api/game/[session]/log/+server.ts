@@ -1,9 +1,9 @@
-import { error, isHttpError, json } from '@sveltejs/kit'
-import { dev } from '$app/environment'
-import { gameStore } from '$lib/Game/store.server'
-import { storage } from '$lib/dontcode/server'
-import { noteRateLimit } from '$lib/Security/rateLimit'
-import { mergeTraceSources, parseTraceArchive, tracePath } from '$lib/Game/traceArchive'
+import { error, isHttpError } from '@sveltejs/kit'
+import { dev } from '$app/env'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { storage } from '#lib/dontcode/server.ts'
+import { noteRateLimit } from '#lib/Security/rateLimit.ts'
+import { mergeTraceSources, parseTraceArchive, tracePath } from '#lib/Game/traceArchive.ts'
 
 /**
  * Client diagnostic trace for an online room (see `create_game_log.sql.ts`).
@@ -43,11 +43,11 @@ export const POST = async ({ request, params, locals }) => {
 		body = await request.json()
 	} catch {
 		// A malformed beacon (e.g. a truncated unload flush) is not worth an error.
-		return json({ stored: 0 })
+		return Response.json({ stored: 0 })
 	}
 
 	const entries = (body as { entries?: unknown })?.entries
-	if (!Array.isArray(entries) || entries.length === 0) return json({ stored: 0 })
+	if (!Array.isArray(entries) || entries.length === 0) return Response.json({ stored: 0 })
 
 	try {
 		const members = await gameStore.members(session)
@@ -55,7 +55,7 @@ export const POST = async ({ request, params, locals }) => {
 			throw error(403, 'Not a member of this game session')
 		}
 		const stored = await gameStore.appendLog(session, userSession, entries)
-		return json({ stored })
+		return Response.json({ stored })
 	} catch (msg) {
 		// `isHttpError`, not a duck-typed `'status' in msg`. That looser check was
 		// meant to let our own `error(403)` through untouched, but the SDK's
@@ -68,7 +68,7 @@ export const POST = async ({ request, params, locals }) => {
 		// its own scope still wins.
 		noteRateLimit(msg, 'db/write')
 		// Swallowed on purpose: see the note above. Logging is never load-bearing.
-		return json({ stored: 0 })
+		return Response.json({ stored: 0 })
 	}
 }
 
@@ -127,7 +127,7 @@ export const GET = async ({ params, locals, url }) => {
 		.map(([eventId, byClient]) => ({ eventId, byClient: Object.fromEntries(byClient) }))
 		.sort((a, b) => a.eventId - b.eventId)
 
-	return json({
+	return Response.json({
 		session,
 		players: Object.fromEntries(alias),
 		sources: {

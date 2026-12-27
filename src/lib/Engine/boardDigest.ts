@@ -22,7 +22,7 @@
 
 import { get } from 'svelte/store'
 import { gameState } from './gameState'
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 
 /** Per-tile unit facts that both clients must agree on, in tile order. */
 const unitsPart = (map: MapObject | MapProcesser): string => {

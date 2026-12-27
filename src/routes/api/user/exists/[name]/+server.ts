@@ -1,5 +1,5 @@
-import { error, json } from '@sveltejs/kit'
-import { db } from '$lib/dontcode/server'
+import { error } from '@sveltejs/kit'
+import { db } from '#lib/dontcode/server.ts'
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) throw error(403, 'You are not logged in')
@@ -10,5 +10,5 @@ export const GET = async ({ params, locals }) => {
 		where: { username: params.name, auth: { not: locals.user } },
 		select: ['id'],
 	})
-	return json({ exists: user })
+	return Response.json({ exists: user })
 }

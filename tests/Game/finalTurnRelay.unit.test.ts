@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { isRunReady } from '$lib/Components/Socket/relayRun'
-import { recordMatch } from '$lib/Database/recordMatch'
-import { recordedMatchId } from '$lib/Game/matchRecord'
+import { isRunReady } from '#lib/Components/Socket/relayRun.ts'
+import { recordMatch } from '#lib/Database/recordMatch.ts'
+import { recordedMatchId } from '#lib/Game/matchRecord.ts'
 import { get } from 'svelte/store'
-import type { MatchResult } from '$lib/Engine/matchEnd'
+import type { MatchResult } from '#lib/Engine/matchEnd.ts'
 
 const live = { asyncGame: false, matchOver: false, maxBatch: 50 }
 const hit = { kind: 'attack', from: 0, to: 1 } as const

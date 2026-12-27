@@ -12,8 +12,8 @@
 
 import { get, writable } from 'svelte/store'
 import { gameState, NEUTRAL_TEAM } from './gameState'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 import type { SerializedAction } from './Interactor/serializedAction'
 
 /** Record + offer the download only when running the dev server locally. */

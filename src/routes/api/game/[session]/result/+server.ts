@@ -1,17 +1,17 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { db } from '$lib/dontcode/server'
-import { gameStore } from '$lib/Game/store.server'
-import { settleOnlineMatch } from '$lib/Game/matchSettlement.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db } from '#lib/dontcode/server.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { settleOnlineMatch } from '#lib/Game/matchSettlement.server.ts'
 import {
 	isRateable,
 	judgeMatch,
 	type LoggedAction,
 	type MatchVerdict,
-} from '$lib/Game/matchVerdict'
-import { roomBoard } from '$lib/Game/roomBoard.server'
-import { notify, profileName, rememberEmail } from '$lib/Notifications/email.server'
-import { matchResult } from '$lib/Notifications/templates'
+} from '#lib/Game/matchVerdict.ts'
+import { roomBoard } from '#lib/Game/roomBoard.server.ts'
+import { notify, profileName, rememberEmail } from '#lib/Notifications/email.server.ts'
+import { matchResult } from '#lib/Notifications/templates.ts'
 
 /**
  * POST /api/game/[session]/result — persist a finished match (J3).
@@ -135,7 +135,7 @@ export const POST = async ({ request, params, locals }) => {
 				const verdict = await judge(session, room?.map_id ?? null, summary.entries)
 				if (verdict.status === 'undecided') {
 					// The deciding turn may still be on its way; the client asks again.
-					return json({ pending: true }, { status: 409 })
+					return Response.json({ pending: true }, { status: 409 })
 				}
 				if (
 					verdict.status === 'unverifiable' &&
@@ -289,7 +289,7 @@ export const POST = async ({ request, params, locals }) => {
 			})
 		}
 
-		return json({ matchId, outcome, elo, ratings })
+		return Response.json({ matchId, outcome, elo, ratings })
 	} catch (msg) {
 		if (msg && typeof msg === 'object' && 'status' in msg) throw msg
 		await logToErrorDb(msg)

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import FieldGround from '$lib/Components/Branding/FieldGround.svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
+	import FieldGround from '#lib/Components/Branding/FieldGround.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
 
 	interface Props {
 		logoLink?: string

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { focusedTile, selectedTile } from '../uiState'
-	import { terrainData } from '$lib/GameData/terrain'
-	import { unitData } from '$lib/GameData/unit'
-	import { buildingData } from '$lib/GameData/building'
-	import { skyData } from '$lib/GameData/sky'
+	import { terrainData } from '#lib/GameData/terrain.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { buildingData } from '#lib/GameData/building.ts'
+	import { skyData } from '#lib/GameData/sky.ts'
 	import { teamColor } from '../teamColors'
 	import { isWalletUnit, walletOf } from '../wallet'
 	import ModifierBadges from './ModifierBadges.svelte'
 	import UnitSpritePreview from './UnitSpritePreview.svelte'
-	import { spriteStore } from '$lib/Sprites/spriteStore'
+	import { spriteStore } from '#lib/Sprites/spriteStore.ts'
 
 	interface Props {
 		map?: MapObject | undefined

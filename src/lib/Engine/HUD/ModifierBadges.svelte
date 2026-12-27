@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { modifierDisplay, categoryStyles, type ModifierKey } from '$lib/GameData/modifierInfo'
+	import { modifierDisplay, categoryStyles, type ModifierKey } from '#lib/GameData/modifierInfo.ts'
 
 	// Condensed-but-expandable modifier list. Renders each modifier as a small,
 	// color-coded chip you can read at a glance; clicking one reveals how it

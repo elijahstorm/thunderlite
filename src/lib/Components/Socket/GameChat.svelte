@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { fly } from 'svelte/transition'
-	import { userAuth } from '$lib/dontcode/client'
-	import { openDmWith } from '$lib/Stores/openDm'
-	import { RealtimeConnection, type RealtimeMessage } from '$lib/dontcode/realtimeClient'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
-	import { logChat } from '$lib/Engine/liveLog'
+	import { userAuth } from '#lib/dontcode/client.ts'
+	import { openDmWith } from '#lib/Stores/openDm.ts'
+	import { RealtimeConnection, type RealtimeMessage } from '#lib/dontcode/realtimeClient.ts'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
+	import { logChat } from '#lib/Engine/liveLog.ts'
 	// The in-game HUD rail on the right edge (0 outside a match). The dock rides
 	// its width so it slides left when the rail expands, exactly like the board.
-	import { hudGutter, hudRailWidth } from '$lib/Engine/HUD/hudInsets'
+	import { hudGutter, hudRailWidth } from '#lib/Engine/HUD/hudInsets.ts'
 
 	interface Props {
 		/** Game room code. Group chat is scoped to `chat:{session}` — room members only. */

@@ -1,12 +1,13 @@
-import { redirect, type Handle, type RequestEvent } from '@sveltejs/kit'
-import { building, dev } from '$app/environment'
-import { env } from '$env/dynamic/private'
-import { auth } from '$lib/dontcode/server'
-import { resolveCachedUser } from '$lib/dontcode/sessionCache'
-import { requestSpend, withRequestSpend } from '$lib/Security/gatewayLedger'
-import { isProtectedRoute } from '$lib/Security/protectedRoutes'
-import { playerFacingCooldownSeconds } from '$lib/Security/rateLimit'
-import { SERVICE_BUSY_HEADER } from '$lib/Security/serviceBusy'
+import { redirect, type RequestEvent } from '@sveltejs/kit'
+import type { Handle } from '@sveltejs/kit/hooks'
+import { building, dev } from '$app/env'
+import { DONTCODE_API_KEY } from '$app/env/private'
+import { auth } from '#lib/dontcode/server.ts'
+import { resolveCachedUser } from '#lib/dontcode/sessionCache.ts'
+import { requestSpend, withRequestSpend } from '#lib/Security/gatewayLedger.ts'
+import { isProtectedRoute } from '#lib/Security/protectedRoutes.ts'
+import { playerFacingCooldownSeconds } from '#lib/Security/rateLimit.ts'
+import { SERVICE_BUSY_HEADER } from '#lib/Security/serviceBusy.ts'
 
 /**
  * Wrapped in `withRequestSpend` so every gateway call this request makes — at
@@ -107,7 +108,7 @@ const resolveUser = (accessToken: string) => auth.me(accessToken)
  */
 const getUserSession = async (event: RequestEvent): Promise<string> => {
 	const userId = event.locals.user ?? ''
-	const secret = env.DONTCODE_API_KEY
+	const secret = DONTCODE_API_KEY
 	if (!secret) throw new Error('DONTCODE_API_KEY is not set')
 	const key = await crypto.subtle.importKey(
 		'raw',

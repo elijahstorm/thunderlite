@@ -1,5 +1,5 @@
-import { unitData } from '$lib/GameData/unit'
-import { markTileActed } from '$lib/Engine/gameState'
+import { unitData } from '#lib/GameData/unit.ts'
+import { markTileActed } from '#lib/Engine/gameState.ts'
 import { hasModifier } from './canAttack'
 
 export const REPAIR_RATIO = 0.25

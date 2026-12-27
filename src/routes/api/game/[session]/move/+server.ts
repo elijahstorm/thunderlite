@@ -1,21 +1,21 @@
-import { error, isHttpError, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gatewayCooldownSeconds, noteRateLimit } from '$lib/Security/rateLimit'
-import { isValidSerializedAction } from '$lib/Engine/Interactor/serializedAction.js'
-import type { GameEvent, SerializedAction } from '$lib/Engine/Interactor/serializedAction.js'
+import { error, isHttpError } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gatewayCooldownSeconds, noteRateLimit } from '#lib/Security/rateLimit.ts'
+import { isValidSerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
+import type { GameEvent, SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 import {
 	gameStore,
 	MAX_RUN_ACTIONS,
 	OutOfOrderEventError,
 	PartialAppendError,
-} from '$lib/Game/store.server'
-import { realtime } from '$lib/dontcode/server'
+} from '#lib/Game/store.server.ts'
+import { realtime } from '#lib/dontcode/server.ts'
 import {
 	notifyAsyncResignation,
 	notifyAsyncTimeout,
 	notifyAsyncYourTurn,
-} from '$lib/Game/asyncNotify.server'
-import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
+} from '#lib/Game/asyncNotify.server.ts'
+import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 
 /**
  * Ceiling on one relayed batch.
@@ -170,7 +170,7 @@ export const POST = async ({ request, params, locals }) => {
 			// worth refusing here rather than trusting the client not to. Reported as
 			// success: the sender's intent (be out of this match) already holds.
 			if (myTeam != null && (await gameStore.hasSurrendered(session, myTeam, room))) {
-				return json({ event: null, events: [], appended: 0, turnDeadline: null })
+				return Response.json({ event: null, events: [], appended: 0, turnDeadline: null })
 			}
 		} else if (current && current !== userSession) {
 			const currentSeat = seats.find((seat) => seat.userSession === current)
@@ -279,7 +279,7 @@ export const POST = async ({ request, params, locals }) => {
 		// stays switched off.
 		await realtime.tryPublish(`game:${session}`, publishPayload(events))
 
-		return json({ ...eventFields(events), turnDeadline })
+		return Response.json({ ...eventFields(events), turnDeadline })
 	} catch (msg) {
 		// `isHttpError`, not a duck-typed `'status' in msg`. The loose check was
 		// meant to re-throw our own `error(...)` results untouched, but the SDK's
@@ -298,7 +298,7 @@ export const POST = async ({ request, params, locals }) => {
 			// A plain `json` rather than `error()` so the response can carry `expected`:
 			// the client resets its counter to that and retries, which self-heals a
 			// reload without a round of guessing.
-			return json({ expected: msg.expected, received: msg.received }, { status: 409 })
+			return Response.json({ expected: msg.expected, received: msg.received }, { status: 409 })
 		}
 		if (msg instanceof PartialAppendError && msg.events.length > 0) {
 			// Some of the run is durably recorded and the rest is not. That prefix is
@@ -317,7 +317,7 @@ export const POST = async ({ request, params, locals }) => {
 			// No publish here: the closing action never landed, so the turn pointer
 			// has not moved, and the receiving clients pick the prefix up on their
 			// next poll rather than from a frame that would look like a whole turn.
-			return json({
+			return Response.json({
 				...eventFields(msg.events),
 				partial: true,
 				rateLimited: limit.limited,
@@ -335,7 +335,7 @@ export const POST = async ({ request, params, locals }) => {
 		if (limit.limited) {
 			const retryAfter = Math.max(1, gatewayCooldownSeconds(limit.scope ?? 'db/write'))
 			await logToErrorDb(cause, 'Move relay rate limited')
-			return json(
+			return Response.json(
 				{ error: 'Server is busy', rateLimited: true, retryAfter },
 				{ status: 429, headers: { 'retry-after': `${retryAfter}` } }
 			)

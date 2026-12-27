@@ -1,6 +1,6 @@
-import { db } from '$lib/dontcode/server'
-import { gameStore } from '$lib/Game/store.server'
-import { DEFAULT_ELO, eloUpdatesFor1v1, type EloUpdate } from '$lib/progression'
+import { db } from '#lib/dontcode/server.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { DEFAULT_ELO, eloUpdatesFor1v1, type EloUpdate } from '#lib/progression.ts'
 
 /**
  * matchSettlement — one-shot bookkeeping for an online match the moment its

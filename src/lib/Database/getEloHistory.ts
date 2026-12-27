@@ -1,6 +1,6 @@
-import { logToErrorDb } from '$lib/Security/serverLogs'
-import type { MatchOutcome } from '$lib/progression'
-import { db } from '$lib/dontcode/server'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import type { MatchOutcome } from '#lib/progression.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 /**
  * getEloHistory — a player's ladder curve for the rating chart on `/me` and

@@ -1,7 +1,6 @@
-import { json } from '@sveltejs/kit'
-import { realtime } from '$lib/dontcode/server'
-import { queryUsersByAuth } from '$lib/Database/getUserData'
-import { budgetPressure, gatewayCooldownSeconds, noteRateLimit } from '$lib/Security/rateLimit'
+import { realtime } from '#lib/dontcode/server.ts'
+import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import { budgetPressure, gatewayCooldownSeconds, noteRateLimit } from '#lib/Security/rateLimit.ts'
 
 /**
  * Who is signed in right now. Every client subscribes to `chat:global` purely
@@ -15,13 +14,13 @@ import { budgetPressure, gatewayCooldownSeconds, noteRateLimit } from '$lib/Secu
  */
 export const GET = async ({ locals }) => {
 	const me = locals.user
-	if (!me) return json({ users: [] })
+	if (!me) return Response.json({ users: [] })
 
 	// Presence costs the `realtime` budget; turning those ids into profiles costs
 	// the `db/read` budget that live matches poll on. Every open client polls this
 	// every 12 seconds, so under database pressure the hydration is the first thing
 	// that should go — a stale friends list costs nobody a match.
-	if (budgetPressure('db/read')) return json({ users: [], degraded: true, retryAfter: 0 })
+	if (budgetPressure('db/read')) return Response.json({ users: [], degraded: true, retryAfter: 0 })
 
 	try {
 		const present = await realtime.presence('chat:global')
@@ -37,7 +36,7 @@ export const GET = async ({ locals }) => {
 		const users = auths.length
 			? (await queryUsersByAuth(auths, me)).filter((user) => !user.blocked)
 			: []
-		return json({ users })
+		return Response.json({ users })
 	} catch (msg) {
 		// No realtime service here — treat as "nobody resolvable is online".
 		//
@@ -54,7 +53,7 @@ export const GET = async ({ locals }) => {
 		// scope and fall back to realtime only when it doesn't.
 		const limit = noteRateLimit(msg, 'realtime')
 		const retryAfter = limit.scope ? gatewayCooldownSeconds(limit.scope) : 0
-		return json(
+		return Response.json(
 			{ users: [], degraded: true, retryAfter },
 			limit.limited && retryAfter > 0 ? { headers: { 'retry-after': `${retryAfter}` } } : {}
 		)

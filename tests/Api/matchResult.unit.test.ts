@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { LoggedAction } from '$lib/Game/matchVerdict'
+import type { LoggedAction } from '#lib/Game/matchVerdict.ts'
 
 const h = vi.hoisted(() => ({
 	log: [] as unknown[],
@@ -11,17 +11,17 @@ const h = vi.hoisted(() => ({
 	board: '',
 }))
 
-vi.mock('$lib/Security/serverLogs.js', () => ({ logToErrorDb: () => {} }))
-vi.mock('$lib/Notifications/email.server', () => ({
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
+vi.mock('#lib/Notifications/email.server.ts', () => ({
 	notify: async () => {},
 	profileName: async () => 'Ada',
 	rememberEmail: async () => {},
 }))
-vi.mock('$lib/Game/matchSettlement.server', () => ({
+vi.mock('#lib/Game/matchSettlement.server.ts', () => ({
 	settleOnlineMatch: async (args: Record<string, unknown>) => void h.settled.push(args),
 }))
-vi.mock('$lib/Game/roomBoard.server', () => ({ roomBoard: async () => h.board }))
-vi.mock('$lib/Game/store.server', () => ({
+vi.mock('#lib/Game/roomBoard.server.ts', () => ({ roomBoard: async () => h.board }))
+vi.mock('#lib/Game/store.server.ts', () => ({
 	gameStore: {
 		roster: async () => [
 			{ userSession: 's-ada', userAuth: 'ada', team: 0, isAi: false },
@@ -37,7 +37,7 @@ vi.mock('$lib/Game/store.server', () => ({
 		finishAsyncRoom: async () => void h.finished++,
 	},
 }))
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/dontcode/server.ts', () => ({
 	db: {
 		find: async () => [],
 		findOne: async (table: string) =>
@@ -52,9 +52,9 @@ vi.mock('$lib/dontcode/server', () => ({
 }))
 
 import { POST } from '../../src/routes/api/game/[session]/result/+server'
-import { mapHasher } from '$lib/Map/Editor/mapExporter'
-import { unitData } from '$lib/GameData/unit'
-import { terrainData } from '$lib/GameData/terrain'
+import { mapHasher } from '#lib/Map/Editor/mapExporter.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
 
 const TROOPER = unitData.findIndex((u) => u.name === 'Strike Commando')
 const PLAINS = terrainData.findIndex((t) => t.name === 'Plains')

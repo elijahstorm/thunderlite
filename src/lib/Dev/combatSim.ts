@@ -1,8 +1,8 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
-import { previewDamage, canCounterAttack } from '$lib/Engine/combat'
-import { tileHeightTier } from '$lib/Engine/modifiers/height'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
+import { previewDamage, canCounterAttack } from '#lib/Engine/combat.ts'
+import { tileHeightTier } from '#lib/Engine/modifiers/height.ts'
 
 // Headless combat resolution for the Combat Lab dev page. Everything routes
 // through the same deriveFromData → previewDamage / canCounterAttack path the

@@ -1,6 +1,6 @@
 import { readable, get, writable } from 'svelte/store'
-import { browser } from '$app/environment'
-import { SERVICE_BUSY_HEADER } from '$lib/Security/serviceBusy'
+import { browser } from '$app/env'
+import { SERVICE_BUSY_HEADER } from '#lib/Security/serviceBusy.ts'
 
 /**
  * What the client knows about the backend being rate limited.

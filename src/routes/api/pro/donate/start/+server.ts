@@ -1,10 +1,10 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { readJsonBody } from '$lib/dontcode/cookies'
-import { isPaymentMethod, isValidDonationCents } from '$lib/Pro/plans'
-import { donationsEnabled, startDonation } from '$lib/Pro/donations.server'
-import { dontCodeCheckoutPayload } from '$lib/Pro/checkoutError'
-import { rememberEmail } from '$lib/Notifications/email.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { readJsonBody } from '#lib/dontcode/cookies.ts'
+import { isPaymentMethod, isValidDonationCents } from '#lib/Pro/plans.ts'
+import { donationsEnabled, startDonation } from '#lib/Pro/donations.server.ts'
+import { dontCodeCheckoutPayload } from '#lib/Pro/checkoutError.ts'
+import { rememberEmail } from '#lib/Notifications/email.server.ts'
 
 /**
  * Donation step 1: mint a payment intent at the gateway and hand the browser
@@ -26,13 +26,13 @@ export const POST = async ({ locals, request }) => {
 
 	try {
 		const payment = await startDonation(amountCents, method)
-		return json({ status: 'ok', payment })
+		return Response.json({ status: 'ok', payment })
 	} catch (err) {
 		await logToErrorDb(err)
 		// Forward actionable gateway reasons (e.g. 402 BANK_ACCOUNT_REQUIRED)
 		// so the donor sees why, instead of a blanket 500.
 		const forwarded = dontCodeCheckoutPayload(err)
-		if (forwarded) return json(forwarded.body, { status: forwarded.status })
+		if (forwarded) return Response.json(forwarded.body, { status: forwarded.status })
 		throw error(500, 'Could not start the donation')
 	}
 }

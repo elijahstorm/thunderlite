@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit'
 import { getUserDBDataFromAuth, queryUsersByAuth } from './getUserData'
-import { logToErrorDb } from '$lib/Security/serverLogs'
-import { db, type Where } from '$lib/dontcode/server'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db, type Where } from '#lib/dontcode/server.ts'
 
 type MapRow = MapDBData & { map_type_id: number | null }
 
@@ -30,13 +30,10 @@ export const getMapById: (
 	me?: string
 ) => Promise<{ map: MapDBData; owner: UserDBData } | null> = async (mapId, me = '') => {
 	try {
-		const row = await db.findOne<MapRow & { status: string; deleted_at: string | null }>(
-			'maps',
-			{
-				where: { public_id: mapId },
-				select: [...MAP_LIST_COLUMNS, 'deleted_at'],
-			}
-		)
+		const row = await db.findOne<MapRow & { status: string; deleted_at: string | null }>('maps', {
+			where: { public_id: mapId },
+			select: [...MAP_LIST_COLUMNS, 'deleted_at'],
+		})
 		if (!row || row.status === 'private' || row.deleted_at) return null
 
 		const [mapType, infoMorphs, likes, shares] = await Promise.all([

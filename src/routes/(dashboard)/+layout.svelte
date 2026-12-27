@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onNavigate } from '$app/navigation'
-	import { page } from '$app/stores'
-	import Casing from '$lib/Components/PageContainers/Casing.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
+	import { page } from '$app/state'
+	import Casing from '#lib/Components/PageContainers/Casing.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
 	import Icon from '@iconify/svelte'
 	interface Props {
 		children?: import('svelte').Snippet
@@ -47,7 +47,7 @@
 		},
 	])
 
-	let pathname = $derived($page.url.pathname)
+	let pathname = $derived(page.url.pathname)
 </script>
 
 <svelte:window onkeydown={escape} />

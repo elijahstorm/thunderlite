@@ -19,7 +19,7 @@ multiplayer, replays, and campaign resume — all three, silently.
 ## 1. How to draw
 
 ```ts
-import { SeedStream, matchRandom } from '$lib/Engine/matchSeed'
+import { SeedStream, matchRandom } from '#lib/Engine/matchSeed.ts'
 
 const roll = matchRandom(SeedStream.ScriptSpawn, line, team) // → [0, 1)
 ```

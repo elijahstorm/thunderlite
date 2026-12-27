@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types'
-import { NOINDEX_PREFIXES, SITE_URL } from '$lib/Seo/seo'
+import { NOINDEX_PREFIXES, SITE_URL } from '#lib/Seo/seo.ts'
 
 // Static file, no data behind it — baked at build so a crawler's first request
 // never touches a function or spends a gateway call.

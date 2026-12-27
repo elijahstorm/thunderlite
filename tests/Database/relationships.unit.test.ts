@@ -17,7 +17,7 @@ const h = vi.hoisted(() => {
 	return { rows, matches }
 })
 
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/dontcode/server.ts', () => ({
 	db: {
 		find: async (_table: string, options: { where?: Record<string, unknown> } = {}) =>
 			h.rows.filter((row) => h.matches(row, options.where)),

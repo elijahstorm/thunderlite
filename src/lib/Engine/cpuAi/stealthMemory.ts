@@ -3,7 +3,7 @@ import { gameState } from '../gameState'
 import { fogOfWarEnabled } from '../fogState'
 import { adjacentTiles } from '../modifiers/cloak'
 import { tilesInRange } from '../modifiers/radar'
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import {
 	computeTeamVisibility,
 	concealedEnemyTiles,

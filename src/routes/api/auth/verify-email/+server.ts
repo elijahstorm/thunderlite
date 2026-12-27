@@ -1,6 +1,6 @@
-import { json, type RequestHandler } from '@sveltejs/kit'
-import { auth } from '$lib/dontcode/server'
-import { readJsonBody } from '$lib/dontcode/cookies'
+import { type RequestHandler } from '@sveltejs/kit'
+import { auth } from '#lib/dontcode/server.ts'
+import { readJsonBody } from '#lib/dontcode/cookies.ts'
 
 /** Confirm a new account with the 6-digit code emailed during signup. */
 export const POST: RequestHandler = async ({ request }) => {
@@ -8,7 +8,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	const code = typeof body.code === 'string' ? body.code.trim() : ''
 	const email = typeof body.email === 'string' ? body.email.trim() : ''
 	if (!code || !email) {
-		return json(
+		return Response.json(
 			{ success: false, error: 'Enter your email and the code we sent to it' },
 			{ status: 400 }
 		)
@@ -16,12 +16,12 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const result = await auth.verifyEmail(code, email, request)
 	if (!result.success) {
-		return json(
+		return Response.json(
 			{ success: false, error: result.error ?? 'That code is invalid or has expired' },
 			{ status: 400 }
 		)
 	}
 
 	// verify-email does not return tokens — the client signs in afterwards.
-	return json({ success: true })
+	return Response.json({ success: true })
 }

@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs'
-import { getPlayerRatings } from '$lib/Database/getPlayerRatings'
-import { PUBLIC_PROFILE_COLUMNS } from '$lib/Database/publicProfile'
-import { db } from '$lib/dontcode/server'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { getPlayerRatings } from '#lib/Database/getPlayerRatings.ts'
+import { PUBLIC_PROFILE_COLUMNS } from '#lib/Database/publicProfile.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 export const getUserDBDataFromAuth = async (auth: string, me: string = '') => {
 	let user: UserDBData | null
@@ -63,7 +63,7 @@ export const getUserDBDataFromAuth = async (auth: string, me: string = '') => {
 	}
 
 	if (!user) {
-		throw error(400, { message: 'No user found.' })
+		throw error(400, 'No user found.')
 	}
 
 	return user

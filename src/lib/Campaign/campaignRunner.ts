@@ -15,8 +15,8 @@
  *   - `finish(result)` off the J1 match-end hook (win or lose block).
  */
 
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 import type { CompareOp, CutsceneEvent, CutsceneScript } from './cutsceneTypes'
 import { resolveRandomSpawn } from './randomSpawn'
 

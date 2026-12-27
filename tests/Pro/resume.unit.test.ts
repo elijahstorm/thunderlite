@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
 	updates: [] as string[],
 }))
 
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/dontcode/server.ts', () => ({
 	payments: {
 		getSubscription: async () => h.sub,
 		updateSubscriptionStatus: async (sub: object, status: string) => {
@@ -16,7 +16,7 @@ vi.mock('$lib/dontcode/server', () => ({
 	},
 }))
 
-import { getSubscriptionView, resumeSubscription } from '$lib/Pro/subscription.server'
+import { getSubscriptionView, resumeSubscription } from '#lib/Pro/subscription.server.ts'
 
 const later = new Date(Date.now() + 86_400_000).toISOString()
 const sub = (status: string, cancelAtPeriodEnd: boolean) => ({

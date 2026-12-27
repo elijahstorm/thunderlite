@@ -1,5 +1,5 @@
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 import { coverProtection, previewDamage } from '../combat'
 import { isMineableTerrainType } from '../modifiers/miner'
 import { canAttackTarget } from '../modifiers/canAttack'

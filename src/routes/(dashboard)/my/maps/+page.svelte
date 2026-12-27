@@ -1,11 +1,11 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
-	import { invalidateAll } from '$app/navigation'
+	import { refreshAll } from '$app/navigation'
 	import { addToast } from 'as-toast'
 	import { Modal } from 'flowbite-svelte'
 	import type { PageData } from './$types'
-	import MapThumbnail from '$lib/Components/Widgets/Social/MapThumbnail.svelte'
-	import { deleteMap } from '$lib/Map/Editor/mapDelete'
+	import MapThumbnail from '#lib/Components/Widgets/Social/MapThumbnail.svelte'
+	import { deleteMap } from '#lib/Map/Editor/mapDelete.ts'
 
 	interface Props {
 		data: PageData
@@ -34,7 +34,7 @@
 				confirmDeleteOpen = false
 				deleteTarget = null
 				// Re-run the load so the listing and the remaining-quota count refresh.
-				await invalidateAll()
+				await refreshAll()
 			}
 		} finally {
 			deleting = false

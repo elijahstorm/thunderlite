@@ -8,7 +8,7 @@
  */
 import { goto } from '$app/navigation'
 import { writable } from 'svelte/store'
-import { safeRedirect } from '$lib/safeRedirect'
+import { safeRedirect } from '#lib/safeRedirect.ts'
 
 export interface SessionUser {
 	id: string

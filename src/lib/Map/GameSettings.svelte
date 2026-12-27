@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
 	import Icon from '@iconify/svelte'
-	import { audioEngine } from '$lib/Audio/audioEngine'
-	import { audioSettings } from '$lib/Stores/audioSettings'
-	import { gameState } from '$lib/Engine/gameState'
-	import { surrender, teamStillPlaying } from '$lib/Engine/Interactor/interactor'
-	import { syncLocked } from '$lib/Engine/desync'
-	import { shownThreatUnits, toggleAllThreats } from '$lib/Engine/threatOverlay'
-	import { isDevMode, downloadDevLog, devLogSize } from '$lib/Engine/devLog'
+	import { audioEngine } from '#lib/Audio/audioEngine.ts'
+	import { audioSettings } from '#lib/Stores/audioSettings.ts'
+	import { gameState } from '#lib/Engine/gameState.ts'
+	import { surrender, teamStillPlaying } from '#lib/Engine/Interactor/interactor.ts'
+	import { syncLocked } from '#lib/Engine/desync.ts'
+	import { shownThreatUnits, toggleAllThreats } from '#lib/Engine/threatOverlay.ts'
+	import { isDevMode, downloadDevLog, devLogSize } from '#lib/Engine/devLog.ts'
 
 	interface Props {
 		map?: MapObject | undefined

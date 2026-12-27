@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import Icon from '@iconify/svelte'
-	import MapCard from '$lib/Components/Widgets/Social/MapCard.svelte'
-	import MapCardSkeleton from '$lib/Components/Feedback/MapCardSkeleton.svelte'
-	import { dbMapsStore, dbUsersStore } from '$lib/Stores/dbStores'
-	import InfiniteScroll from '$lib/Components/Widgets/Helpers/InfiniteScroll.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import SearchWithTypes from '$lib/Components/Widgets/Forms/SearchWithTypes.svelte'
+	import MapCard from '#lib/Components/Widgets/Social/MapCard.svelte'
+	import MapCardSkeleton from '#lib/Components/Feedback/MapCardSkeleton.svelte'
+	import { dbMapsStore, dbUsersStore } from '#lib/Stores/dbStores.ts'
+	import InfiniteScroll from '#lib/Components/Widgets/Helpers/InfiniteScroll.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import SearchWithTypes from '#lib/Components/Widgets/Forms/SearchWithTypes.svelte'
 
 	interface Props {
 		data: PageData

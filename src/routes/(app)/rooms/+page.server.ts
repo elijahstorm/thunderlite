@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types'
-import { gameStore } from '$lib/Game/store.server'
-import { db } from '$lib/dontcode/server'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 const PAGE_SIZE = 8
 

@@ -4,15 +4,15 @@ import {
 	generateActionsList,
 	generatePreviewList,
 	findActionAtTile,
-} from '$lib/Layers/tileHighlighter'
+} from '#lib/Layers/tileHighlighter.ts'
 import { computeThreatSeverity } from './Pathing/threat'
 import { toggleThreatUnit, viewerTeam } from '../threatOverlay'
 import { get } from 'svelte/store'
 import { animateRoute, animateHealthBar, animateBlocked } from '../Animator/animator'
 import { animateAttackSequence } from '../attackSequence'
 import { interactionSource, interactionState } from './interactionState'
-import { buildingData } from '$lib/GameData/building'
-import { unitData } from '$lib/GameData/unit'
+import { buildingData } from '#lib/GameData/building.ts'
+import { unitData } from '#lib/GameData/unit.ts'
 import { pathFinder } from './Pathing/pathFinder'
 import { truncateRouteAtCollision } from './Pathing/movement'
 import { concealedEnemyTiles, freezeSight, isUnitStealthed } from '../visibility'
@@ -26,7 +26,7 @@ import { isSyncLocked } from '../desync'
 import { findFriendlyTransporters } from '../modifiers/transport'
 import { buildableAdjacentTiles, resolveAdjacentBuild } from '../modifiers/builder'
 import { canDeployFromFactory } from '../build'
-import { playActionSfx } from '$lib/Audio/playActionSfx'
+import { playActionSfx } from '#lib/Audio/playActionSfx.ts'
 import { computeAvailableActions, type ActionMenuItemId } from '../actions'
 import {
 	openActionMenu,

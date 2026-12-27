@@ -14,8 +14,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
  */
 const h = vi.hoisted(() => ({ games: [] as Record<string, unknown>[] }))
 
-vi.mock('$lib/Security/serverLogs.js', () => ({ logToErrorDb: async () => {} }))
-vi.mock('$lib/Game/store.server', () => ({
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: async () => {} }))
+vi.mock('#lib/Game/store.server.ts', () => ({
 	gameStore: { listMyAsyncGames: async () => h.games },
 }))
 

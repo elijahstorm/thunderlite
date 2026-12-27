@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { getPrefs } from '$lib/Notifications/email.server'
+import { getPrefs } from '#lib/Notifications/email.server.ts'
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {

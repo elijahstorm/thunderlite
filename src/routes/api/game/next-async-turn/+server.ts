@@ -1,6 +1,6 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore } from '$lib/Game/store.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
 
 /**
  * The next async game (by the same "your-turn-first, soonest deadline" order
@@ -28,7 +28,7 @@ export const GET = async ({ locals, url }) => {
 	try {
 		const games = await gameStore.listMyAsyncGames(userSession)
 		const next = games.find((g) => g.started && g.yourTurn && g.session !== exclude)
-		return json({ session: next?.session ?? null })
+		return Response.json({ session: next?.session ?? null })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not look up async games')

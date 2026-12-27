@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit'
-import { env } from '$env/dynamic/private'
-import { db } from '$lib/dontcode/server'
-import { secretMatches } from '$lib/Security/secrets'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
+import { error } from '@sveltejs/kit'
+import { CRON_SECRET } from '$app/env/private'
+import { db } from '#lib/dontcode/server.ts'
+import { secretMatches } from '#lib/Security/secrets.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 
 /**
  * Daily prune of stale DMs. DM history is a convenience, not a system of record
@@ -18,7 +18,7 @@ import { logToErrorDb } from '$lib/Security/serverLogs.js'
 const RETENTION_DAYS = 7
 
 export const GET = async ({ request }) => {
-	const secret = env.CRON_SECRET && `Bearer ${env.CRON_SECRET}`
+	const secret = CRON_SECRET && `Bearer ${CRON_SECRET}`
 	if (!secretMatches(request.headers.get('authorization'), secret)) {
 		throw error(401, 'Unauthorized')
 	}
@@ -27,7 +27,7 @@ export const GET = async ({ request }) => {
 
 	try {
 		const { count } = await db.delete('messages', { created_at: { lt: cutoff } })
-		return json({ deleted: count, cutoff })
+		return Response.json({ deleted: count, cutoff })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not prune messages')

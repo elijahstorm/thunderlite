@@ -1,5 +1,5 @@
 <script lang="ts">
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
 
 	interface Props {
 		user: UserDBData | null

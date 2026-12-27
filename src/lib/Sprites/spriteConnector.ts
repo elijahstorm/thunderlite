@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { terrainData } from '$lib/GameData/terrain'
-import { skyData } from '$lib/GameData/sky'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { skyData } from '#lib/GameData/sky.ts'
 
 type ConnectionDecision = (map: MapObject, location: number) => number
 type CornerDecision = (map: MapObject, location: number) => number[]

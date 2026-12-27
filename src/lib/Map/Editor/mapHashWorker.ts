@@ -11,7 +11,7 @@
 // path — existing share links and DB rows keep their format.
 
 import baseX from 'base-x'
-import { KEY_SOURCE } from '$lib/Security/keys'
+import { KEY_SOURCE } from '#lib/Security/keys.ts'
 
 const base62 = baseX(KEY_SOURCE)
 

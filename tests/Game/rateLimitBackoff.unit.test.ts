@@ -46,9 +46,9 @@ const refusal = (scope?: string) =>
 		...(scope ? { scope } : {}),
 	})
 
-vi.mock('$app/environment', () => ({ dev: false, browser: false, building: false }))
+vi.mock('$app/env', () => ({ dev: false, browser: false, building: false }))
 
-vi.mock('$lib/dontcode/server', () => {
+vi.mock('#lib/dontcode/server.ts', () => {
 	const rowsOf = (table: string) => (h.tables[table] ??= [])
 	const db = {
 		find: async (table: string, { where, orderBy }: any = {}) => {

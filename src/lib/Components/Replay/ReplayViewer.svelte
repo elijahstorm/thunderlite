@@ -2,20 +2,20 @@
 	import { onDestroy, onMount, untrack } from 'svelte'
 	import { get, writable } from 'svelte/store'
 	import Icon from '@iconify/svelte'
-	import MapRender from '$lib/Map/MapRender.svelte'
-	import { rendererStore } from '$lib/Sprites/spriteStore'
-	import { gameState, initGameStateFromMap, resetGameState } from '$lib/Engine/gameState'
-	import { resetMatchEnd } from '$lib/Engine/matchEnd'
+	import MapRender from '#lib/Map/MapRender.svelte'
+	import { rendererStore } from '#lib/Sprites/spriteStore.ts'
+	import { gameState, initGameStateFromMap, resetGameState } from '#lib/Engine/gameState.ts'
+	import { resetMatchEnd } from '#lib/Engine/matchEnd.ts'
 	import {
 		dispatchSerializedAction,
 		type SerializedAction,
-	} from '$lib/Engine/Interactor/serializedAction'
-	import { animateRemoteAction } from '$lib/Engine/remoteAnimate'
-	import { animateTeamDefeat, resolveTeamDefeat } from '$lib/Engine/defeat'
-	import { hasRemoteChoreography } from '$lib/Engine/remoteChoreography'
+	} from '#lib/Engine/Interactor/serializedAction.ts'
+	import { animateRemoteAction } from '#lib/Engine/remoteAnimate.ts'
+	import { animateTeamDefeat, resolveTeamDefeat } from '#lib/Engine/defeat.ts'
+	import { hasRemoteChoreography } from '#lib/Engine/remoteChoreography.ts'
 	import { replayFinalLabel } from './finalLabel'
-	import { beginMatchWithSeed } from '$lib/Engine/matchSeed'
-	import { teamColor } from '$lib/Engine/teamColors'
+	import { beginMatchWithSeed } from '#lib/Engine/matchSeed.ts'
+	import { teamColor } from '#lib/Engine/teamColors.ts'
 	import {
 		appendPoint,
 		endPoint,
@@ -25,9 +25,9 @@
 		startPoint,
 		type TeamSample,
 		type TimelinePoint,
-	} from '$lib/Engine/matchTimeline'
-	import ScoreTimeline from '$lib/Engine/HUD/ScoreTimeline.svelte'
-	import DeletedMapBadge from '$lib/Components/Profile/DeletedMapBadge.svelte'
+	} from '#lib/Engine/matchTimeline.ts'
+	import ScoreTimeline from '#lib/Engine/HUD/ScoreTimeline.svelte'
+	import DeletedMapBadge from '#lib/Components/Profile/DeletedMapBadge.svelte'
 
 	/**
 	 * ReplayViewer — a read-only board that marches a finished match's event log

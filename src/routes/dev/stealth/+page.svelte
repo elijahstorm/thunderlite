@@ -1,14 +1,14 @@
 <script lang="ts">
-	import GameSocket from '$lib/Components/Socket/GameSocket.svelte'
-	import GameStateManager from '$lib/Engine/GameStateManager.svelte'
-	import GameBoard from '$lib/Map/GameBoard.svelte'
-	import { socketEndTurn, socketSelect } from '$lib/Components/Socket/socket'
-	import { clearAnimations } from '$lib/Engine/Animator/animator'
-	import { fogOfWarEnabled } from '$lib/Engine/fogState'
-	import { gameState } from '$lib/Engine/gameState'
-	import { concealedEnemyTiles, isStealthUnit } from '$lib/Engine/visibility'
-	import { unitData } from '$lib/GameData/unit'
-	import { stealthScenes } from '$lib/Dev/stealthScenes'
+	import GameSocket from '#lib/Components/Socket/GameSocket.svelte'
+	import GameStateManager from '#lib/Engine/GameStateManager.svelte'
+	import GameBoard from '#lib/Map/GameBoard.svelte'
+	import { socketEndTurn, socketSelect } from '#lib/Components/Socket/socket.ts'
+	import { clearAnimations } from '#lib/Engine/Animator/animator.ts'
+	import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
+	import { gameState } from '#lib/Engine/gameState.ts'
+	import { concealedEnemyTiles, isStealthUnit } from '#lib/Engine/visibility.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { stealthScenes } from '#lib/Dev/stealthScenes.ts'
 
 	// Local-only match: an 'ephemeral' session makes GameSocket fall back to its
 	// LocalInteracter, so the board plays entirely client-side. Every team that

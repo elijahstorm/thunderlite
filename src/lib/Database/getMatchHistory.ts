@@ -1,7 +1,7 @@
-import { logToErrorDb } from '$lib/Security/serverLogs'
-import { getPlayerRatings } from '$lib/Database/getPlayerRatings'
-import type { MatchOutcome } from '$lib/progression'
-import { db } from '$lib/dontcode/server'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { getPlayerRatings } from '#lib/Database/getPlayerRatings.ts'
+import type { MatchOutcome } from '#lib/progression.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 /**
  * getMatchHistory — a player's past matches for the reviewable history list on

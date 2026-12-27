@@ -1,4 +1,4 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 
 /**
  * Pure action → sound-effect mapping.

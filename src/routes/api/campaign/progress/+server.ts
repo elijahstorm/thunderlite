@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { db } from '$lib/dontcode/server'
-import { firstLevelOrder, lastLevelOrder } from '$lib/Campaign/levels'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db } from '#lib/dontcode/server.ts'
+import { firstLevelOrder, lastLevelOrder } from '#lib/Campaign/levels.ts'
 
 /**
  * POST /api/campaign/progress — the write-through target of the K3 campaign
- * progress subscriber (`$lib/Campaign/progress.ts`). Persists the signed-in
+ * progress subscriber (`#lib/Campaign/progress.ts`). Persists the signed-in
  * player's `highest_unlocked_order`, clamped to the real level range and
  * never regressing (mirrors `hydrateProgress`'s non-regression rule), keyed
  * by `user_auth` via upsert.
@@ -39,7 +39,7 @@ export const POST = async ({ request, locals }) => {
 			{ highest_unlocked_order: next, updated_at: new Date().toISOString() }
 		)
 
-		return json({ status: 'ok', highestUnlockedOrder: next })
+		return Response.json({ status: 'ok', highestUnlockedOrder: next })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not persist campaign progress')

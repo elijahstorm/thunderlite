@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ScoreTimeline from '$lib/Engine/HUD/ScoreTimeline.svelte'
-	import type { TeamSample, TimelinePoint } from '$lib/Engine/matchTimeline'
+	import ScoreTimeline from '#lib/Engine/HUD/ScoreTimeline.svelte'
+	import type { TeamSample, TimelinePoint } from '#lib/Engine/matchTimeline.ts'
 
 	/**
 	 * Synthetic match shapes for the results chart, so its lines, fills, tooltip

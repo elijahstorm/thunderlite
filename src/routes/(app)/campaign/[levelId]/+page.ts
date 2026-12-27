@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types'
-import type { PageSeo } from '$lib/Seo/seo'
-import { getLevelById } from '$lib/Campaign/levels'
+import type { PageSeo } from '#lib/Seo/seo.ts'
+import { getLevelById } from '#lib/Campaign/levels.ts'
 
 /**
  * A live mission renders a game canvas and nothing a search result could quote,

@@ -1,8 +1,8 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
-import { NEUTRAL_TEAM } from '$lib/Engine/gameState'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
+import { NEUTRAL_TEAM } from '#lib/Engine/gameState.ts'
 
 // Procedural map builder for the /dev/stress playground. It emits the same
 // MapData shape the editor exports (and campaign levels ship as JSON), so the

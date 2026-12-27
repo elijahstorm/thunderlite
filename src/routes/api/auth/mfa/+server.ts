@@ -1,11 +1,11 @@
-import { json, type RequestHandler } from '@sveltejs/kit'
-import { auth } from '$lib/dontcode/server'
+import { type RequestHandler } from '@sveltejs/kit'
+import { auth } from '#lib/dontcode/server.ts'
 import {
 	MFA_CHALLENGE_COOKIE,
 	clearMfaChallengeCookie,
 	readJsonBody,
 	setAccessTokenCookie,
-} from '$lib/dontcode/cookies'
+} from '#lib/dontcode/cookies.ts'
 
 /**
  * Second step of an MFA login: trade the challenge token (set as an httpOnly
@@ -15,7 +15,7 @@ import {
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	const challengeToken = cookies.get(MFA_CHALLENGE_COOKIE)
 	if (!challengeToken) {
-		return json(
+		return Response.json(
 			{
 				success: false,
 				expired: true,
@@ -29,7 +29,10 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	const code = typeof body.code === 'string' ? body.code.trim() : ''
 	const recoveryCode = typeof body.recoveryCode === 'string' ? body.recoveryCode.trim() : ''
 	if (!code && !recoveryCode) {
-		return json({ success: false, error: 'Enter your authentication code' }, { status: 400 })
+		return Response.json(
+			{ success: false, error: 'Enter your authentication code' },
+			{ status: 400 }
+		)
 	}
 
 	const result = await auth.mfaChallenge(
@@ -40,7 +43,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	if (!result.success || !result.tokens) {
 		if (result.code === 'ChallengeExpired') {
 			clearMfaChallengeCookie(cookies)
-			return json(
+			return Response.json(
 				{
 					success: false,
 					expired: true,
@@ -49,10 +52,13 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 				{ status: 401 }
 			)
 		}
-		return json({ success: false, error: result.error ?? 'That code is invalid' }, { status: 401 })
+		return Response.json(
+			{ success: false, error: result.error ?? 'That code is invalid' },
+			{ status: 401 }
+		)
 	}
 
 	setAccessTokenCookie(cookies, result.tokens.AccessToken, result.tokens.ExpiresIn)
 	clearMfaChallengeCookie(cookies)
-	return json({ success: true })
+	return Response.json({ success: true })
 }

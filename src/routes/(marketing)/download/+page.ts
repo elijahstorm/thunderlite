@@ -1,5 +1,5 @@
 import type { PageLoad } from './$types'
-import type { PageSeo } from '$lib/Seo/seo'
+import type { PageSeo } from '#lib/Seo/seo.ts'
 
 export const prerender = true
 

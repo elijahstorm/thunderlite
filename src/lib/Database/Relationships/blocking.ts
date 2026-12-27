@@ -1,4 +1,4 @@
-import { db } from '$lib/dontcode/server'
+import { db } from '#lib/dontcode/server.ts'
 
 /**
  * Block reads, shared by every surface that has to honour one.

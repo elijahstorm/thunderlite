@@ -1,8 +1,8 @@
 import type { PageLoad } from './$types'
-import type { PageSeo } from '$lib/Seo/seo'
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '$lib/Seo/seo'
-import { HOME_FAQ } from '$lib/Seo/faq'
-import { authorJsonLd, faqJsonLd, videoGameJsonLd, websiteJsonLd } from '$lib/Seo/jsonLd'
+import type { PageSeo } from '#lib/Seo/seo.ts'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '#lib/Seo/seo.ts'
+import { HOME_FAQ } from '#lib/Seo/faq.ts'
+import { authorJsonLd, faqJsonLd, videoGameJsonLd, websiteJsonLd } from '#lib/Seo/jsonLd.ts'
 
 export const prerender = true
 

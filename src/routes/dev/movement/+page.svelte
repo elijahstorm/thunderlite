@@ -1,9 +1,13 @@
 <script lang="ts">
-	import DevGrid from '$lib/Dev/DevGrid.svelte'
-	import { devScenes } from '$lib/Dev/devScenes'
-	import { unitData } from '$lib/GameData/unit'
-	import { terrainData } from '$lib/GameData/terrain'
-	import { generateMovementList, drag, validTerrain } from '$lib/Engine/Interactor/Pathing/movement'
+	import DevGrid from '#lib/Dev/DevGrid.svelte'
+	import { devScenes } from '#lib/Dev/devScenes.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { terrainData } from '#lib/GameData/terrain.ts'
+	import {
+		generateMovementList,
+		drag,
+		validTerrain,
+	} from '#lib/Engine/Interactor/Pathing/movement.ts'
 
 	let sceneIndex = $state(0)
 

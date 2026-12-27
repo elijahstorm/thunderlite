@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
 	interface Props {
 		children?: import('svelte').Snippet
 	}

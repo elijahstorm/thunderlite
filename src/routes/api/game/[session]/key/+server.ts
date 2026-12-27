@@ -1,6 +1,6 @@
-import { error, json } from '@sveltejs/kit'
-import { gameStore } from '$lib/Game/store.server'
-import { isPublicKeyJwk, parsePublicKey } from '$lib/Security/frameSigning'
+import { error } from '@sveltejs/kit'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { isPublicKeyJwk, parsePublicKey } from '#lib/Security/frameSigning.ts'
 
 /**
  * A seat's signing key (see `frameSigning.ts`).
@@ -31,7 +31,7 @@ export const POST = async ({ request, params, locals }) => {
 
 	const stored = await gameStore.setMemberKey(session, userSession, body.pubkey)
 	if (!stored) throw error(403, 'Not a member of this game session')
-	return json({ ok: true })
+	return Response.json({ ok: true })
 }
 
 export const GET = async ({ params, locals }) => {
@@ -49,5 +49,5 @@ export const GET = async ({ params, locals }) => {
 		const key = parsePublicKey(seat.pubkey)
 		if (key) keys[seat.userSession] = key
 	}
-	return json({ keys })
+	return Response.json({ keys })
 }

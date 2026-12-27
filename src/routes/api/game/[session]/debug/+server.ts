@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit'
-import { dev } from '$app/environment'
-import { gameStore } from '$lib/Game/store.server'
-import { getMapData } from '$lib/Map/hashLoader'
-import { teamsFromHash } from '$lib/Game/mapTeams'
+import { error } from '@sveltejs/kit'
+import { dev } from '$app/env'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { teamsFromHash } from '#lib/Game/mapTeams.ts'
 
 /**
  * Dev-only inspection of a room's authoritative seat/team/turn state, so we can
@@ -37,7 +37,7 @@ export const GET = async ({ params, locals }) => {
 
 	const short = (s: string | null) => (s ? `${s.slice(0, 8)}…` : null)
 
-	return json({
+	return Response.json({
 		you: {
 			userSession: short(userSession),
 			seat: mySeat,

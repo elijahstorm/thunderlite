@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { campaignLevels, getLevelById } from '$lib/Campaign/levels'
-import { getLevelMap, getLevelMapData, getLevelScriptText } from '$lib/Campaign/levelContent'
-import { parseCutsceneScript } from '$lib/Campaign/cutsceneScript'
-import type { CutsceneEvent } from '$lib/Campaign/cutsceneTypes'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
-import { terrainData } from '$lib/GameData/terrain'
+import { campaignLevels, getLevelById } from '#lib/Campaign/levels.ts'
+import { getLevelMap, getLevelMapData, getLevelScriptText } from '#lib/Campaign/levelContent.ts'
+import { parseCutsceneScript } from '#lib/Campaign/cutsceneScript.ts'
+import type { CutsceneEvent } from '#lib/Campaign/cutsceneTypes.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
 
 const COMMAND_CENTER = buildingData.findIndex((b) => b.name === 'Command Center')
 const HEAVY_COMMANDO = unitData.findIndex((u) => u.name === 'Heavy Commando')

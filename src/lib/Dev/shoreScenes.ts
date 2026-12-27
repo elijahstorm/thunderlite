@@ -6,7 +6,7 @@
 // enumerations vary exactly the neighbours that decide how each side of it is
 // drawn, and hold the rest still.
 
-import { terrainData } from '$lib/GameData/terrain'
+import { terrainData } from '#lib/GameData/terrain.ts'
 
 const index = (name: string) => terrainData.findIndex((t) => t.name === name)
 
@@ -88,11 +88,7 @@ export const cardinalCases = (corners: number, diagonalWater = '~'): Case[] => {
 					out.push({
 						id: `${up}${right}${down}${left}`,
 						label: `↑${CARDINAL_NAME[up]} →${CARDINAL_NAME[right]} ↓${CARDINAL_NAME[down]} ←${CARDINAL_NAME[left]}`,
-						patch: patch([
-							`${dg(0)}${up}${dg(3)}`,
-							`${left}S${right}`,
-							`${dg(1)}${down}${dg(2)}`,
-						]),
+						patch: patch([`${dg(0)}${up}${dg(3)}`, `${left}S${right}`, `${dg(1)}${down}${dg(2)}`]),
 					})
 	return out
 }
@@ -138,118 +134,51 @@ export const SHAPES: Case[] = [
 	{
 		id: 'island',
 		label: 'Island ringed by beach, rocky south shore',
-		patch: patch([
-			'~~~~~~~',
-			'~SSSS~~',
-			'~S..S~~',
-			'~S..S~~',
-			'~S~~S~~',
-			'~~~~~~~',
-		]),
+		patch: patch(['~~~~~~~', '~SSSS~~', '~S..S~~', '~S..S~~', '~S~~S~~', '~~~~~~~']),
 	},
 	{
 		id: 'column',
 		label: 'Land column, beach both sides, sea beyond',
-		patch: patch([
-			'~~~~~~~',
-			'~~S.S~~',
-			'~SS.SS~',
-			'~~S.S~~',
-			'~~S~S~~',
-			'~~~~~~~',
-		]),
+		patch: patch(['~~~~~~~', '~~S.S~~', '~SS.SS~', '~~S.S~~', '~~S~S~~', '~~~~~~~']),
 	},
 	{
 		id: 'bay',
 		label: 'Ragged bay: beach carrying round every turn',
-		patch: patch([
-			'.......',
-			'...SS..',
-			'.SSSSS.',
-			'SSS~~SS',
-			'S~~~~~S',
-			'~~~~~~~',
-		]),
+		patch: patch(['.......', '...SS..', '.SSSSS.', 'SSS~~SS', 'S~~~~~S', '~~~~~~~']),
 	},
 	{
 		id: 'peninsula',
 		label: 'Peninsula: beach on three sides, sea at the tip',
-		patch: patch([
-			'~~~~~~~',
-			'~~SSS~~',
-			'~~S.S~~',
-			'~SS.SS~',
-			'~S...S~',
-			'.......',
-		]),
+		patch: patch(['~~~~~~~', '~~SSS~~', '~~S.S~~', '~SS.SS~', '~S...S~', '.......']),
 	},
 	{
 		id: 'channel',
 		label: 'One-tile channel, half beach half open sea',
-		patch: patch([
-			'...~...',
-			'...S...',
-			'...S...',
-			'...~...',
-			'...~...',
-			'...S...',
-		]),
+		patch: patch(['...~...', '...S...', '...S...', '...~...', '...~...', '...S...']),
 	},
 	{
 		id: 'lagoon',
 		label: 'Lone tiles: a lagoon, an islet and a lone sea hole',
-		patch: patch([
-			'.......',
-			'..S....',
-			'.......',
-			'...~...',
-			'.......',
-			'.S.S.~.',
-		]),
+		patch: patch(['.......', '..S....', '.......', '...~...', '.......', '.S.S.~.']),
 	},
 	{
 		id: 'diagonal',
 		label: 'Diagonal coast: pockets on every step',
-		patch: patch([
-			'.......',
-			'..SS~~~',
-			'...SS~~',
-			'....SS~',
-			'.....SS',
-			'......S',
-		]),
+		patch: patch(['.......', '..SS~~~', '...SS~~', '....SS~', '.....SS', '......S']),
 	},
 	{
 		id: 'checker',
 		label: 'Checkerboard: every pocket at once (worst case)',
-		patch: patch([
-			'.~.~.~.',
-			'~S~S~S~',
-			'.~.~.~.',
-			'~S~S~S~',
-			'.~.~.~.',
-		]),
+		patch: patch(['.~.~.~.', '~S~S~S~', '.~.~.~.', '~S~S~S~', '.~.~.~.']),
 	},
 	{
 		id: 'reef-bridge',
 		label: 'Reef and a bridge deck crossing a beach',
-		patch: patch([
-			'.......',
-			'SSSbSSS',
-			'~~r~~r~',
-			'~~~~~~~',
-		]),
+		patch: patch(['.......', 'SSSbSSS', '~~r~~r~', '~~~~~~~']),
 	},
 	{
 		id: 'inlet',
 		label: 'Inlet cutting inland, beach one side sea the other',
-		patch: patch([
-			'.......',
-			'..S~...',
-			'..S~...',
-			'.SS~~..',
-			'SS~~~~.',
-			'~~~~~~~',
-		]),
+		patch: patch(['.......', '..S~...', '..S~...', '.SS~~..', 'SS~~~~.', '~~~~~~~']),
 	},
 ]

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import MapEditor from '$lib/Map/MapEditor.svelte'
+	import MapEditor from '#lib/Map/MapEditor.svelte'
 
 	interface Props {
 		data: PageData

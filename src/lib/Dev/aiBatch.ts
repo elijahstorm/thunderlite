@@ -1,23 +1,23 @@
 import { get } from 'svelte/store'
-import { gameState, derivePlayersFromMap, type GameState } from '$lib/Engine/gameState'
-import { fogOfWarEnabled } from '$lib/Engine/fogState'
-import { currentMatchSeed, setMatchSeed } from '$lib/Engine/matchSeed'
-import { sampleTeams } from '$lib/Engine/matchTimeline'
+import { gameState, derivePlayersFromMap, type GameState } from '#lib/Engine/gameState.ts'
+import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
+import { currentMatchSeed, setMatchSeed } from '#lib/Engine/matchSeed.ts'
+import { sampleTeams } from '#lib/Engine/matchTimeline.ts'
 import {
 	applySimulated,
 	believedSnapshot,
 	runGreedyTurn,
 	withSimulated,
 	type SimBoard,
-} from '$lib/Engine/cpuAi/sim'
+} from '#lib/Engine/cpuAi/sim.ts'
 import {
 	applyTurnPlan,
 	searchTurnSync,
 	DEFAULT_SEARCH,
 	type SearchConfig,
-} from '$lib/Engine/cpuAi/search'
-import { setCpuWeights, weights, type CpuWeights } from '$lib/Engine/cpuAi/weights'
-import type { CpuPolicy } from '$lib/Engine/cpuAi'
+} from '#lib/Engine/cpuAi/search.ts'
+import { setCpuWeights, weights, type CpuWeights } from '#lib/Engine/cpuAi/weights.ts'
+import type { CpuPolicy } from '#lib/Engine/cpuAi.ts'
 
 /**
  * aiBatch — headless CPU-vs-CPU matches for the /dev/playtest tuning loop.

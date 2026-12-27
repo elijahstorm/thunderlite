@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
 	import { addToast } from 'as-toast'
-	import { invalidateAll } from '$app/navigation'
+	import { refreshAll } from '$app/navigation'
 	import {
 		PLANS,
 		SUPPORT_POINTS,
@@ -13,7 +13,7 @@
 		type PlanId,
 		type ProPaymentMethod,
 		type SubscriptionView,
-	} from '$lib/Pro/plans'
+	} from '#lib/Pro/plans.ts'
 
 	let { data } = $props()
 
@@ -103,7 +103,7 @@
 		const { payment } = await startRes.json()
 
 		// Lazy import so the PortOne browser SDK never loads server-side.
-		const { requestDonation } = await import('$lib/Pro/portone')
+		const { requestDonation } = await import('#lib/Pro/portone.ts')
 		const paid = await requestDonation(payment, selectedMethod)
 		if ('error' in paid) throw new Error(paid.error)
 
@@ -133,7 +133,7 @@
 		}
 		const { reservation } = await reserveRes.json()
 
-		const { issueBillingKey } = await import('$lib/Pro/portone')
+		const { issueBillingKey } = await import('#lib/Pro/portone.ts')
 		const issued = await issueBillingKey(reservation, selectedMethod)
 
 		if ('error' in issued) {
@@ -164,7 +164,7 @@
 			if (checkoutMode === 'donate') await submitDonation()
 			else await submitSubscription()
 			checkoutOpen = false
-			await invalidateAll()
+			await refreshAll()
 		} catch (err) {
 			checkoutError = err instanceof Error ? err.message : String(err)
 		} finally {
@@ -179,7 +179,7 @@
 			const response = await fetch('/api/pro/cancel', { method: 'POST' })
 			if (!response.ok) throw new Error(`HTTP ${response.status}`)
 			addToast('Your support will end at the period close. Thank you for backing the project.')
-			await invalidateAll()
+			await refreshAll()
 		} catch (err) {
 			addToast(`Could not cancel. ${err}`, 'warn')
 		} finally {
@@ -196,7 +196,7 @@
 			const { status } = await response.json()
 			if (status === 'ok') addToast('Your support is active again. Thank you!')
 			else addToast('That support has already ended. You can start it again below.', 'warn')
-			await invalidateAll()
+			await refreshAll()
 		} catch (err) {
 			addToast(`Could not resume. ${err}`, 'warn')
 		} finally {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { buildingData } from '$lib/GameData/building'
-	import { unitData } from '$lib/GameData/unit'
+	import { buildingData } from '#lib/GameData/building.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
 	import MapRender from './MapRender.svelte'
 	import { mapStore } from './mapStore'
 

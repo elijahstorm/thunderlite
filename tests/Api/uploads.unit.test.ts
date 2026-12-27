@@ -7,9 +7,9 @@ const h = vi.hoisted(() => ({
 	inserts: [] as Record<string, unknown>[],
 }))
 
-vi.mock('$lib/Security/serverLogs', () => ({ logToErrorDb: () => {} }))
-vi.mock('$lib/Security/serverLogs.js', () => ({ logToErrorDb: () => {} }))
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
+vi.mock('#lib/dontcode/server.ts', () => ({
 	isDontCodeError: () => false,
 	storage: {
 		uploadPublic: async (path: string, _data: unknown, type: string) => {

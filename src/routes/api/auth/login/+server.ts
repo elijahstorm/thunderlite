@@ -1,12 +1,19 @@
-import { json, type RequestHandler } from '@sveltejs/kit'
-import { auth } from '$lib/dontcode/server'
-import { readCredentials, setAccessTokenCookie, setMfaChallengeCookie } from '$lib/dontcode/cookies'
-import { rememberEmail } from '$lib/Notifications/email.server'
+import { type RequestHandler } from '@sveltejs/kit'
+import { auth } from '#lib/dontcode/server.ts'
+import {
+	readCredentials,
+	setAccessTokenCookie,
+	setMfaChallengeCookie,
+} from '#lib/dontcode/cookies.ts'
+import { rememberEmail } from '#lib/Notifications/email.server.ts'
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	const { email, password } = await readCredentials(request)
 	if (!email || !password) {
-		return json({ success: false, error: 'Email and password are required' }, { status: 400 })
+		return Response.json(
+			{ success: false, error: 'Email and password are required' },
+			{ status: 400 }
+		)
 	}
 
 	const result = await auth.login(email, password, request)
@@ -14,7 +21,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	// Account exists but the email hasn't been confirmed yet — send the user to
 	// the verification step instead of showing a generic failure.
 	if (result.code === 'EmailNotVerified') {
-		return json(
+		return Response.json(
 			{
 				success: false,
 				verificationRequired: true,
@@ -28,11 +35,11 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	// for the authenticator code.
 	if (result.success && result.mfa_required && result.challenge_token) {
 		setMfaChallengeCookie(cookies, result.challenge_token, result.challenge_expires_in ?? 300)
-		return json({ success: true, mfaRequired: true })
+		return Response.json({ success: true, mfaRequired: true })
 	}
 
 	if (!result.success || !result.tokens) {
-		return json(
+		return Response.json(
 			{ success: false, error: result.error ?? 'Invalid email or password' },
 			{ status: 401 }
 		)
@@ -40,7 +47,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 
 	setAccessTokenCookie(cookies, result.tokens.AccessToken, result.tokens.ExpiresIn)
 
-	// Cache the address on the profile. Everything in `$lib/Notifications` mails
+	// Cache the address on the profile. Everything in `#lib/Notifications` mails
 	// `profiles.email`, and until now that was only ever filled in as a side
 	// effect of acting on someone else (a follow, a DM, a friend request) — so a
 	// player who had only ever been on the receiving end was unreachable. Sign-in
@@ -53,5 +60,5 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		// Swallowed by design; the next sign-in tries again.
 	}
 
-	return json({ success: true })
+	return Response.json({ success: true })
 }

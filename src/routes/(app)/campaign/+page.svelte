@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import Icon from '@iconify/svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import { campaignLevels, firstLevelOrder } from '$lib/Campaign/levels'
-	import { getPlayableOrder } from '$lib/Campaign/progress'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import { campaignLevels, firstLevelOrder } from '#lib/Campaign/levels.ts'
+	import { getPlayableOrder } from '#lib/Campaign/progress.ts'
 
 	// SSR renders with only the first level unlocked; the real value is read from
 	// the local progress mirror after mount (localStorage is browser-only).
@@ -16,7 +16,7 @@
 
 	// Set when the player beat the final level and pressed Continue (see the host
 	// route). Shown as a one-time banner; the grid is still browsable underneath.
-	let complete = $derived($page.url.searchParams.get('complete') === '1')
+	let complete = $derived(page.url.searchParams.get('complete') === '1')
 </script>
 
 <ContentWithFooter>

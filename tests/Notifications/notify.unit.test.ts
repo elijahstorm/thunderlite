@@ -23,12 +23,12 @@ const h = vi.hoisted(() => {
 	}
 })
 
-vi.mock('$lib/Security/serverLogs', () => ({
+vi.mock('#lib/Security/serverLogs.ts', () => ({
 	logToErrorDb: async (e: unknown, info?: string) =>
 		void h.logged.push(`${info ? `${info}: ` : ''}${e instanceof Error ? e.message : e}`),
 }))
 
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/dontcode/server.ts', () => ({
 	db: {
 		findOne: async (table: string, options: { where?: Record<string, unknown> }) => {
 			if (table === 'profiles') return { email: 'player@example.com' }

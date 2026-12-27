@@ -1,7 +1,7 @@
-import { modifierData, type ModifierPhase } from '$lib/GameData/modifier'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
-import type { GameState } from '$lib/Engine/gameState'
+import { modifierData, type ModifierPhase } from '#lib/GameData/modifier.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+import type { GameState } from '#lib/Engine/gameState.ts'
 
 export type ModifierKey = keyof typeof modifierData
 

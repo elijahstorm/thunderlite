@@ -19,14 +19,14 @@
  * room/pointer past its expiry as absent. Abandoned rows linger until then;
  * a periodic sweep can be added later but is not required for correctness.
  */
-import { db, kv, realtime } from '$lib/dontcode/server'
-import { generateKey } from '$lib/Security/keys'
-import { randomMatchSeed, resolveMatchSeed } from '$lib/Engine/matchSeed'
-import { budgetPressure, gatewayThrottled, noteRateLimit } from '$lib/Security/rateLimit'
-import { clampAsyncTimeout, type GameMode } from '$lib/Game/asyncConfig'
-import type { GameEvent, SerializedAction } from '$lib/Engine/Interactor/serializedAction'
-import { roundsFromLog } from '$lib/Game/matchTurns'
-import type { LoggedAction } from '$lib/Game/matchVerdict'
+import { db, kv, realtime } from '#lib/dontcode/server.ts'
+import { generateKey } from '#lib/Security/keys.ts'
+import { randomMatchSeed, resolveMatchSeed } from '#lib/Engine/matchSeed.ts'
+import { budgetPressure, gatewayThrottled, noteRateLimit } from '#lib/Security/rateLimit.ts'
+import { clampAsyncTimeout, type GameMode } from '#lib/Game/asyncConfig.ts'
+import type { GameEvent, SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
+import { roundsFromLog } from '#lib/Game/matchTurns.ts'
+import type { LoggedAction } from '#lib/Game/matchVerdict.ts'
 
 /**
  * Seat count bounds. A room's real capacity is `game_room.max_players`, derived

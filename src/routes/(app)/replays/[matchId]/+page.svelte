@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import MapLoader from '$lib/Map/MapLoader.svelte'
-	import ReplayViewer from '$lib/Components/Replay/ReplayViewer.svelte'
+	import MapLoader from '#lib/Map/MapLoader.svelte'
+	import ReplayViewer from '#lib/Components/Replay/ReplayViewer.svelte'
 
 	interface Props {
 		data: PageData

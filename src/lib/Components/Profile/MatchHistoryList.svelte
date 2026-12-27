@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
-	import FallbackImage from '$lib/Components/Images/FallbackImage.svelte'
+	import FallbackImage from '#lib/Components/Images/FallbackImage.svelte'
 	import RatingBadge from './RatingBadge.svelte'
 	import DeletedMapBadge from './DeletedMapBadge.svelte'
-	import type { MatchHistoryEntry, MatchHistoryOpponent } from '$lib/Database/getMatchHistory'
+	import type { MatchHistoryEntry, MatchHistoryOpponent } from '#lib/Database/getMatchHistory.ts'
 
 	interface Props {
 		/**

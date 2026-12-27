@@ -1,13 +1,13 @@
 <script lang="ts">
 	import MapRender from './MapRender.svelte'
 	import GameSettings from './GameSettings.svelte'
-	import { rendererStore } from '$lib/Sprites/spriteStore'
+	import { rendererStore } from '#lib/Sprites/spriteStore.ts'
 	import { writable } from 'svelte/store'
 	import { onMount } from 'svelte'
-	import type { CutsceneScript } from '$lib/Campaign/cutsceneTypes'
-	import { parseCutsceneScript } from '$lib/Campaign/cutsceneScript'
-	import { gameState } from '$lib/Engine/gameState'
-	import { viewerTeam, toggleAllThreats, clearThreatOverlay } from '$lib/Engine/threatOverlay'
+	import type { CutsceneScript } from '#lib/Campaign/cutsceneTypes.ts'
+	import { parseCutsceneScript } from '#lib/Campaign/cutsceneScript.ts'
+	import { gameState } from '#lib/Engine/gameState.ts'
+	import { viewerTeam, toggleAllThreats, clearThreatOverlay } from '#lib/Engine/threatOverlay.ts'
 
 	interface Props {
 		/**

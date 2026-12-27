@@ -1,5 +1,5 @@
 import baseX from 'base-x'
-import { KEY_SOURCE } from '$lib/Security/keys'
+import { KEY_SOURCE } from '#lib/Security/keys.ts'
 
 export const mapHasher = (map: MapProcesser) => hash(exportMapData(map))
 

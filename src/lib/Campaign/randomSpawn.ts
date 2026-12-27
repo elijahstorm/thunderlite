@@ -23,7 +23,7 @@
  * it is 0, so headless tests get a fixed, repeatable roll for free.
  */
 
-import { SeedStream, matchRandom } from '$lib/Engine/matchSeed'
+import { SeedStream, matchRandom } from '#lib/Engine/matchSeed.ts'
 import type { CutsceneEvent } from './cutsceneTypes'
 
 type RandomSpawn = Extract<CutsceneEvent, { kind: 'randomSpawn' }>

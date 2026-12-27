@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { goto } from '$app/navigation'
-	import ChatSocket from '$lib/Components/Socket/ChatSocket.svelte'
-	import ChatList from '$lib/Components/Widgets/Social/Chat/ChatList.svelte'
+	import ChatSocket from '#lib/Components/Socket/ChatSocket.svelte'
+	import ChatList from '#lib/Components/Widgets/Social/Chat/ChatList.svelte'
 
 	const openChat = (auth: string) => browser && goto(`/chat/${auth}`)
 </script>

@@ -1,7 +1,7 @@
 import type { PageLoad } from './$types'
-import type { PageSeo } from '$lib/Seo/seo'
-import { BATTALION_FAQ } from '$lib/Seo/faq'
-import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, videoGameJsonLd } from '$lib/Seo/jsonLd'
+import type { PageSeo } from '#lib/Seo/seo.ts'
+import { BATTALION_FAQ } from '#lib/Seo/faq.ts'
+import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, videoGameJsonLd } from '#lib/Seo/jsonLd.ts'
 
 export const prerender = true
 

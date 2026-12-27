@@ -1,6 +1,6 @@
-import { buildingData } from '$lib/GameData/building'
-import { unitData } from '$lib/GameData/unit'
-import { gameState } from '$lib/Engine/gameState'
+import { buildingData } from '#lib/GameData/building.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { gameState } from '#lib/Engine/gameState.ts'
 import type { ModifierContext, ModifierHandler, ModifierTarget } from './index'
 
 const buildingTypeByName = (name: string): number => {

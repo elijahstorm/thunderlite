@@ -6,17 +6,17 @@ const h = vi.hoisted(() => ({
 	team: 1 as number | null,
 }))
 
-vi.mock('$lib/Security/serverLogs.js', () => ({ logToErrorDb: () => {} }))
-vi.mock('$lib/Database/Relationships/blocking', () => ({
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
+vi.mock('#lib/Database/Relationships/blocking.ts', () => ({
 	getBlockState: async () => ({ blocked: false }),
 }))
-vi.mock('$lib/Notifications/email.server', () => ({
+vi.mock('#lib/Notifications/email.server.ts', () => ({
 	notify: async () => {},
 	profileName: async () => 'Ada',
 	rememberEmail: async () => {},
 }))
-vi.mock('$lib/Game/matchSettlement.server', () => ({ settleOnlineMatch: async () => {} }))
-vi.mock('$lib/Game/store.server', () => ({
+vi.mock('#lib/Game/matchSettlement.server.ts', () => ({ settleOnlineMatch: async () => {} }))
+vi.mock('#lib/Game/store.server.ts', () => ({
 	gameStore: {
 		roster: async () => [{ userSession: 's-ada', userAuth: 'ada', team: h.team, isAi: false }],
 		logSummary: async () => ({ rounds: 3, lastEventId: 9, surrendered: new Set() }),
@@ -24,7 +24,7 @@ vi.mock('$lib/Game/store.server', () => ({
 		finishAsyncRoom: async () => {},
 	},
 }))
-vi.mock('$lib/dontcode/server', () => {
+vi.mock('#lib/dontcode/server.ts', () => {
 	const insert = async (table: string, row: Record<string, unknown>) => {
 		h.inserts.push({ table, row })
 		return { id: 7 }
@@ -37,7 +37,7 @@ vi.mock('$lib/dontcode/server', () => {
 
 import { POST as postMessage } from '../../src/routes/api/user/[userAuth]/message/+server'
 import { POST as postResult } from '../../src/routes/api/game/[session]/result/+server'
-import { MAX_MESSAGE_CHARS } from '$lib/Database/validators'
+import { MAX_MESSAGE_CHARS } from '#lib/Database/validators.ts'
 
 beforeEach(() => {
 	h.inserts.length = 0

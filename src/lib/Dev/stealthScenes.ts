@@ -1,6 +1,6 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
 
 // Authoring playground scenes for the stealth / fog-of-war experiments. Same ASCII
 // + placement format as the LOS scenes (see losScenes.ts), compiled through
@@ -123,7 +123,7 @@ const SPECS: SceneSpec[] = [
 		id: 'submarine',
 		name: 'Submarine Screen',
 		blurb: 'U-Boats below the surface against a CPU sea tracker and a warship.',
-		tip: 'U-Boats hide underwater. The CPU\'s Hunter Support is a sea tracker — it reveals an adjacent sub when it moves, and the Corvette then closes for the kill. With fog OFF the CPU engages the subs on sight. Try moving a U-Boat: its path ghosts straight through a concealed enemy and stops on contact.',
+		tip: "U-Boats hide underwater. The CPU's Hunter Support is a sea tracker — it reveals an adjacent sub when it moves, and the Corvette then closes for the kill. With fog OFF the CPU engages the subs on sight. Try moving a U-Boat: its path ghosts straight through a concealed enemy and stops on contact.",
 		rows: [
 			'~~~~~~~~~~~~',
 			'~~~~~~~~~~~~',

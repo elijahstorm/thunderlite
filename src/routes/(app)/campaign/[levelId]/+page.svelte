@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { goto } from '$app/navigation'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 	import { onMount } from 'svelte'
-	import CampaignMatch from '$lib/Campaign/CampaignMatch.svelte'
-	import { getLevelById, getLevelByOrder } from '$lib/Campaign/levels'
-	import { isPlayable } from '$lib/Campaign/progress'
+	import CampaignMatch from '#lib/Campaign/CampaignMatch.svelte'
+	import { getLevelById, getLevelByOrder } from '#lib/Campaign/levels.ts'
+	import { isPlayable } from '#lib/Campaign/progress.ts'
 
-	let levelId = $derived($page.params.levelId ?? '')
+	let levelId = $derived(page.params.levelId ?? '')
 	let level = $derived(getLevelById(levelId))
 
 	// A locked or unknown level can't be launched directly. Progress is read from

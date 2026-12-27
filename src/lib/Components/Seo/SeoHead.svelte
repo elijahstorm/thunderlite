@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ResolvedSeo } from '$lib/Seo/seo'
-	import { SITE_NAME, SITE_URL } from '$lib/Seo/seo'
-	import { graph } from '$lib/Seo/jsonLd'
+	import type { ResolvedSeo } from '#lib/Seo/seo.ts'
+	import { SITE_NAME, SITE_URL } from '#lib/Seo/seo.ts'
+	import { graph } from '#lib/Seo/jsonLd.ts'
 
 	interface Props {
 		seo: ResolvedSeo

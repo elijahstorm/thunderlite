@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { updated } from '$app/state'
 	import { get } from 'svelte/store'
-	import LocalInteracter from '$lib/Engine/Interactor/LocalInteracter.svelte'
+	import LocalInteracter from '#lib/Engine/Interactor/LocalInteracter.svelte'
 	import {
 		actionFingerprint,
 		dispatchSerializedAction,
 		normalizeAction,
 		type GameEvent,
 		type SerializedAction,
-	} from '$lib/Engine/Interactor/serializedAction'
-	import { animateRemoteAction } from '$lib/Engine/remoteAnimate'
+	} from '#lib/Engine/Interactor/serializedAction.ts'
+	import { animateRemoteAction } from '#lib/Engine/remoteAnimate.ts'
 	import { createEventQueue } from './eventQueue'
 	import { createPushBuffer } from './pushBuffer'
 	import { isRunReady } from './relayRun'
-	import { gameState } from '$lib/Engine/gameState'
-	import { outgoingActions } from '$lib/Engine/outgoingActions'
+	import { gameState } from '#lib/Engine/gameState.ts'
+	import { outgoingActions } from '#lib/Engine/outgoingActions.ts'
 	import {
 		desyncReports,
 		isSyncLocked,
@@ -24,9 +24,9 @@
 		reportDesync,
 		resetDesync,
 		syncLocked,
-	} from '$lib/Engine/desync'
-	import { resetRelayBacklog, setRelayBacklog } from '$lib/Engine/relayBacklog'
-	import { boardDigestDetail, boardSnapshot } from '$lib/Engine/boardDigest'
+	} from '#lib/Engine/desync.ts'
+	import { resetRelayBacklog, setRelayBacklog } from '#lib/Engine/relayBacklog.ts'
+	import { boardDigestDetail, boardSnapshot } from '#lib/Engine/boardDigest.ts'
 	import {
 		logDesync,
 		logIncoming,
@@ -36,20 +36,20 @@
 		logState,
 		startLiveLog,
 		stopLiveLog,
-	} from '$lib/Engine/liveLog'
-	import { RealtimeConnection, type RealtimeMessage } from '$lib/dontcode/realtimeClient'
-	import { formatTimeLeft } from '$lib/Game/asyncConfig'
-	import { noteServiceBusy } from '$lib/Stores/serviceHealth'
+	} from '#lib/Engine/liveLog.ts'
+	import { RealtimeConnection, type RealtimeMessage } from '#lib/dontcode/realtimeClient.ts'
+	import { formatTimeLeft } from '#lib/Game/asyncConfig.ts'
+	import { noteServiceBusy } from '#lib/Stores/serviceHealth.ts'
 	import { addToast } from 'as-toast'
 	import {
 		canonicalize,
 		signFrame,
 		verifyFrame,
 		type PublicKeyJwk,
-	} from '$lib/Security/frameSigning'
+	} from '#lib/Security/frameSigning.ts'
 	import { loadOrCreateMatchKey, type MatchKey } from './matchKey'
 	import { fade, fly } from 'svelte/transition'
-	import BoardSkeleton from '$lib/Components/Feedback/BoardSkeleton.svelte'
+	import BoardSkeleton from '#lib/Components/Feedback/BoardSkeleton.svelte'
 
 	interface Props {
 		map: () => MapObject | undefined

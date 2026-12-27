@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import PoweredByDontCode from '$lib/Components/Branding/PoweredByDontCode.svelte'
-	import ChatSocket from '$lib/Components/Socket/ChatSocket.svelte'
-	import ChatRoom from '$lib/Components/Widgets/Social/Chat/ChatRoom.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import PoweredByDontCode from '#lib/Components/Branding/PoweredByDontCode.svelte'
+	import ChatSocket from '#lib/Components/Socket/ChatSocket.svelte'
+	import ChatRoom from '#lib/Components/Widgets/Social/Chat/ChatRoom.svelte'
 
 	let { data } = $props()
 </script>

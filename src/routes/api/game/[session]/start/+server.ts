@@ -1,9 +1,9 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore, roomCapacity } from '$lib/Game/store.server'
-import { getMapData } from '$lib/Map/hashLoader'
-import { teamsFromHash } from '$lib/Game/mapTeams'
-import { realtime } from '$lib/dontcode/server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore, roomCapacity } from '#lib/Game/store.server.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { teamsFromHash } from '#lib/Game/mapTeams.ts'
+import { realtime } from '#lib/dontcode/server.ts'
 
 /**
  * Host start — release the lobby now instead of waiting out its countdown, and
@@ -76,7 +76,7 @@ export const POST = async ({ params, locals }) => {
 		const startAt = await gameStore.startNow(session)
 		await realtime.tryPublish(`game:${session}`, { lobby: { count, startAt } })
 
-		return json({ startAt, count, maxPlayers: capacity })
+		return Response.json({ startAt, count, maxPlayers: capacity })
 	} catch (msg) {
 		if (msg && typeof msg === 'object' && 'status' in msg) throw msg
 		await logToErrorDb(msg)

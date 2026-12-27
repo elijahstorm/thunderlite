@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
-import { terrainData } from '$lib/GameData/terrain'
-import { gameState, markTileActed } from '$lib/Engine/gameState'
-import { walletOf } from '$lib/Engine/wallet'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { gameState, markTileActed } from '#lib/Engine/gameState.ts'
+import { walletOf } from '#lib/Engine/wallet.ts'
 
 const terrainTypeByName = (name: string): number => {
 	const idx = terrainData.findIndex((t) => t.name === name)

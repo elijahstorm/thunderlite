@@ -5,7 +5,7 @@
 	import { pathDebug, pathDebugEnabled } from './pathDebug'
 	import { get } from 'svelte/store'
 	import { onDestroy, onMount } from 'svelte'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 
 	const toggle = () => pathDebugEnabled.update((v) => !v)
 

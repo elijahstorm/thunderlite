@@ -1,5 +1,5 @@
-import { audioEngine, type PlaySingleOptions } from '$lib/Audio/audioEngine'
-import { skyData } from '$lib/GameData/sky'
+import { audioEngine, type PlaySingleOptions } from '#lib/Audio/audioEngine.ts'
+import { skyData } from '#lib/GameData/sky.ts'
 
 /**
  * Environmental weather audio — loops the matching ambience on the single-active

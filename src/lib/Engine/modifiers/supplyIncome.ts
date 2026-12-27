@@ -1,5 +1,5 @@
-import { buildingData } from '$lib/GameData/building'
-import { gameState } from '$lib/Engine/gameState'
+import { buildingData } from '#lib/GameData/building.ts'
+import { gameState } from '#lib/Engine/gameState.ts'
 import type { ModifierContext, ModifierHandler, ModifierTarget } from './index'
 
 // Once a building's funds reservoir runs dry it keeps paying, but only this
@@ -24,8 +24,7 @@ export const supplyIncome: ModifierHandler = (
 	const reservoir = data?.resources ?? 0
 	let payout = income
 	if (reservoir > 0) {
-		const remaining =
-			typeof building.resources === 'number' ? building.resources : reservoir
+		const remaining = typeof building.resources === 'number' ? building.resources : reservoir
 		if (remaining > 0) {
 			// Draw this turn's payout from the reservoir; the last withdrawal is
 			// capped at whatever is left.

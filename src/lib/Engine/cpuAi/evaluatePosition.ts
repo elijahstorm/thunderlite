@@ -1,5 +1,5 @@
 import { get } from 'svelte/store'
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import { gameState, type GameState } from '../gameState'
 import { evaluateWinConditions } from '../winConditions'
 import { walletOf } from '../wallet'

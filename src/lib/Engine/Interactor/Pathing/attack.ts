@@ -1,9 +1,9 @@
-import { unitData } from '$lib/GameData/unit'
-import { canAttackTarget, isRanged } from '$lib/Engine/modifiers/canAttack'
-import { tileHasModifier } from '$lib/Engine/modifiers/terrainModifier'
-import { extraRangeBonus } from '$lib/Engine/modifiers/extraSight'
-import { concealedEnemyTiles } from '$lib/Engine/visibility'
-import { indirectFireBlocked } from '$lib/Engine/lineOfSight'
+import { unitData } from '#lib/GameData/unit.ts'
+import { canAttackTarget, isRanged } from '#lib/Engine/modifiers/canAttack.ts'
+import { tileHasModifier } from '#lib/Engine/modifiers/terrainModifier.ts'
+import { extraRangeBonus } from '#lib/Engine/modifiers/extraSight.ts'
+import { concealedEnemyTiles } from '#lib/Engine/visibility.ts'
+import { indirectFireBlocked } from '#lib/Engine/lineOfSight.ts'
 
 export const generateAttackList = (
 	map: MapObject,
@@ -37,11 +37,7 @@ export const generateAttackList = (
 // ignores whether an enemy is present — because it drives the firing-shadow overlay,
 // which shows the player the dead ground a Rampart/Trench creates. Empty for direct
 // attackers, which have no firing arc to block.
-export const shadowedAttackTiles = (
-	map: MapObject,
-	tile: number,
-	unit: UnitObject
-): number[] => {
+export const shadowedAttackTiles = (map: MapObject, tile: number, unit: UnitObject): number[] => {
 	if (!isRanged(unit)) return []
 	const [min, baseMax] = unitData[unit.type].range
 	const max = baseMax + extraRangeBonus(map, tile, unit)
@@ -57,10 +53,7 @@ export const shadowedAttackTiles = (
 			const x = cx + dx
 			if (x < 0 || x >= map.cols) continue
 			const target = y * map.cols + x
-			if (
-				tileHasModifier(map, target, 'Trench') ||
-				indirectFireBlocked(map, tile, target)
-			)
+			if (tileHasModifier(map, target, 'Trench') || indirectFireBlocked(map, tile, target))
 				out.push(target)
 		}
 	}

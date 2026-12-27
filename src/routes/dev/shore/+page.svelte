@@ -1,6 +1,6 @@
 <script lang="ts">
-	import TerrainCanvas from '$lib/Dev/TerrainCanvas.svelte'
-	import SheetStrip from '$lib/Dev/SheetStrip.svelte'
+	import TerrainCanvas from '#lib/Dev/TerrainCanvas.svelte'
+	import SheetStrip from '#lib/Dev/SheetStrip.svelte'
 	import {
 		PALETTE,
 		SHAPES,
@@ -13,8 +13,8 @@
 		toPicture,
 		type Case,
 		type Patch,
-	} from '$lib/Dev/shoreScenes'
-	import { terrainData } from '$lib/GameData/terrain'
+	} from '#lib/Dev/shoreScenes.ts'
+	import { terrainData } from '#lib/GameData/terrain.ts'
 	import { onMount } from 'svelte'
 
 	// --- shared view controls --------------------------------------------------
@@ -146,8 +146,8 @@
 	<section class="mb-10">
 		<h2 class="mb-1 text-lg font-semibold">Playground</h2>
 		<p class="mb-3 max-w-3xl text-sm text-slate-400">
-			Paint a coast and watch it retile live. The board is kept in the URL, so anything that
-			looks wrong can be sent back as a link — or copied as text with the button below.
+			Paint a coast and watch it retile live. The board is kept in the URL, so anything that looks
+			wrong can be sent back as a link — or copied as text with the button below.
 		</p>
 		<div class="flex flex-wrap items-start gap-4">
 			<div class="flex flex-col gap-2">
@@ -189,8 +189,8 @@
 	<section class="mb-10">
 		<h2 class="mb-1 text-lg font-semibold">Shapes a map actually makes</h2>
 		<p class="mb-3 max-w-3xl text-sm text-slate-400">
-			The layouts where several borders meet at once. If a coast reads as one line in all of
-			these, the common cases are covered.
+			The layouts where several borders meet at once. If a coast reads as one line in all of these,
+			the common cases are covered.
 		</p>
 		<div class="flex flex-wrap gap-4">
 			{#each SHAPES as shape}
@@ -206,9 +206,9 @@
 	<section class="mb-10">
 		<h2 class="mb-1 text-lg font-semibold">Beach → sea handovers, all four facings</h2>
 		<p class="mb-3 max-w-3xl text-sm text-slate-400">
-			A straight coast with the water alternating between Shore and Sea, so every handover
-			appears twice — once entering the beach, once leaving it. The four facings are separate
-			art, so a fix that only lands on one of them shows up here.
+			A straight coast with the water alternating between Shore and Sea, so every handover appears
+			twice — once entering the beach, once leaving it. The four facings are separate art, so a fix
+			that only lands on one of them shows up here.
 		</p>
 		<div class="flex flex-wrap items-start gap-4">
 			{#each coastStrips as strip}
@@ -224,10 +224,10 @@
 	<section class="mb-10">
 		<h2 class="mb-1 text-lg font-semibold">Inner-corner pockets (16 cases)</h2>
 		<p class="mb-3 max-w-3xl text-sm text-slate-400">
-			A Shore tile with water on all four sides and land poking in diagonally. All of its sand
-			comes from corner overlays rather than edge bands, which is the sand the end caps could
-			not see for a long time. Switch the surrounding water to Shore to see what the same
-			pocket looks like when it does not have to end.
+			A Shore tile with water on all four sides and land poking in diagonally. All of its sand comes
+			from corner overlays rather than edge bands, which is the sand the end caps could not see for
+			a long time. Switch the surrounding water to Shore to see what the same pocket looks like when
+			it does not have to end.
 		</p>
 		<div class="mb-3 flex gap-2 text-sm">
 			{#each [['~', 'surrounded by Sea'], ['S', 'surrounded by Shore']] as [key, label]}
@@ -256,9 +256,9 @@
 		<h2 class="mb-1 text-lg font-semibold">Every neighbourhood ({cardinals.length} cases)</h2>
 		<p class="mb-3 max-w-3xl text-sm text-slate-400">
 			A Shore tile with each of its four sides set to land, more beach, or open sea — the three
-			answers that change how it is drawn, in every combination. The diagonals are a separate
-			axis, since they only matter where both of their flanking sides are water. Each caption
-			is the case's id: quote one back and I can reproduce it exactly.
+			answers that change how it is drawn, in every combination. The diagonals are a separate axis,
+			since they only matter where both of their flanking sides are water. Each caption is the
+			case's id: quote one back and I can reproduce it exactly.
 		</p>
 		<div class="mb-3 flex flex-wrap items-center gap-4 text-sm">
 			<div class="flex items-center gap-2">

@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit'
-import { isDontCodeError, realtime } from '$lib/dontcode/server'
-import { gameStore } from '$lib/Game/store.server'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
+import { error } from '@sveltejs/kit'
+import { isDontCodeError, realtime } from '#lib/dontcode/server.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 
 /**
  * Mints a short-lived, channel-scoped realtime connection token for the
- * browser (see $lib/dontcode/realtimeClient.ts for the client half). This is
+ * browser (see #lib/dontcode/realtimeClient.ts for the client half). This is
  * the authorization boundary for realtime: the platform grants whatever
  * channels we put in the token, so every requested channel must be checked
  * against what THIS user may see before minting.
@@ -62,9 +62,7 @@ export const POST = async ({ request, locals }) => {
 
 	// Game channels need `userSession` identity (matches game_member rows); chat
 	// and DM channels need the profile `auth` so presence resolves to profiles.
-	const identity = channels.some((channel) => channel.startsWith('game:'))
-		? userSession
-		: auth
+	const identity = channels.some((channel) => channel.startsWith('game:')) ? userSession : auth
 
 	try {
 		const token = await realtime.mintToken({
@@ -72,7 +70,7 @@ export const POST = async ({ request, locals }) => {
 			identity,
 			ttl: TOKEN_TTL_SECONDS,
 		})
-		return json(token)
+		return Response.json(token)
 	} catch (msg) {
 		// A 404 from the gateway means it simply has no realtime service (the
 		// local mock) — expected, not worth logging. Callers treat any failed

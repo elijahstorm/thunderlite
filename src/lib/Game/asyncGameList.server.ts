@@ -1,6 +1,6 @@
-import { gameStore, type AsyncGameSummary } from '$lib/Game/store.server'
-import { queryUsersByAuth } from '$lib/Database/getUserData'
-import { db } from '$lib/dontcode/server'
+import { gameStore, type AsyncGameSummary } from '#lib/Game/store.server.ts'
+import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 export type AsyncGameListItem = AsyncGameSummary & {
 	mapName: string

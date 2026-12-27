@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FaqItem } from '$lib/Seo/faq'
+	import type { FaqItem } from '#lib/Seo/faq.ts'
 
 	interface Props {
 		items: FaqItem[]

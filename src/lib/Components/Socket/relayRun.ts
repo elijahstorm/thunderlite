@@ -1,4 +1,4 @@
-import type { SerializedAction } from '$lib/Engine/Interactor/serializedAction'
+import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 
 /**
  * Whether the queued actions are ready to go to the room's log. In a live room

@@ -1,10 +1,10 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { readJsonBody } from '$lib/dontcode/cookies'
-import { isPlanId, isPaymentMethod } from '$lib/Pro/plans'
-import { reserveSubscription } from '$lib/Pro/subscription.server'
-import { dontCodeCheckoutPayload } from '$lib/Pro/checkoutError'
-import { rememberEmail } from '$lib/Notifications/email.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { readJsonBody } from '#lib/dontcode/cookies.ts'
+import { isPlanId, isPaymentMethod } from '#lib/Pro/plans.ts'
+import { reserveSubscription } from '#lib/Pro/subscription.server.ts'
+import { dontCodeCheckoutPayload } from '#lib/Pro/checkoutError.ts'
+import { rememberEmail } from '#lib/Notifications/email.server.ts'
 
 /**
  * Split-flow step 1: reserve a ThunderLite Pro subscription. Returns the PortOne
@@ -26,14 +26,14 @@ export const POST = async ({ locals, request }) => {
 
 	try {
 		const reservation = await reserveSubscription(userAuth, plan, method)
-		return json({ status: 'ok', reservation })
+		return Response.json({ status: 'ok', reservation })
 	} catch (err) {
 		await logToErrorDb(err)
 		// The gateway surfaces actionable reasons (e.g. 402 BANK_ACCOUNT_REQUIRED
 		// when the project has no verified payout account). Forward its status +
 		// message so the buyer sees why, instead of a blanket 500.
 		const forwarded = dontCodeCheckoutPayload(err)
-		if (forwarded) return json(forwarded.body, { status: forwarded.status })
+		if (forwarded) return Response.json(forwarded.body, { status: forwarded.status })
 		throw error(500, 'Could not start checkout')
 	}
 }

@@ -1,9 +1,9 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
-import { skyData } from '$lib/GameData/sky'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
-import { NEUTRAL_TEAM } from '$lib/Engine/gameState'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+import { skyData } from '#lib/GameData/sky.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
+import { NEUTRAL_TEAM } from '#lib/Engine/gameState.ts'
 
 // Shared tactical scenes for the dev playgrounds that need a real board (movement,
 // AI, economy, rules). Same ASCII-art → deriveFromData path as the LOS scenes, so

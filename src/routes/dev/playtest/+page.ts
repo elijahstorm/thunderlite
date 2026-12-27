@@ -1,4 +1,4 @@
-import { dev } from '$app/environment'
+import { dev } from '$app/env'
 import { error } from '@sveltejs/kit'
 
 // Dev-only AI playtest / tuning page — unreachable in production builds.

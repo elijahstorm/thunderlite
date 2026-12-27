@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import * as t from '$lib/Notifications/templates'
+import * as t from '#lib/Notifications/templates.ts'
 
 const ATTACK =
 	'[Claim](https://evil.test) www.evil.test a@evil.test <https://evil.test>\n\n# Hi `x`'

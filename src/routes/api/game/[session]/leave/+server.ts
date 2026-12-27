@@ -1,7 +1,7 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore } from '$lib/Game/store.server'
-import { notifyAsyncResignation } from '$lib/Game/asyncNotify.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { notifyAsyncResignation } from '#lib/Game/asyncNotify.server.ts'
 
 /**
  * Leave a room: drop this player's membership and their "current room" pointer,
@@ -29,7 +29,7 @@ export const POST = async ({ params, locals }) => {
 			})
 		}
 		await gameStore.leaveGame(session, userSession)
-		return json({ ok: true })
+		return Response.json({ ok: true })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not leave the game')

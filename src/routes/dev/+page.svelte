@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { devPages } from '$lib/Dev/devPages'
+	import { devPages } from '#lib/Dev/devPages.ts'
 
 	const tagStyles: Record<string, string> = {
 		visuals: 'bg-sky-500/20 text-sky-300',

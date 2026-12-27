@@ -1,5 +1,5 @@
 import { get } from 'svelte/store'
-import { buildingData } from '$lib/GameData/building'
+import { buildingData } from '#lib/GameData/building.ts'
 import { gameState, type GameState } from './gameState'
 import { buildableUnits } from './build'
 

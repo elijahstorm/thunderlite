@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { EloHistory, EloPoint } from '$lib/Database/getEloHistory'
+	import type { EloHistory, EloPoint } from '#lib/Database/getEloHistory.ts'
 
 	/**
 	 * A player's ladder curve over their rated matches.

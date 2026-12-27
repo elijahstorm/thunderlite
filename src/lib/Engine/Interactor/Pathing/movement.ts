@@ -1,7 +1,7 @@
-import { skyData } from '$lib/GameData/sky'
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { isJammedFor } from '$lib/Engine/modifiers/jamming'
+import { skyData } from '#lib/GameData/sky.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { isJammedFor } from '#lib/Engine/modifiers/jamming.ts'
 
 const NO_CONCEALED: ReadonlySet<number> = new Set()
 

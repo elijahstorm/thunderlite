@@ -1,5 +1,7 @@
-import { json, type RequestHandler } from '@sveltejs/kit'
-import { queryFriends } from '$lib/Database/queryUsers'
+import { type RequestHandler } from '@sveltejs/kit'
+import { queryFriends } from '#lib/Database/queryUsers.ts'
 
 export const GET: RequestHandler = async ({ url, locals }) =>
-	json(await queryFriends({ page: parseInt(url.searchParams.get('page') ?? '0') }, locals.user))
+	Response.json(
+		await queryFriends({ page: parseInt(url.searchParams.get('page') ?? '0') }, locals.user)
+	)

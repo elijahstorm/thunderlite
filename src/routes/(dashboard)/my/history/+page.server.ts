@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { getMatchHistory } from '$lib/Database/getMatchHistory'
+import { getMatchHistory } from '#lib/Database/getMatchHistory.ts'
 
 /** Matches per history page. One extra wave of queries per page, so keep it roomy. */
 const PER_PAGE = 25

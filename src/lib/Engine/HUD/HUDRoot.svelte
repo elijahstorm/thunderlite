@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte'
 	import Icon from '@iconify/svelte'
-	import MapRender from '$lib/Map/MapRender.svelte'
+	import MapRender from '#lib/Map/MapRender.svelte'
 	import TurnPill from './TurnPill.svelte'
 	import PlayerList from './PlayerList.svelte'
 	import EndTurnButton from './EndTurnButton.svelte'

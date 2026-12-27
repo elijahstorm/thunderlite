@@ -1,9 +1,9 @@
-import { pathFinder } from '$lib/Engine/Interactor/Pathing/pathFinder'
-import { generateAttackList, shadowedAttackTiles } from '$lib/Engine/Interactor/Pathing/attack'
-import { generateMovementList, drag } from '$lib/Engine/Interactor/Pathing/movement'
-import { unitThreatTiles } from '$lib/Engine/Interactor/Pathing/threat'
-import { concealedEnemyTiles } from '$lib/Engine/visibility'
-import { unitData } from '$lib/GameData/unit'
+import { pathFinder } from '#lib/Engine/Interactor/Pathing/pathFinder.ts'
+import { generateAttackList, shadowedAttackTiles } from '#lib/Engine/Interactor/Pathing/attack.ts'
+import { generateMovementList, drag } from '#lib/Engine/Interactor/Pathing/movement.ts'
+import { unitThreatTiles } from '#lib/Engine/Interactor/Pathing/threat.ts'
+import { concealedEnemyTiles } from '#lib/Engine/visibility.ts'
+import { unitData } from '#lib/GameData/unit.ts'
 import { attackAdviceTip, moveAdviceTip } from './adviceSeverity'
 
 export type HoverRouteResult = {

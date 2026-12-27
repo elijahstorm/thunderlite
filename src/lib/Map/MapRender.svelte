@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Scroller from '$lib/Scroller/Scroller.svelte'
-	import Animator from '$lib/Engine/Animator/Animator.svelte'
-	import TileSelector from '$lib/Layers/TileSelector.svelte'
-	import Game from '$lib/Engine/Game.svelte'
-	import Loader from '$lib/Components/Widgets/Helpers/Loader.svelte'
-	import { paint, flushDeferredOverlays, type VisibilityProvider } from '$lib/Engine/paint'
-	import { canSelectUnit, gameState } from '$lib/Engine/gameState'
-	import { buildingData } from '$lib/GameData/building'
+	import Scroller from '#lib/Scroller/Scroller.svelte'
+	import Animator from '#lib/Engine/Animator/Animator.svelte'
+	import TileSelector from '#lib/Layers/TileSelector.svelte'
+	import Game from '#lib/Engine/Game.svelte'
+	import Loader from '#lib/Components/Widgets/Helpers/Loader.svelte'
+	import { paint, flushDeferredOverlays, type VisibilityProvider } from '#lib/Engine/paint.ts'
+	import { canSelectUnit, gameState } from '#lib/Engine/gameState.ts'
+	import { buildingData } from '#lib/GameData/building.ts'
 	import {
 		computeTeamVisibility,
 		computeTeamAirVisibility,
@@ -14,13 +14,13 @@
 		isUnitStealthed,
 		unitSeenByViewer,
 		type ViewerFog,
-	} from '$lib/Engine/visibility'
+	} from '#lib/Engine/visibility.ts'
 	import { onDestroy, onMount, tick } from 'svelte'
 	import {
 		animationFrame,
 		startAnimationClock,
 		stopAnimationClock,
-	} from '$lib/Sprites/animationFrameCount'
+	} from '#lib/Sprites/animationFrameCount.ts'
 	import {
 		connectionDecision,
 		cornerDecision,
@@ -28,29 +28,34 @@
 		skyConnectionDecision,
 		variantDecision,
 		skyFlowReversed,
-	} from '$lib/Sprites/spriteConnector'
-	import { imageColorizer } from '$lib/Sprites/imageColorizer'
-	import { createImageLoader } from '$lib/Sprites/images'
+	} from '#lib/Sprites/spriteConnector.ts'
+	import { imageColorizer } from '#lib/Sprites/imageColorizer.ts'
+	import { createImageLoader } from '#lib/Sprites/images.ts'
 	import { writable, get } from 'svelte/store'
-	import { rendererStore } from '$lib/Sprites/spriteStore'
-	import { updateRoute } from '$lib/Layers/tileHighlighter'
-	import { splashPreviewForHover } from '$lib/Engine/aoePreview'
-	import { interactionSource, interactionState } from '$lib/Engine/Interactor/interactionState'
-	import { fogOfWarEnabled, frozenSight, heldSight, viewerVisibility } from '$lib/Engine/fogState'
-	import { fogBusy, unitFadeBusy, createFadeScope } from '$lib/Engine/fogRender'
-	import { materializeBusy, materializeSignal } from '$lib/Engine/materialize'
-	import { buildFadeBusy } from '$lib/Engine/buildFade'
+	import { rendererStore } from '#lib/Sprites/spriteStore.ts'
+	import { updateRoute } from '#lib/Layers/tileHighlighter.ts'
+	import { splashPreviewForHover } from '#lib/Engine/aoePreview.ts'
+	import { interactionSource, interactionState } from '#lib/Engine/Interactor/interactionState.ts'
+	import {
+		fogOfWarEnabled,
+		frozenSight,
+		heldSight,
+		viewerVisibility,
+	} from '#lib/Engine/fogState.ts'
+	import { fogBusy, unitFadeBusy, createFadeScope } from '#lib/Engine/fogRender.ts'
+	import { materializeBusy, materializeSignal } from '#lib/Engine/materialize.ts'
+	import { buildFadeBusy } from '#lib/Engine/buildFade.ts'
 	import {
 		shownThreatUnits,
 		threatOverlayRevision,
 		pruneThreatOverlay,
 		computeShownThreatTiles,
 		computeShownThreatUnitTiles,
-	} from '$lib/Engine/threatOverlay'
-	import { setHoverTile } from '$lib/Engine/uiState'
-	import { hudGutter } from '$lib/Engine/HUD/hudInsets'
-	import { dev } from '$app/environment'
-	import { analyzePathDebug, pathDebugEnabled } from '$lib/Engine/Interactor/Pathing/pathDebug'
+	} from '#lib/Engine/threatOverlay.ts'
+	import { setHoverTile } from '#lib/Engine/uiState.ts'
+	import { hudGutter } from '#lib/Engine/HUD/hudInsets.ts'
+	import { dev } from '$app/env'
+	import { analyzePathDebug, pathDebugEnabled } from '#lib/Engine/Interactor/Pathing/pathDebug.ts'
 	import {
 		ANIMATION_TIME,
 		OVERLAY_ANIMATION_TIME,
@@ -62,9 +67,9 @@
 		setRouteCamera,
 		clearRouteCamera,
 		type RouteCamera,
-	} from '$lib/Engine/Animator/animator'
-	import type { CutsceneScript } from '$lib/Campaign/cutsceneTypes'
-	import { campaignCamera } from '$lib/Campaign/campaignInterface'
+	} from '#lib/Engine/Animator/animator.ts'
+	import type { CutsceneScript } from '#lib/Campaign/cutsceneTypes.ts'
+	import { campaignCamera } from '#lib/Campaign/campaignInterface.ts'
 
 	interface Props {
 		map: MapObject

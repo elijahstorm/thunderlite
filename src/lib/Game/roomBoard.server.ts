@@ -1,6 +1,6 @@
-import { db } from '$lib/dontcode/server'
-import { getMapData } from '$lib/Map/hashLoader'
-import { logToErrorDb } from '$lib/Security/serverLogs'
+import { db } from '#lib/dontcode/server.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 
 const pinned = async (session: string): Promise<string | null> => {
 	try {

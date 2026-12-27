@@ -20,11 +20,11 @@
  */
 
 import { writable } from 'svelte/store'
-import { gameState, type GameState } from '$lib/Engine/gameState'
-import { smokeTiles } from '$lib/Engine/smokeState'
-import { fogOfWarEnabled } from '$lib/Engine/fogState'
+import { gameState, type GameState } from '#lib/Engine/gameState.ts'
+import { smokeTiles } from '#lib/Engine/smokeState.ts'
+import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
 import { speakerColorOverrides } from './speakerColors'
-import { currentMatchSeed, setMatchSeed } from '$lib/Engine/matchSeed'
+import { currentMatchSeed, setMatchSeed } from '#lib/Engine/matchSeed.ts'
 import { get } from 'svelte/store'
 import type { CampaignRunnerState } from './campaignRunner'
 

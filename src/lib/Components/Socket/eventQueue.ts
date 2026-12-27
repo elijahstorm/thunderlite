@@ -24,8 +24,8 @@
  * caller that wants an event on the board pushes it and waits its turn.
  */
 
-import { hasRemoteChoreography, remoteChoreographyMs } from '$lib/Engine/remoteChoreography'
-import type { SerializedAction } from '$lib/Engine/Interactor/serializedAction'
+import { hasRemoteChoreography, remoteChoreographyMs } from '#lib/Engine/remoteChoreography.ts'
+import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 
 /** How the event reached this client — the field that exposes ordering bugs. */
 /**

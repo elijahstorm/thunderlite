@@ -1,5 +1,5 @@
-import { unitData } from '$lib/GameData/unit'
-import { scoreAttack } from '$lib/Engine/cpuAi/score'
+import { unitData } from '#lib/GameData/unit.ts'
+import { scoreAttack } from '#lib/Engine/cpuAi/score.ts'
 
 // Advice-badge rows on the sprite sheet, best to worst: 0 good, 1 neutral, 2 bad,
 // 3 terrible. Both the move-advice and attack-advice columns share these rows.

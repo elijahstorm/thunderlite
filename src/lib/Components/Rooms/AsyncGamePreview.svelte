@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { browser } from '$app/environment'
-	import { buildAsyncPreview, type AsyncPreviewSnapshot } from '$lib/Engine/asyncPreview'
-	import { terrainData } from '$lib/GameData/terrain'
-	import { teamColor } from '$lib/Engine/teamColors'
+	import { browser } from '$app/env'
+	import { buildAsyncPreview, type AsyncPreviewSnapshot } from '#lib/Engine/asyncPreview.ts'
+	import { terrainData } from '#lib/GameData/terrain.ts'
+	import { teamColor } from '#lib/Engine/teamColors.ts'
 
 	interface Props {
 		session: string

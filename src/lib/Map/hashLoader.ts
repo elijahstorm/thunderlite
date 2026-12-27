@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs'
-import { db } from '$lib/dontcode/server'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 /**
  * Load a stored map's serialized data by its `public_id`. The base62 map blob
@@ -27,7 +27,7 @@ export const getMapData = async (mapId: string) => {
 	}
 
 	if (!map) {
-		throw error(400, { message: 'No map with that link found.' })
+		throw error(400, 'No map with that link found.')
 	}
 
 	// `name` rides alongside the blob because the compact hash deliberately omits

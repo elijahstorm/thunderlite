@@ -1,7 +1,7 @@
-import { json, type RequestHandler } from '@sveltejs/kit'
-import { clearAccessTokenCookie } from '$lib/dontcode/cookies'
+import { type RequestHandler } from '@sveltejs/kit'
+import { clearAccessTokenCookie } from '#lib/dontcode/cookies.ts'
 
 export const POST: RequestHandler = async ({ cookies }) => {
 	clearAccessTokenCookie(cookies)
-	return json({ success: true })
+	return Response.json({ success: true })
 }

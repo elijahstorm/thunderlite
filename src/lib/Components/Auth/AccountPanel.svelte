@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { logout, redirectAfterLogout, refreshSession } from '$lib/dontcode/client'
+	import { logout, redirectAfterLogout, refreshSession } from '#lib/dontcode/client.ts'
 
 	let email: string | null = $state(null)
 	let loaded = $state(false)

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { unitData } from '$lib/GameData/unit'
-	import { terrainData } from '$lib/GameData/terrain'
-	import { COMBAT_TERRAINS, terrainIndex, resolveDuel, damageMatrix } from '$lib/Dev/combatSim'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { terrainData } from '#lib/GameData/terrain.ts'
+	import { COMBAT_TERRAINS, terrainIndex, resolveDuel, damageMatrix } from '#lib/Dev/combatSim.ts'
 
 	const terrainOptions = COMBAT_TERRAINS.map((name) => ({ name, idx: terrainIndex(name) }))
 

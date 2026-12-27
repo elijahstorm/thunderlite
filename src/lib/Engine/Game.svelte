@@ -1,26 +1,26 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { terrainData, terrainRenderer } from '$lib/GameData/terrain'
-	import { skyData, skyRenderer } from '$lib/GameData/sky'
-	import { attacksRenderer, unitData, unitRenderer } from '$lib/GameData/unit'
-	import { buildingData, buildingRenderer } from '$lib/GameData/building'
-	import { rendererStore } from '$lib/Sprites/spriteStore'
-	import type { imageColorizer } from '$lib/Sprites/imageColorizer'
-	import type { createImageLoader } from '$lib/Sprites/images'
-	import { animationData, animationRenderer } from '$lib/GameData/animation'
+	import { terrainData, terrainRenderer } from '#lib/GameData/terrain.ts'
+	import { skyData, skyRenderer } from '#lib/GameData/sky.ts'
+	import { attacksRenderer, unitData, unitRenderer } from '#lib/GameData/unit.ts'
+	import { buildingData, buildingRenderer } from '#lib/GameData/building.ts'
+	import { rendererStore } from '#lib/Sprites/spriteStore.ts'
+	import type { imageColorizer } from '#lib/Sprites/imageColorizer.ts'
+	import type { createImageLoader } from '#lib/Sprites/images.ts'
+	import { animationData, animationRenderer } from '#lib/GameData/animation.ts'
 	import { get } from 'svelte/store'
 	import { gameState } from './gameState'
 	import { onMatchEnd } from './matchEnd'
 	import { outgoingActions } from './outgoingActions'
-	import { createCampaignRunner } from '$lib/Campaign/campaignRunner'
-	import { createCampaignInterface } from '$lib/Campaign/campaignInterface'
-	import { upcomingSpawns } from '$lib/Campaign/spawnTelegraph'
-	import { repaintSignal } from '$lib/Engine/Animator/animator'
-	import { invalidateThreatOverlay } from '$lib/Engine/threatOverlay'
-	import { scriptReferencedTypeIndices } from '$lib/Campaign/cutsceneScript'
-	import { mineReachableTerrainTypes } from '$lib/Engine/modifiers/miner'
-	import { burnResultTerrainTypes } from '$lib/Engine/modifiers/burn'
-	import { beginScriptBlock, endScriptBlock, resetScriptGate } from '$lib/Campaign/scriptGate'
+	import { createCampaignRunner } from '#lib/Campaign/campaignRunner.ts'
+	import { createCampaignInterface } from '#lib/Campaign/campaignInterface.ts'
+	import { upcomingSpawns } from '#lib/Campaign/spawnTelegraph.ts'
+	import { repaintSignal } from '#lib/Engine/Animator/animator.ts'
+	import { invalidateThreatOverlay } from '#lib/Engine/threatOverlay.ts'
+	import { scriptReferencedTypeIndices } from '#lib/Campaign/cutsceneScript.ts'
+	import { mineReachableTerrainTypes } from '#lib/Engine/modifiers/miner.ts'
+	import { burnResultTerrainTypes } from '#lib/Engine/modifiers/burn.ts'
+	import { beginScriptBlock, endScriptBlock, resetScriptGate } from '#lib/Campaign/scriptGate.ts'
 	import {
 		currentCampaignLevelId,
 		computeSignature,
@@ -30,10 +30,10 @@
 		saveSnapshot,
 		clearSnapshot,
 		type CampaignSnapshot,
-	} from '$lib/Campaign/campaignSave'
-	import Dialogue from '$lib/Campaign/Dialogue.svelte'
-	import ResumePrompt from '$lib/Campaign/ResumePrompt.svelte'
-	import type { CutsceneScript } from '$lib/Campaign/cutsceneTypes'
+	} from '#lib/Campaign/campaignSave.ts'
+	import Dialogue from '#lib/Campaign/Dialogue.svelte'
+	import ResumePrompt from '#lib/Campaign/ResumePrompt.svelte'
+	import type { CutsceneScript } from '#lib/Campaign/cutsceneTypes.ts'
 
 	interface Props {
 		map: MapObject

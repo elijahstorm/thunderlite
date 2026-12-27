@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cachedImage } from '$lib/Storage/cachedImage'
+	import { cachedImage } from '#lib/Storage/cachedImage.ts'
 
 	interface Props {
 		fallback?: string

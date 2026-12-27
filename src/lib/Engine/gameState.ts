@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
 import { shadowable } from './shadowStore'
-import { buildingData } from '$lib/GameData/building'
-import { unitData } from '$lib/GameData/unit'
+import { buildingData } from '#lib/GameData/building.ts'
+import { unitData } from '#lib/GameData/unit.ts'
 import { resetSmoke } from './smokeState'
 import { releaseSight } from './fogState'
 

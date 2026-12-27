@@ -1,9 +1,9 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/svelte'
-import EndTurnButton from '$lib/Engine/HUD/EndTurnButton.svelte'
-import { gameState, resetGameState } from '$lib/Engine/gameState'
-import { turnTransitionActive } from '$lib/Engine/HUD/turnTransitionStore'
-import { controlsTeam } from '$lib/Engine/turnOwnership'
+import EndTurnButton from '#lib/Engine/HUD/EndTurnButton.svelte'
+import { gameState, resetGameState } from '#lib/Engine/gameState.ts'
+import { turnTransitionActive } from '#lib/Engine/HUD/turnTransitionStore.ts'
+import { controlsTeam } from '#lib/Engine/turnOwnership.ts'
 
 /**
  * The End Turn button used to decide for itself whether the turn was endable,

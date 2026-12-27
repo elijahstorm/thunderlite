@@ -1,10 +1,10 @@
 import { get } from 'svelte/store'
-import { deriveFromHash } from '$lib/Map/Editor/mapExporter'
-import { gameState, initGameStateFromMap } from '$lib/Engine/gameState'
-import { applySimulated, withSimulated } from '$lib/Engine/cpuAi/sim'
-import { resolveTeamDefeat } from '$lib/Engine/defeat'
-import { isLegalAction, isOnBoard, newTurnLedger, noteApplied } from '$lib/Engine/legality'
-import type { SerializedAction } from '$lib/Engine/Interactor/serializedAction'
+import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
+import { gameState, initGameStateFromMap } from '#lib/Engine/gameState.ts'
+import { applySimulated, withSimulated } from '#lib/Engine/cpuAi/sim.ts'
+import { resolveTeamDefeat } from '#lib/Engine/defeat.ts'
+import { isLegalAction, isOnBoard, newTurnLedger, noteApplied } from '#lib/Engine/legality.ts'
+import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 
 /**
  * matchVerdict: who won, worked out by replaying the room's own event log through

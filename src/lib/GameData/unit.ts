@@ -1,4 +1,4 @@
-import { imageLazyLoader } from '$lib/Sprites/imageLazyLoader'
+import { imageLazyLoader } from '#lib/Sprites/imageLazyLoader.ts'
 import type { modifierData } from './modifier'
 import type { PayloadKind } from './animation'
 

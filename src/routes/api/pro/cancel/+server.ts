@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { cancelSubscription } from '$lib/Pro/subscription.server'
-import { notify } from '$lib/Notifications/email.server'
-import { proCanceled } from '$lib/Notifications/templates'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { cancelSubscription } from '#lib/Pro/subscription.server.ts'
+import { notify } from '#lib/Notifications/email.server.ts'
+import { proCanceled } from '#lib/Notifications/templates.ts'
 
 /**
  * Cancel at period end. The user keeps Pro until `currentPeriodEnd`, then it
@@ -15,7 +15,7 @@ export const POST = async ({ locals }) => {
 
 	try {
 		const subscription = await cancelSubscription(userAuth)
-		if (!subscription) return json({ status: 'none' })
+		if (!subscription) return Response.json({ status: 'none' })
 
 		await notify({
 			userAuth,
@@ -26,7 +26,7 @@ export const POST = async ({ locals }) => {
 			content: proCanceled(subscription.currentPeriodEnd),
 		})
 
-		return json({ status: 'ok', subscription })
+		return Response.json({ status: 'ok', subscription })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not cancel subscription')

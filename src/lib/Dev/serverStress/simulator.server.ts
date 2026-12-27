@@ -24,14 +24,14 @@
  * `DONTCODE_API_URL`, this spends the production budget, which is the point of
  * running it and the reason it is not reachable from a deployed build.
  */
-import { gameStore } from '$lib/Game/store.server'
-import { db } from '$lib/dontcode/server'
-import { ledgerWindow } from '$lib/Security/gatewayLedger'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { db } from '#lib/dontcode/server.ts'
+import { ledgerWindow } from '#lib/Security/gatewayLedger.ts'
 import {
 	budgetSnapshot,
 	GATEWAY_BUDGET_PER_MINUTE,
 	type GatewayScope,
-} from '$lib/Security/rateLimit'
+} from '#lib/Security/rateLimit.ts'
 import { MATCH_24_SCRIPT, type ScriptRelay } from './matchScript'
 
 export type StressOptions = {

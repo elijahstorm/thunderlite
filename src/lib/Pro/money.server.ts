@@ -16,14 +16,14 @@
  * trading desk: a periodically-updated constant is the right amount of
  * precision, and keeping it in one place means one line to change.
  */
-import { env } from '$env/dynamic/private'
-import type { PaymentMethod } from '$lib/dontcode/server'
+import { SUBSCRIPTION_USD_TO_KRW } from '$app/env/private'
+import type { PaymentMethod } from '#lib/dontcode/server.ts'
 
 /** Fallback USD→KRW rate; override with `SUBSCRIPTION_USD_TO_KRW`. */
 const DEFAULT_USD_TO_KRW = 1350
 
 const usdToKrw = (): number => {
-	const raw = Number(env.SUBSCRIPTION_USD_TO_KRW)
+	const raw = Number(SUBSCRIPTION_USD_TO_KRW)
 	return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_USD_TO_KRW
 }
 

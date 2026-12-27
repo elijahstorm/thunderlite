@@ -23,9 +23,9 @@ const matches = (row: Record<string, unknown>, where: Record<string, unknown> = 
 		return row[column] === value
 	})
 
-vi.mock('$lib/Security/serverLogs', () => ({ logToErrorDb: async () => {} }))
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: async () => {} }))
 
-vi.mock('$lib/dontcode/server', () => {
+vi.mock('#lib/dontcode/server.ts', () => {
 	const rowsOf = (table: string) => (h.tables[table] ??= [])
 	const db = {
 		find: async (table: string, { where, orderBy }: any = {}) => {

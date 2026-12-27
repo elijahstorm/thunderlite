@@ -18,7 +18,7 @@
  * game-state condition, not a fixed turn, so they can't be predicted.
  */
 
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import type { CutsceneScript } from './cutsceneTypes'
 import { asSpawn } from './randomSpawn'
 

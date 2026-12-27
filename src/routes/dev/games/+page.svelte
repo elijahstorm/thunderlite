@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AsyncGameCard, { type AsyncGameView } from '$lib/Components/Games/AsyncGameCard.svelte'
+	import AsyncGameCard, { type AsyncGameView } from '#lib/Components/Games/AsyncGameCard.svelte'
 
 	/**
 	 * The correspondence card in every state it can reach, side by side, without

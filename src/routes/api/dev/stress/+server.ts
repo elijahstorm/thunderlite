@@ -1,12 +1,12 @@
-import { error, json } from '@sveltejs/kit'
-import { dev } from '$app/environment'
+import { error } from '@sveltejs/kit'
+import { dev } from '$app/env'
 import {
 	cleanupStressRun,
 	startStressRun,
 	stopStressRun,
 	stressSnapshot,
 	type StressOptions,
-} from '$lib/Dev/serverStress/simulator.server'
+} from '#lib/Dev/serverStress/simulator.server.ts'
 
 /**
  * Controls for the server stress test (`/dev/server-stress-test`).
@@ -32,7 +32,7 @@ const guard = () => {
 
 export const GET = async () => {
 	guard()
-	return json(stressSnapshot())
+	return Response.json(stressSnapshot())
 }
 
 export const POST = async ({ request, url }) => {
@@ -45,12 +45,12 @@ export const POST = async ({ request, url }) => {
 	}
 	switch (body.action) {
 		case 'start':
-			return json(startStressRun(body.options ?? {}, url.origin))
+			return Response.json(startStressRun(body.options ?? {}, url.origin))
 		case 'stop':
 			stopStressRun()
-			return json(stressSnapshot())
+			return Response.json(stressSnapshot())
 		case 'cleanup':
-			return json(await cleanupStressRun())
+			return Response.json(await cleanupStressRun())
 		default:
 			throw error(400, 'Unknown action')
 	}

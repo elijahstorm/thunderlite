@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte'
-	import Animator from '$lib/Engine/Animator/Animator.svelte'
-	import { animationFrame } from '$lib/Sprites/animationFrameCount'
-	import { interactionState } from '$lib/Engine/Interactor/interactionState'
-	import { setBoardGeometry, clearBoardGeometry } from '$lib/Engine/HUD/boardGeometry'
-	import { campaignScriptActive } from '$lib/Campaign/scriptGate'
-	import { boardBusy } from '$lib/Engine/Animator/animator'
+	import Animator from '#lib/Engine/Animator/Animator.svelte'
+	import { animationFrame } from '#lib/Sprites/animationFrameCount.ts'
+	import { interactionState } from '#lib/Engine/Interactor/interactionState.ts'
+	import { setBoardGeometry, clearBoardGeometry } from '#lib/Engine/HUD/boardGeometry.ts'
+	import { campaignScriptActive } from '#lib/Campaign/scriptGate.ts'
+	import { boardBusy } from '#lib/Engine/Animator/animator.ts'
 
 	interface Props {
 		interfacer: InterfaceInteraction

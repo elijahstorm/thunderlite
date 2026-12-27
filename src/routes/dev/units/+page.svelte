@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { ANIMATION_TIME } from '$lib/Engine/Animator/animator'
-	import { unitData } from '$lib/GameData/unit'
-	import { animationData, ANIMATION_EXPLOSION } from '$lib/GameData/animation'
-	import { createImageLoader } from '$lib/Sprites/images'
-	import { imageColorizer } from '$lib/Sprites/imageColorizer'
-	import { audioEngine } from '$lib/Audio/audioEngine'
-	import { sfxForAction } from '$lib/Audio/sfxMap'
+	import { ANIMATION_TIME } from '#lib/Engine/Animator/animator.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { animationData, ANIMATION_EXPLOSION } from '#lib/GameData/animation.ts'
+	import { createImageLoader } from '#lib/Sprites/images.ts'
+	import { imageColorizer } from '#lib/Sprites/imageColorizer.ts'
+	import { audioEngine } from '#lib/Audio/audioEngine.ts'
+	import { sfxForAction } from '#lib/Audio/sfxMap.ts'
 
 	// ── Animation clock — same beat the in-game renderer ticks on ─────────────
 	let frame = $state(0)

@@ -8,12 +8,12 @@
 		getDirection,
 		startIncrementer,
 	} from './animator'
-	import { unitData } from '$lib/GameData/unit'
-	import { animationFrame, overlayFrame } from '$lib/Sprites/animationFrameCount'
-	import { rendererStore } from '$lib/Sprites/spriteStore'
-	import { viewerVisibility } from '$lib/Engine/fogState'
-	import { viewerTeam } from '$lib/Engine/threatOverlay'
-	import { isUnitStealthed, unitSeenByViewer } from '$lib/Engine/visibility'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { animationFrame, overlayFrame } from '#lib/Sprites/animationFrameCount.ts'
+	import { rendererStore } from '#lib/Sprites/spriteStore.ts'
+	import { viewerVisibility } from '#lib/Engine/fogState.ts'
+	import { viewerTeam } from '#lib/Engine/threatOverlay.ts'
+	import { isUnitStealthed, unitSeenByViewer } from '#lib/Engine/visibility.ts'
 	import { fly } from 'svelte/transition'
 	import { linear } from 'svelte/easing'
 	import { untrack } from 'svelte'

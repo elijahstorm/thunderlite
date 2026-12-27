@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types'
-import { db } from '$lib/dontcode/server'
-import { SITE_URL } from '$lib/Seo/seo'
+import { db } from '#lib/dontcode/server.ts'
+import { SITE_URL } from '#lib/Seo/seo.ts'
 
 interface Entry {
 	path: string

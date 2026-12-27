@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { getMapById } from '$lib/Database/queryMaps'
-import { breadcrumbJsonLd, IDS } from '$lib/Seo/jsonLd'
-import { absoluteUrl, type PageSeo } from '$lib/Seo/seo'
+import { getMapById } from '#lib/Database/queryMaps.ts'
+import { breadcrumbJsonLd, IDS } from '#lib/Seo/jsonLd.ts'
+import { absoluteUrl, type PageSeo } from '#lib/Seo/seo.ts'
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const result = await getMapById(params.id, locals.user)
-	if (!result) throw error(404, { message: 'No map with that link found.' })
+	if (!result) throw error(404, 'No map with that link found.')
 
 	return {
 		seo: mapSeo(

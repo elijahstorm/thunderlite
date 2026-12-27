@@ -1,5 +1,5 @@
 import { get } from 'svelte/store'
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import { calculateDamage } from '../combat'
 import { gameState } from '../gameState'
 import { canAttackTarget, hasModifier } from './canAttack'

@@ -1,7 +1,7 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore, roomCapacity } from '$lib/Game/store.server'
-import { realtime } from '$lib/dontcode/server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore, roomCapacity } from '#lib/Game/store.server.ts'
+import { realtime } from '#lib/dontcode/server.ts'
 
 export const POST = async ({ request, locals }) => {
 	const userSession = locals.session
@@ -28,7 +28,7 @@ export const POST = async ({ request, locals }) => {
 		// Already in this room — just refresh the pointer and return the map.
 		if (members.includes(userSession)) {
 			await gameStore.setPlayerGame(userSession, session)
-			return json({ session, mapId: room.map_id })
+			return Response.json({ session, mapId: room.map_id })
 		}
 
 		if (members.length >= capacity) {
@@ -62,7 +62,7 @@ export const POST = async ({ request, locals }) => {
 			await realtime.tryPublish(`game:${session}`, { lobby: { count, startAt: null } })
 		}
 
-		return json({ session, mapId: room.map_id })
+		return Response.json({ session, mapId: room.map_id })
 	} catch (msg) {
 		if (msg && typeof msg === 'object' && 'status' in msg) throw msg
 		await logToErrorDb(msg)

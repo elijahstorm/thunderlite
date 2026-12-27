@@ -1,16 +1,16 @@
 <script lang="ts">
-	import GameBoard from '$lib/Map/GameBoard.svelte'
-	import { initGameStateFromMap } from '$lib/Engine/gameState'
-	import { createCampaignInterface } from '$lib/Campaign/campaignInterface'
-	import { repaintSignal, clearAnimations } from '$lib/Engine/Animator/animator'
-	import { fogOfWarEnabled } from '$lib/Engine/fogState'
+	import GameBoard from '#lib/Map/GameBoard.svelte'
+	import { initGameStateFromMap } from '#lib/Engine/gameState.ts'
+	import { createCampaignInterface } from '#lib/Campaign/campaignInterface.ts'
+	import { repaintSignal, clearAnimations } from '#lib/Engine/Animator/animator.ts'
+	import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
 	import {
 		buildSpawnTelegraphMap,
 		planTelegraphs,
 		tileAt,
 		SPAWN_PLAN,
 		FLOOD_PLAN,
-	} from '$lib/Dev/spawnTelegraphScene'
+	} from '#lib/Dev/spawnTelegraphScene.ts'
 
 	// A deterministic sandbox for the scripted-spawn resolution rules and the
 	// one-turn-ahead telegraph. Deliberately NOT a live match: there's no CPU and no

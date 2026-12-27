@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import MapRender from '../../src/lib/Map/MapRender.svelte'
 import { unitData } from '../../src/lib/GameData/unit'
-import ContextlessScroller from '$lib/Scroller/ContextlessScroller.svelte'
-import { buildingData } from '$lib/GameData/building'
+import ContextlessScroller from '#lib/Scroller/ContextlessScroller.svelte'
+import { buildingData } from '#lib/GameData/building.ts'
 import { writable } from 'svelte/store'
 
 describe('MapRender.svelte', () => {

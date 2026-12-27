@@ -1,7 +1,7 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { readJsonBody } from '$lib/dontcode/cookies'
-import { abortSubscription } from '$lib/Pro/subscription.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { readJsonBody } from '#lib/dontcode/cookies.ts'
+import { abortSubscription } from '#lib/Pro/subscription.server.ts'
 
 /**
  * Split-flow cleanup: release a reserved subscription whose PortOne popup was
@@ -14,12 +14,12 @@ export const POST = async ({ locals, request }) => {
 
 	const body = await readJsonBody(request)
 	const subscriptionId = typeof body.subscriptionId === 'string' ? body.subscriptionId : ''
-	if (!subscriptionId) return json({ status: 'ignored' })
+	if (!subscriptionId) return Response.json({ status: 'ignored' })
 
 	try {
 		await abortSubscription(subscriptionId)
 	} catch (msg) {
 		await logToErrorDb(msg)
 	}
-	return json({ status: 'ok' })
+	return Response.json({ status: 'ok' })
 }

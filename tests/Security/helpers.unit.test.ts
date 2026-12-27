@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { rasterImageType, readCapped } from '$lib/Security/imageBytes'
-import { generateKey, KEY_SOURCE } from '$lib/Security/keys'
-import { secretMatches } from '$lib/Security/secrets'
+import { rasterImageType, readCapped } from '#lib/Security/imageBytes.ts'
+import { generateKey, KEY_SOURCE } from '#lib/Security/keys.ts'
+import { secretMatches } from '#lib/Security/secrets.ts'
 
 const text = (value: string) => new TextEncoder().encode(value)
 

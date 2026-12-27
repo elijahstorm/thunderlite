@@ -1,25 +1,25 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { ANIMATION_TIME } from '$lib/Engine/Animator/animator'
-	import { audioEngine } from '$lib/Audio/audioEngine'
-	import type { MusicBedStatus } from '$lib/Audio/musicBed'
-	import { sfxManifest, envManifest } from '$lib/Audio/assetManifest'
-	import { MusicClock } from '$lib/Audio/musicClock'
+	import { ANIMATION_TIME } from '#lib/Engine/Animator/animator.ts'
+	import { audioEngine } from '#lib/Audio/audioEngine.ts'
+	import type { MusicBedStatus } from '#lib/Audio/musicBed.ts'
+	import { sfxManifest, envManifest } from '#lib/Audio/assetManifest.ts'
+	import { MusicClock } from '#lib/Audio/musicClock.ts'
 	import {
 		MUSIC_PACKS,
 		packLayers,
 		phraseSecondsFor,
 		phraseSecondsForLoop,
 		type MusicPack,
-	} from '$lib/Audio/musicPacks'
+	} from '#lib/Audio/musicPacks.ts'
 	import {
 		FATIGUE_PHRASES,
 		MOOD_SPECS,
 		arrangementFor,
 		mixForMood,
 		type MusicMood,
-	} from '$lib/Audio/musicVariation'
-	import { audioSettings } from '$lib/Stores/audioSettings'
+	} from '#lib/Audio/musicVariation.ts'
+	import { audioSettings } from '#lib/Stores/audioSettings.ts'
 
 	// ── Sound board state ──────────────────────────────────────────────────────
 	const channels = ['master', 'music', 'sfx', 'env'] as const

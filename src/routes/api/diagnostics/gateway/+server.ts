@@ -1,13 +1,13 @@
-import { error, json } from '@sveltejs/kit'
-import { dev } from '$app/environment'
-import { env } from '$env/dynamic/private'
-import { ledgerWindow } from '$lib/Security/gatewayLedger'
-import { secretMatches } from '$lib/Security/secrets'
+import { error } from '@sveltejs/kit'
+import { dev } from '$app/env'
+import { DIAGNOSTICS_TOKEN } from '$app/env/private'
+import { ledgerWindow } from '#lib/Security/gatewayLedger.ts'
+import { secretMatches } from '#lib/Security/secrets.ts'
 import {
 	budgetSnapshot,
 	GATEWAY_BUDGET_PER_MINUTE,
 	type GatewayScope,
-} from '$lib/Security/rateLimit'
+} from '#lib/Security/rateLimit.ts'
 
 /**
  * What this instance is spending at the gateway, right now.
@@ -34,7 +34,7 @@ import {
 export const GET = async ({ request }) => {
 	if (!dev) {
 		const offered = request.headers.get('x-diagnostics-token')
-		if (!secretMatches(offered, env.DIAGNOSTICS_TOKEN)) throw error(404, 'Not found')
+		if (!secretMatches(offered, DIAGNOSTICS_TOKEN)) throw error(404, 'Not found')
 	}
 
 	const window = ledgerWindow()
@@ -56,7 +56,7 @@ export const GET = async ({ request }) => {
 		}
 	})
 
-	return json({
+	return Response.json({
 		window: {
 			seconds: window.seconds,
 			calls: window.calls,

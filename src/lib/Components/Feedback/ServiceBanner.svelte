@@ -11,7 +11,7 @@
 	 * Mounted once at the root so it covers every page. It only appears when the
 	 * app has real evidence of a cooldown, so an ordinary session never sees it.
 	 */
-	import { serviceBusyFor } from '$lib/Stores/serviceHealth'
+	import { serviceBusyFor } from '#lib/Stores/serviceHealth.ts'
 
 	// A one or two second blip is not worth a banner: the request that noticed it
 	// has usually already succeeded on retry by the time anyone could read this.

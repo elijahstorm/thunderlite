@@ -1,5 +1,5 @@
-import { browser } from '$app/environment'
-import { generateSigningKey, type PublicKeyJwk } from '$lib/Security/frameSigning'
+import { browser } from '$app/env'
+import { generateSigningKey, type PublicKeyJwk } from '#lib/Security/frameSigning.ts'
 
 /**
  * The browser's signing key for one match (see `frameSigning.ts`).

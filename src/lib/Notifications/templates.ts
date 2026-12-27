@@ -13,7 +13,7 @@
  *
  * Server-only: the links need the deployment's public origin.
  */
-import { env } from '$env/dynamic/private'
+import { SITE_URL } from '$app/env/private'
 
 export interface EmailContent {
 	subject: string
@@ -26,7 +26,7 @@ export interface EmailContent {
  * dead-end; `SITE_URL` lets a preview deploy point its emails at itself instead
  * of production.
  */
-const siteUrl = (env.SITE_URL || 'https://thunderlite.dontcode.cafe').replace(/\/$/, '')
+const siteUrl = (SITE_URL || 'https://thunderlite.dontcode.cafe').replace(/\/$/, '')
 
 /** Absolute in-app URL for a root-relative path. */
 const link = (path: string): string => `${siteUrl}${path}`

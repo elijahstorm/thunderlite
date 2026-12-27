@@ -11,7 +11,7 @@
  * For a plain CLI seed (no `$env`), see `scripts/seed-pro.ts`, which registers
  * the same `catalogData` through a direct client.
  */
-import { payments } from '$lib/dontcode/server'
+import { payments } from '#lib/dontcode/server.ts'
 import { catalogPlans, catalogFeatures, planFeatureAssignment } from './catalogData'
 
 /** Register/upsert the Pro plans and features. Idempotent. */

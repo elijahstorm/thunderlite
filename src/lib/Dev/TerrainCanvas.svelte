@@ -8,16 +8,16 @@
 	// It deliberately does NOT go through MapRender: that wants a whole match, and
 	// half the point of this page is to put one border on screen with nothing else
 	// on it.
-	import { terrainData } from '$lib/GameData/terrain'
+	import { terrainData } from '#lib/GameData/terrain.ts'
 	import {
 		connectionDecision,
 		cornerDecision,
 		seaUnderlayDecision,
 		variantDecision,
-	} from '$lib/Sprites/spriteConnector'
-	import { cornerQuadrant, FIRST_CAP_STATE } from '$lib/Engine/paint'
-	import { sheetImage, sheetsLoaded } from '$lib/Dev/devSheets.svelte'
-	import type { Patch } from '$lib/Dev/shoreScenes'
+	} from '#lib/Sprites/spriteConnector.ts'
+	import { cornerQuadrant, FIRST_CAP_STATE } from '#lib/Engine/paint.ts'
+	import { sheetImage, sheetsLoaded } from '#lib/Dev/devSheets.svelte.ts'
+	import type { Patch } from '#lib/Dev/shoreScenes.ts'
 
 	interface Props {
 		patch: Patch

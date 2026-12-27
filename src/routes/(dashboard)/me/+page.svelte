@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
 	import { enhance } from '$app/forms'
-	import AccountPanel from '$lib/Components/Auth/AccountPanel.svelte'
-	import DataInput from '$lib/Components/Widgets/Forms/DataInput.svelte'
-	import ImageUploader from '$lib/Components/Widgets/Forms/ImageUploader.svelte'
-	import StatsPanel from '$lib/Components/Profile/StatsPanel.svelte'
-	import MatchHistoryList from '$lib/Components/Profile/MatchHistoryList.svelte'
+	import AccountPanel from '#lib/Components/Auth/AccountPanel.svelte'
+	import DataInput from '#lib/Components/Widgets/Forms/DataInput.svelte'
+	import ImageUploader from '#lib/Components/Widgets/Forms/ImageUploader.svelte'
+	import StatsPanel from '#lib/Components/Profile/StatsPanel.svelte'
+	import MatchHistoryList from '#lib/Components/Profile/MatchHistoryList.svelte'
 	import { addToast } from 'as-toast'
 
 	let { data, form } = $props()

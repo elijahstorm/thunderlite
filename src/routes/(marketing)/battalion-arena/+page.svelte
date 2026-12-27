@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Casing from '$lib/Components/PageContainers/Casing.svelte'
-	import FaqSection from '$lib/Components/Seo/FaqSection.svelte'
-	import { BATTALION_FAQ } from '$lib/Seo/faq'
+	import Casing from '#lib/Components/PageContainers/Casing.svelte'
+	import FaqSection from '#lib/Components/Seo/FaqSection.svelte'
+	import { BATTALION_FAQ } from '#lib/Seo/faq.ts'
 	import Icon from '@iconify/svelte'
 
 	// Side-by-side rather than prose, because "can I still play it" is answered

@@ -1,4 +1,4 @@
-import { terrainData } from '$lib/GameData/terrain'
+import { terrainData } from '#lib/GameData/terrain.ts'
 
 // Raw terrain heights are expressed in tiers of this size. The whole height-based
 // system — sight radius (Extra_Sight), fog line-of-sight occlusion, the high-ground

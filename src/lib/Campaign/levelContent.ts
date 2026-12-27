@@ -13,7 +13,7 @@
  * its map has two sides.
  */
 
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
 
 const scriptModules = import.meta.glob('./levels/*.txt', {
 	query: '?raw',

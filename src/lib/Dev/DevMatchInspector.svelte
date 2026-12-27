@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { gameState, NEUTRAL_TEAM } from '$lib/Engine/gameState'
-	import { evaluateWinConditions } from '$lib/Engine/winConditions'
-	import { buildingData } from '$lib/GameData/building'
-	import { unitData } from '$lib/GameData/unit'
-	import { captureMaxStature } from '$lib/Engine/modifiers/capture'
+	import { gameState, NEUTRAL_TEAM } from '#lib/Engine/gameState.ts'
+	import { evaluateWinConditions } from '#lib/Engine/winConditions.ts'
+	import { buildingData } from '#lib/GameData/building.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { captureMaxStature } from '#lib/Engine/modifiers/capture.ts'
 
 	interface Props {
 		map: MapObject

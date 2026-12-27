@@ -1,4 +1,4 @@
-import type { SerializedAction } from '$lib/Engine/Interactor/serializedAction'
+import type { SerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
 
 /**
  * matchTurns — how many ROUNDS a recorded match ran, derived from its event log.

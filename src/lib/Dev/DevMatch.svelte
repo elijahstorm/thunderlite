@@ -1,11 +1,11 @@
 <script lang="ts">
-	import GameSocket from '$lib/Components/Socket/GameSocket.svelte'
-	import GameStateManager from '$lib/Engine/GameStateManager.svelte'
-	import GameBoard from '$lib/Map/GameBoard.svelte'
-	import { socketEndTurn, socketSelect } from '$lib/Components/Socket/socket'
-	import { clearAnimations } from '$lib/Engine/Animator/animator'
-	import type { CpuPolicy } from '$lib/Engine/cpuAi'
-	import type { SearchConfig, SearchTelemetry } from '$lib/Engine/cpuAi/search'
+	import GameSocket from '#lib/Components/Socket/GameSocket.svelte'
+	import GameStateManager from '#lib/Engine/GameStateManager.svelte'
+	import GameBoard from '#lib/Map/GameBoard.svelte'
+	import { socketEndTurn, socketSelect } from '#lib/Components/Socket/socket.ts'
+	import { clearAnimations } from '#lib/Engine/Animator/animator.ts'
+	import type { CpuPolicy } from '#lib/Engine/cpuAi.ts'
+	import type { SearchConfig, SearchTelemetry } from '#lib/Engine/cpuAi/search.ts'
 
 	// A real, fully client-side match — the exact stack /dev/los uses. An
 	// 'ephemeral' session makes GameSocket fall back to its LocalInteracter so the

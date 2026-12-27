@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition'
-	import FallbackImage from '$lib/Components/Images/FallbackImage.svelte'
-	import FullProfileCard from '$lib/Components/Widgets/Social/FullProfileCard.svelte'
-	import { browser } from '$app/environment'
+	import FallbackImage from '#lib/Components/Images/FallbackImage.svelte'
+	import FullProfileCard from '#lib/Components/Widgets/Social/FullProfileCard.svelte'
+	import { browser } from '$app/env'
 
 	interface Props {
 		auth?: string | null

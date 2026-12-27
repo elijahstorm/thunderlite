@@ -1,18 +1,18 @@
-import type { ModifierHandler } from '$lib/Engine/modifiers'
-import { healTeam } from '$lib/Engine/modifiers/healTeam'
-import { supplyIncome } from '$lib/Engine/modifiers/supplyIncome'
-import { capture } from '$lib/Engine/modifiers/captureModifier'
+import type { ModifierHandler } from '#lib/Engine/modifiers/index.ts'
+import { healTeam } from '#lib/Engine/modifiers/healTeam.ts'
+import { supplyIncome } from '#lib/Engine/modifiers/supplyIncome.ts'
+import { capture } from '#lib/Engine/modifiers/captureModifier.ts'
 import {
 	captureAllowAir,
 	captureAllowGround,
 	captureAllowSea,
-} from '$lib/Engine/modifiers/captureAllow'
-import { instaLose } from '$lib/Engine/modifiers/instaLose'
-import { captureInstaLose } from '$lib/Engine/modifiers/captureInstaLose'
-import { cloak } from '$lib/Engine/modifiers/cloak'
-import { tracking } from '$lib/Engine/modifiers/tracking'
-import { radar } from '$lib/Engine/modifiers/radar'
-import { smoke } from '$lib/Engine/modifiers/smoke'
+} from '#lib/Engine/modifiers/captureAllow.ts'
+import { instaLose } from '#lib/Engine/modifiers/instaLose.ts'
+import { captureInstaLose } from '#lib/Engine/modifiers/captureInstaLose.ts'
+import { cloak } from '#lib/Engine/modifiers/cloak.ts'
+import { tracking } from '#lib/Engine/modifiers/tracking.ts'
+import { radar } from '#lib/Engine/modifiers/radar.ts'
+import { smoke } from '#lib/Engine/modifiers/smoke.ts'
 
 export type ModifierPhase =
 	| 'Start_Turn'

@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types'
-import { PUBLIC_STORAGE_ORIGIN } from '$lib/Storage/cachedImage'
-import { rasterImageType, readCapped } from '$lib/Security/imageBytes'
+import { PUBLIC_STORAGE_ORIGIN } from '#lib/Storage/cachedImage.ts'
+import { rasterImageType, readCapped } from '#lib/Security/imageBytes.ts'
 
 // Cache a proxied public-storage image on the CDN for a year and in the browser
 // for a week. The bytes behind a given URL never change — upload keys are unique

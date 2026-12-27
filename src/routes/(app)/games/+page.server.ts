@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { gameStore } from '$lib/Game/store.server'
-import { listAsyncGames } from '$lib/Game/asyncGameList.server'
-import { db } from '$lib/dontcode/server'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { listAsyncGames } from '#lib/Game/asyncGameList.server.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 /**
  * The games hub: everything this player currently has in flight. Correspondence

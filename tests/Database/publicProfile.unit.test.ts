@@ -8,8 +8,8 @@ type Options = { select?: string[] }
 
 const h = vi.hoisted(() => ({ tables: {} as Record<string, Record<string, unknown>[]> }))
 
-vi.mock('$lib/Security/serverLogs', () => ({ logToErrorDb: () => {} }))
-vi.mock('$lib/dontcode/server', () => {
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
+vi.mock('#lib/dontcode/server.ts', () => {
 	// Like the gateway: no `select` means every column.
 	const read = (table: string, { select }: Options = {}): Row[] =>
 		(h.tables[table] ?? []).map((row) =>
@@ -24,8 +24,8 @@ vi.mock('$lib/dontcode/server', () => {
 	}
 })
 
-import { getUserDBDataFromAuth, queryUsersByAuth } from '$lib/Database/getUserData'
-import { queryFriends, queryUsers } from '$lib/Database/queryUsers'
+import { getUserDBDataFromAuth, queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import { queryFriends, queryUsers } from '#lib/Database/queryUsers.ts'
 
 beforeEach(() => {
 	h.tables = {

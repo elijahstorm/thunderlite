@@ -1,9 +1,9 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { isValidMapId } from '$lib/Map/hashLoader.js'
-import { gameStore } from '$lib/Game/store.server'
-import { seatsForMap } from '$lib/Game/mapTeams'
-import { clampAsyncTimeout, isGameMode, type GameMode } from '$lib/Game/asyncConfig'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { isValidMapId } from '#lib/Map/hashLoader.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { seatsForMap } from '#lib/Game/mapTeams.ts'
+import { clampAsyncTimeout, isGameMode, type GameMode } from '#lib/Game/asyncConfig.ts'
 
 export const POST = async ({ request, locals }) => {
 	const userSession = locals.session
@@ -41,7 +41,7 @@ export const POST = async ({ request, locals }) => {
 			turnTimeoutMs: mode === 'async' ? clampAsyncTimeout(turnTimeoutMs) : null,
 			maxPlayers,
 		})
-		return json({ session })
+		return Response.json({ session })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not create game session')

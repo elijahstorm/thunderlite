@@ -1,14 +1,14 @@
 <script lang="ts">
-	import DevMatch from '$lib/Dev/DevMatch.svelte'
-	import StressPerfHud from '$lib/Dev/StressPerfHud.svelte'
+	import DevMatch from '#lib/Dev/DevMatch.svelte'
+	import StressPerfHud from '#lib/Dev/StressPerfHud.svelte'
 	import {
 		buildStressMap,
 		DEFAULT_STRESS,
 		STRESS_PRESETS,
 		type StressConfig,
 		type StressStats,
-	} from '$lib/Dev/stressMap'
-	import { derivePlayersFromMap } from '$lib/Engine/gameState'
+	} from '#lib/Dev/stressMap.ts'
+	import { derivePlayersFromMap } from '#lib/Engine/gameState.ts'
 	import { tick } from 'svelte'
 
 	// The editable config the sliders bind to. It is NOT applied live — a giant

@@ -72,4 +72,4 @@ The regression that matters is "did we quietly reintroduce an N+1?", which outpu
 miss. `tests/Database/queryMaps.unit.test.ts` mocks `db` to **record every call** and asserts:
 profiles fetched exactly once; zero follows/messages/relationships when logged out; one
 batched call each when logged in. Copy this harness (`vi.hoisted` shared `calls[]` + `vi.mock`
-on `$lib/dontcode/server`) for new loaders. Run `pnpm check` (0 errors) + `npx vitest run`.
+on `#lib/dontcode/server.ts`) for new loaders. Run `pnpm check` (0 errors) + `npx vitest run`.

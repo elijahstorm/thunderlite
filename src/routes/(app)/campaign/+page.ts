@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types'
-import type { PageSeo } from '$lib/Seo/seo'
-import { breadcrumbJsonLd, videoGameJsonLd } from '$lib/Seo/jsonLd'
+import type { PageSeo } from '#lib/Seo/seo.ts'
+import { breadcrumbJsonLd, videoGameJsonLd } from '#lib/Seo/jsonLd.ts'
 
 /**
  * Indexable on purpose even though it sits in the (app) group: the campaign is

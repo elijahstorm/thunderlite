@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Casing from '$lib/Components/PageContainers/Casing.svelte'
+	import Casing from '#lib/Components/PageContainers/Casing.svelte'
 	import Icon from '@iconify/svelte'
 
 	const CONTACT = 'privacy@dontcode.co'
@@ -72,8 +72,8 @@
 
 		<p>
 			This notice applies to ThunderLite at
-			<a href="https://thunderlite.dontcode.cafe/" class="link">thunderlite.dontcode.cafe</a>. If you do
-			not agree with it, please do not use the game. Questions? Email
+			<a href="https://thunderlite.dontcode.cafe/" class="link">thunderlite.dontcode.cafe</a>. If
+			you do not agree with it, please do not use the game. Questions? Email
 			<a href="mailto:{CONTACT}" class="link">{CONTACT}</a>.
 		</p>
 

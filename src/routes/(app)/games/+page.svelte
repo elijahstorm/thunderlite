@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import { onDestroy, onMount } from 'svelte'
-	import { browser } from '$app/environment'
-	import { invalidateAll } from '$app/navigation'
+	import { browser } from '$app/env'
+	import { refreshAll } from '$app/navigation'
 	import Icon from '@iconify/svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import AsyncGameCard from '$lib/Components/Games/AsyncGameCard.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import AsyncGameCard from '#lib/Components/Games/AsyncGameCard.svelte'
 
 	interface Props {
 		data: PageData
@@ -37,7 +37,7 @@
 		leaving = session
 		try {
 			await fetch(`/api/game/${session}/leave`, { method: 'POST' }).catch(() => {})
-			await invalidateAll()
+			await refreshAll()
 		} finally {
 			leaving = null
 		}

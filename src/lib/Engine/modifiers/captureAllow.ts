@@ -1,4 +1,4 @@
-import { refreshControlsFromMap } from '$lib/Engine/gameState'
+import { refreshControlsFromMap } from '#lib/Engine/gameState.ts'
 import type { ModifierContext, ModifierHandler, ModifierTarget } from './index'
 
 // Controls are per-category building COUNTS (first unlocks, extras discount),

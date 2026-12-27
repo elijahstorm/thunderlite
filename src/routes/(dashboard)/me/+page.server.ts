@@ -2,14 +2,14 @@ import {
 	getUserDBDataFromAuth,
 	makeUserDBDataFromAuth,
 	updateUserDBData,
-} from '$lib/Database/getUserData'
+} from '#lib/Database/getUserData.ts'
 import { error, fail } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { validate } from '$lib/Database/validators'
-import { getUserStats } from '$lib/Database/getUserStats'
-import { getMatchHistory } from '$lib/Database/getMatchHistory'
-import { getEloHistory } from '$lib/Database/getEloHistory'
-import { db } from '$lib/dontcode/server'
+import { validate } from '#lib/Database/validators.ts'
+import { getUserStats } from '#lib/Database/getUserStats.ts'
+import { getMatchHistory } from '#lib/Database/getMatchHistory.ts'
+import { getEloHistory } from '#lib/Database/getEloHistory.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 export const prerender = false
 export const ssr = false

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import FieldGround from '$lib/Components/Branding/FieldGround.svelte'
-	import Logo from '$lib/Components/Branding/Logo.svelte'
-	import PoweredByDontCode from '$lib/Components/Branding/PoweredByDontCode.svelte'
+	import FieldGround from '#lib/Components/Branding/FieldGround.svelte'
+	import Logo from '#lib/Components/Branding/Logo.svelte'
+	import PoweredByDontCode from '#lib/Components/Branding/PoweredByDontCode.svelte'
 	import Icon from '@iconify/svelte'
 
 	interface Props {

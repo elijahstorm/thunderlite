@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { socketMessage } from '$lib/Components/Socket/socket'
+	import { socketMessage } from '#lib/Components/Socket/socket.ts'
 
 	interface Props {
 		map: () => MapObject | undefined

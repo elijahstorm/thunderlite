@@ -23,7 +23,7 @@
  * of the move that set it up silently drops it (see `eventQueue.ts`).
  */
 
-import type { GameEvent } from '$lib/Engine/Interactor/serializedAction'
+import type { GameEvent } from '#lib/Engine/Interactor/serializedAction.ts'
 
 export type PushBufferHandlers = {
 	/** The last event id ACCEPTED so far (not necessarily on the board yet). */

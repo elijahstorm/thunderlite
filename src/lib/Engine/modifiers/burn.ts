@@ -1,4 +1,4 @@
-import { terrainData } from '$lib/GameData/terrain'
+import { terrainData } from '#lib/GameData/terrain.ts'
 import { adjacentTiles } from './cloak'
 
 const terrainTypeByName = (name: string): number => {

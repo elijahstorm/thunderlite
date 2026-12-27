@@ -34,9 +34,9 @@
  *   DONTCODE_API_URL  — base URL of the DontCode backend (no trailing slash)
  *   DONTCODE_API_KEY  — this project's API key (dc_…)
  */
-import { env } from '$env/dynamic/private'
-import { currentGatewayScope, metered } from '$lib/Security/gatewayLedger'
-import { noteRateLimitStatus } from '$lib/Security/rateLimit'
+import { DONTCODE_API_KEY, DONTCODE_API_URL } from '$app/env/private'
+import { currentGatewayScope, metered } from '#lib/Security/gatewayLedger.ts'
+import { noteRateLimitStatus } from '#lib/Security/rateLimit.ts'
 import {
 	dontcode,
 	isDontCodeError,
@@ -67,9 +67,9 @@ export type {
 let _client: DontCodeClient | undefined
 function client(): DontCodeClient {
 	if (_client) return _client
-	const baseUrl = env.DONTCODE_API_URL
+	const baseUrl = DONTCODE_API_URL
 	if (!baseUrl) throw new Error('DONTCODE_API_URL is not set')
-	const apiKey = env.DONTCODE_API_KEY
+	const apiKey = DONTCODE_API_KEY
 	if (!apiKey) throw new Error('DONTCODE_API_KEY is not set')
 	_client = dontcode({
 		baseUrl: baseUrl.replace(/\/$/, ''),
@@ -606,7 +606,7 @@ export const payments = {
 // Markdown (`markdownText`) — there is no template system. The mock gateway
 // (`pnpm mock`) logs sends without delivering, so this is safe to exercise
 // locally. Higher-level dedup, preferences, and templating live in
-// `$lib/Notifications/email.server`.
+// `#lib/Notifications/email.server.ts`.
 
 export const notifications = {
 	/** Send one transactional email. Check `.success` before assuming delivery. */

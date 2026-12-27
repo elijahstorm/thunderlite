@@ -1,10 +1,15 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
-	import AsyncGamePreview from '$lib/Components/Rooms/AsyncGamePreview.svelte'
-	import InviteLink from '$lib/Components/Games/InviteLink.svelte'
-	import { formatAgo, formatTimeLeft, formatTurnTimeout, turnUrgency } from '$lib/Game/asyncConfig'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
+	import AsyncGamePreview from '#lib/Components/Rooms/AsyncGamePreview.svelte'
+	import InviteLink from '#lib/Components/Games/InviteLink.svelte'
+	import {
+		formatAgo,
+		formatTimeLeft,
+		formatTurnTimeout,
+		turnUrgency,
+	} from '#lib/Game/asyncConfig.ts'
 
 	/**
 	 * One correspondence game, as it appears on the games hub. Three states, all

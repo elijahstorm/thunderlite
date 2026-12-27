@@ -1,12 +1,12 @@
 import { error, redirect } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { pinRoomBoard } from '$lib/Game/roomBoard.server'
-import { parsePublicKey, type PublicKeyJwk } from '$lib/Security/frameSigning'
-import { gameStore, roomSeed } from '$lib/Game/store.server'
-import { queryUsersByAuth } from '$lib/Database/getUserData'
-import { teamsFromHash } from '$lib/Game/mapTeams'
-import { notifyAsyncYourTurn } from '$lib/Game/asyncNotify.server'
-import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { pinRoomBoard } from '#lib/Game/roomBoard.server.ts'
+import { parsePublicKey, type PublicKeyJwk } from '#lib/Security/frameSigning.ts'
+import { gameStore, roomSeed } from '#lib/Game/store.server.ts'
+import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import { teamsFromHash } from '#lib/Game/mapTeams.ts'
+import { notifyAsyncYourTurn } from '#lib/Game/asyncNotify.server.ts'
+import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 
 /** Team-keyed public profiles for the in-game player list. */
 export type TeamRoster = Record<number, UserDBData>

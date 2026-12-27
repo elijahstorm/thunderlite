@@ -1,9 +1,9 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore, LEAVE_GRACE_MS } from '$lib/Game/store.server'
-import { realtime } from '$lib/dontcode/server'
-import { notifyAsyncTimeout } from '$lib/Game/asyncNotify.server'
-import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore, LEAVE_GRACE_MS } from '#lib/Game/store.server.ts'
+import { realtime } from '#lib/dontcode/server.ts'
+import { notifyAsyncTimeout } from '#lib/Game/asyncNotify.server.ts'
+import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
 
 /**
  * Presence check for a live room, asked for by a client that has been waiting.
@@ -48,14 +48,14 @@ export const POST = async ({ params, locals }) => {
 			gameStore.getRoom(session),
 		])
 		if (!roster.some((m) => m.userSession === userSession)) {
-			return json({ ok: false })
+			return Response.json({ ok: false })
 		}
 		if (room?.mode === 'async') {
 			const enforced = await gameStore.enforceTurnDeadline(session, room)
 			if (enforced) {
 				await notifyAsyncTimeout(session, enforced, clampAsyncTimeout(room.turn_timeout_ms))
 			}
-			return json({ ok: true, resigned: !!enforced, waiting: [] })
+			return Response.json({ ok: true, resigned: !!enforced, waiting: [] })
 		}
 
 		let present: Set<string>
@@ -67,14 +67,14 @@ export const POST = async ({ params, locals }) => {
 			)
 		} catch {
 			// No realtime here (the local mock), or a hiccup. Not a reason to act.
-			return json({ ok: true, resigned: false, waiting: [], unreliable: true })
+			return Response.json({ ok: true, resigned: false, waiting: [], unreliable: true })
 		}
 		if (!present.has(userSession)) {
-			return json({ ok: true, resigned: false, waiting: [], unreliable: true })
+			return Response.json({ ok: true, resigned: false, waiting: [], unreliable: true })
 		}
 
 		const sweep = await gameStore.sweepDisconnected(session, userSession, roster, present)
-		return json({
+		return Response.json({
 			ok: true,
 			resigned: sweep.resigned.length > 0,
 			// Who the room is waiting on, and how long they have. The client shows
@@ -88,6 +88,6 @@ export const POST = async ({ params, locals }) => {
 	} catch (msg) {
 		await logToErrorDb(msg)
 		// Never surface presence failures to the client: it is best-effort.
-		return json({ ok: false })
+		return Response.json({ ok: false })
 	}
 }

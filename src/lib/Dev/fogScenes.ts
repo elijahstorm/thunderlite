@@ -1,6 +1,6 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
 
 // Playground scenes for the CPU's FOG belief (cpuAi/fogMemory.ts) — its hunch about
 // where contacts it lost into the fog probably are. Fog is ON in every scene (the
@@ -103,7 +103,8 @@ const SPECS: SceneSpec[] = [
 	{
 		id: 'thicket',
 		name: 'The Thicket',
-		blurb: 'Dense woods full of blind spots — forest hides its occupants unless you stand beside it.',
+		blurb:
+			'Dense woods full of blind spots — forest hides its occupants unless you stand beside it.',
 		tip: 'A unit can sit unseen in a Forest tile until a viewer is right next to it. Hide a unit in the trees, scan, and watch the CPU value pulling up adjacent to each thicket to peek inside (extra scout weight on Conceals tiles). With Q on, swept woods turn teal — it won’t keep re-checking the same copse until that fades.',
 		rows: [
 			'.f.ff..ff.f.',
@@ -128,13 +129,7 @@ const SPECS: SceneSpec[] = [
 		name: 'The Ambush Lane',
 		blurb: 'A single road corridor with a lone CPU forward unit — bait for the kill-into-fog seed.',
 		tip: 'Bring a unit up and destroy the CPU’s forward scout in the lane, then scan: with no surviving eyes there, the tile its unit died on goes dark and the CPU seeds a "something lethal is here" belief over the lane mouth — and gets cagey about pushing back in.',
-		rows: [
-			'^^^^^^^^^^^^',
-			'............',
-			'rrrrrrrrrrrr',
-			'............',
-			'^^^^^^^^^^^^',
-		],
+		rows: ['^^^^^^^^^^^^', '............', 'rrrrrrrrrrrr', '............', '^^^^^^^^^^^^'],
 		units: [
 			{ x: 1, y: 2, unit: TANK, team: 0 },
 			{ x: 2, y: 1, unit: SCOUT, team: 0 },

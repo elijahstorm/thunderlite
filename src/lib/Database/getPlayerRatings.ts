@@ -1,4 +1,4 @@
-import { db } from '$lib/dontcode/server'
+import { db } from '#lib/dontcode/server.ts'
 
 /**
  * getPlayerRatings — the one place that turns a set of accounts into their

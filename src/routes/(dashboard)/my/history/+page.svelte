@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
 	import type { PageData } from './$types'
-	import MatchHistoryList from '$lib/Components/Profile/MatchHistoryList.svelte'
+	import MatchHistoryList from '#lib/Components/Profile/MatchHistoryList.svelte'
 
 	interface Props {
 		data: PageData

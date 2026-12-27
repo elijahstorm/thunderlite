@@ -1,4 +1,4 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import { calculateDamage, canCounterAttack } from './combat'
 import {
 	animateAttack,
@@ -9,15 +9,15 @@ import {
 	endAnimationBeat,
 	repaintSignal,
 } from './Animator/animator'
-import { PAYLOAD_IMPACT_ANIMATION } from '$lib/GameData/animation'
-import { SECONDARY_EFFECT_ANIMATION } from '$lib/GameData/animation'
+import { PAYLOAD_IMPACT_ANIMATION } from '#lib/GameData/animation.ts'
+import { SECONDARY_EFFECT_ANIMATION } from '#lib/GameData/animation.ts'
 import { canAttackTarget, hasModifier } from './modifiers/canAttack'
 import { computeBehindTile } from './modifiers/lance'
 import { splashTargetTiles, splashEffectFor, SPLASH_DAMAGE_SCALE } from './modifiers/splash'
 import { burnableForestTiles, scorchTile } from './modifiers/burn'
 import { beginMaterialize } from './materialize'
 import { invalidateThreatOverlay } from './threatOverlay'
-import { playActionSfx } from '$lib/Audio/playActionSfx'
+import { playActionSfx } from '#lib/Audio/playActionSfx.ts'
 import type { CommitOptions } from './applyAction'
 import type { SerializedAction } from './Interactor/serializedAction'
 

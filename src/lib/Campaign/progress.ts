@@ -14,7 +14,7 @@
  * loader through `hydrateProgress`, so reads stay synchronous for the UI.
  */
 
-import { onMatchEnd, type MatchResult } from '$lib/Engine/matchEnd'
+import { onMatchEnd, type MatchResult } from '#lib/Engine/matchEnd.ts'
 import { firstLevelOrder, getLevelById, lastLevelOrder } from './levels'
 
 /** The minimal identity slice the progress helpers need. */

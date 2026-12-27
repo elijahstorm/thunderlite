@@ -5,9 +5,9 @@
 import { writable } from 'svelte/store'
 import { generateMovementList, drag } from './movement'
 import { pathFinder } from './pathFinder'
-import { generateActionsList } from '$lib/Layers/tileHighlighter'
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
+import { generateActionsList } from '#lib/Layers/tileHighlighter.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
 
 export const pathDebugEnabled = writable(false)
 
@@ -50,11 +50,7 @@ const routeCost = (map: MapObject, unit: UnitObject, path: number[]): number => 
 	return total
 }
 
-export const analyzePathDebug = (
-	map: MapObject,
-	source: number | null,
-	hovered: number
-): void => {
+export const analyzePathDebug = (map: MapObject, source: number | null, hovered: number): void => {
 	if (source === null) {
 		pathDebug.set(null)
 		return

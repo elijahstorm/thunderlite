@@ -1,13 +1,13 @@
 import { get } from 'svelte/store'
-import { rendererStore } from '$lib/Sprites/spriteStore'
-import { paint } from '$lib/Engine/paint'
+import { rendererStore } from '#lib/Sprites/spriteStore.ts'
+import { paint } from '#lib/Engine/paint.ts'
 import {
 	connectionDecision,
 	cornerDecision,
 	skyConnectionDecision,
 	variantDecision,
 	skyFlowReversed,
-} from '$lib/Sprites/spriteConnector'
+} from '#lib/Sprites/spriteConnector.ts'
 
 // Longest side of the generated thumbnail, and the per-tile size clamp that keeps
 // small maps crisp and large maps from ballooning the PNG.
@@ -75,14 +75,9 @@ export const renderMapThumbnail = (map: MapObject): string | null => {
 	// paused=true → static frame 0; no fog; localTeam 0; editor=true → no idle
 	// "selectable" markers. HUD images go unused: an authored map carries no
 	// highlights/route, so the advice/route painters short-circuit before touching them.
-	const tilePainter = paint(
-		renderData,
-		{} as HUDImages,
-		true,
-		() => null,
-		0,
-		true
-	)(() => map)(context)
+	const tilePainter = paint(renderData, {} as HUDImages, true, () => null, 0, true)(() => map)(
+		context
+	)
 
 	for (let row = 0; row < map.rows; row++) {
 		for (let col = 0; col < map.cols; col++) {

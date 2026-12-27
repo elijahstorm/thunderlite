@@ -2,8 +2,8 @@
 	import { gameState } from '../gameState'
 	import { teamColor } from '../teamColors'
 	import { playerRoster } from './playerRoster'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
 
 	// Every player's funds, always on screen so they can be compared at a glance.
 	// The active team gets a team-coloured edge and a lifted row; defeated players

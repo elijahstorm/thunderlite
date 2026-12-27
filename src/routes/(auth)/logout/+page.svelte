@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
-	import { logout, redirectAfterLogout } from '$lib/dontcode/client'
+	import { logout, redirectAfterLogout } from '#lib/dontcode/client.ts'
 
 	onMount(() => {
 		logout().then(redirectAfterLogout)

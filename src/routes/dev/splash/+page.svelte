@@ -1,6 +1,6 @@
 <script lang="ts">
-	import DevMatch from '$lib/Dev/DevMatch.svelte'
-	import { splashScenes } from '$lib/Dev/splashScenes'
+	import DevMatch from '#lib/Dev/DevMatch.svelte'
+	import { splashScenes } from '#lib/Dev/splashScenes.ts'
 
 	// Playground for area-of-effect attacks: splash (Scorcher / Breaker / Gunship),
 	// lance passthrough, and forest burn. A real match through DevMatch, so selecting

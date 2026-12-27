@@ -1,7 +1,7 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
 
 // Playground scenes for watching the CPU *react* to cloaked enemies it believes are
 // lurking: it builds radar (Jammer Truck), sends cheap probes toward where it last

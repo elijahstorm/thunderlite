@@ -1,9 +1,9 @@
-import { error, isHttpError, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore } from '$lib/Game/store.server'
-import { notifyAsyncTimeout } from '$lib/Game/asyncNotify.server'
-import { clampAsyncTimeout } from '$lib/Game/asyncConfig'
-import { pollAfterMs } from '$lib/Security/pollPacing'
+import { error, isHttpError } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { notifyAsyncTimeout } from '#lib/Game/asyncNotify.server.ts'
+import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
+import { pollAfterMs } from '#lib/Security/pollPacing.ts'
 
 export const GET = async ({ url, params, locals }) => {
 	const userSession = locals.session
@@ -30,7 +30,7 @@ export const GET = async ({ url, params, locals }) => {
 	if (url.searchParams.get('cursor') === '1' && !wantsClientSeq) {
 		const cursor = await gameStore.readCursor(session)
 		if (cursor && cursor.lastEventId <= since) {
-			return json({ events: [], lastEventId: since, pollAfterMs: pollAfterMs() })
+			return Response.json({ events: [], lastEventId: since, pollAfterMs: pollAfterMs() })
 		}
 	}
 
@@ -84,7 +84,7 @@ export const GET = async ({ url, params, locals }) => {
 			}
 		}
 
-		return json({
+		return Response.json({
 			events,
 			lastEventId,
 			turnDeadline,

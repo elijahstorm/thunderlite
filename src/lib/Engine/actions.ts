@@ -1,4 +1,4 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import { generateAttackList } from './Interactor/Pathing/attack'
 import { hasModifier, isRanged } from './modifiers/canAttack'
 import { canMineAt } from './modifiers/miner'

@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit'
-import { gameStore } from '$lib/Game/store.server'
-import { storage } from '$lib/dontcode/server'
-import { noteRateLimit } from '$lib/Security/rateLimit'
-import { tracePath } from '$lib/Game/traceArchive'
+import { error } from '@sveltejs/kit'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { storage } from '#lib/dontcode/server.ts'
+import { noteRateLimit } from '#lib/Security/rateLimit.ts'
+import { tracePath } from '#lib/Game/traceArchive.ts'
 
 /**
  * A client's whole diagnostic trace for a match, archived once at the end.
@@ -31,18 +31,18 @@ export const POST = async ({ request, params, locals }) => {
 	if (!session) throw error(400, 'Missing session')
 
 	const body = await request.text()
-	if (!body || body.length > MAX_TRACE_BYTES) return json({ stored: false })
+	if (!body || body.length > MAX_TRACE_BYTES) return Response.json({ stored: false })
 	try {
 		JSON.parse(body)
 	} catch {
-		return json({ stored: false })
+		return Response.json({ stored: false })
 	}
 
 	try {
 		const members = await gameStore.members(session)
 		if (!members.includes(userSession)) throw error(403, 'Not a member of this game session')
 		await storage.uploadPrivate(tracePath(session, userSession), body, 'application/json')
-		return json({ stored: true })
+		return Response.json({ stored: true })
 	} catch (msg) {
 		if (
 			msg &&
@@ -55,6 +55,6 @@ export const POST = async ({ request, params, locals }) => {
 		// Diagnostics are never load-bearing: a failed archive is a missing file,
 		// not an error the player sees. A refusal still feeds the breaker.
 		noteRateLimit(msg, 'storage')
-		return json({ stored: false })
+		return Response.json({ stored: false })
 	}
 }

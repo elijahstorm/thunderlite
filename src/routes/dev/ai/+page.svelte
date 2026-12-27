@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { get } from 'svelte/store'
-	import DevGrid from '$lib/Dev/DevGrid.svelte'
-	import { devScenes } from '$lib/Dev/devScenes'
-	import { unitData } from '$lib/GameData/unit'
-	import { fogOfWarEnabled } from '$lib/Engine/fogState'
-	import { generateMovementList } from '$lib/Engine/Interactor/Pathing/movement'
-	import { generateAttackList } from '$lib/Engine/Interactor/Pathing/attack'
-	import { scoreAttack, scorePositionBonus } from '$lib/Engine/cpuAi/score'
-	import { threatToTile } from '$lib/Engine/cpuAi/evaluate'
+	import DevGrid from '#lib/Dev/DevGrid.svelte'
+	import { devScenes } from '#lib/Dev/devScenes.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { fogOfWarEnabled } from '#lib/Engine/fogState.ts'
+	import { generateMovementList } from '#lib/Engine/Interactor/Pathing/movement.ts'
+	import { generateAttackList } from '#lib/Engine/Interactor/Pathing/attack.ts'
+	import { scoreAttack, scorePositionBonus } from '#lib/Engine/cpuAi/score.ts'
+	import { threatToTile } from '#lib/Engine/cpuAi/evaluate.ts'
 
 	// The scoring functions read the attack list, which is sight-filtered only when
 	// fog is on. These scenes play open-information, so pin fog off while the page

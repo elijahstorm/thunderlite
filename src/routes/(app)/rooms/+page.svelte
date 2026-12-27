@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types'
-	import { browser } from '$app/environment'
-	import { page as pageStore } from '$app/stores'
-	import { goto, invalidateAll } from '$app/navigation'
+	import { browser } from '$app/env'
+	import { page } from '$app/state'
+	import { goto, refreshAll } from '$app/navigation'
 	import Icon from '@iconify/svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import InviteLink from '$lib/Components/Games/InviteLink.svelte'
-	import { formatTurnTimeout } from '$lib/Game/asyncConfig'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import InviteLink from '#lib/Components/Games/InviteLink.svelte'
+	import { formatTurnTimeout } from '#lib/Game/asyncConfig.ts'
 
 	interface Props {
 		data: PageData
@@ -19,7 +19,7 @@
 	// Set by the in-app layout load; surfaced here as a nudge because someone on
 	// the matchmaking page is looking for something to play, and they may already
 	// have a move waiting elsewhere.
-	let awaitingTurns = $derived(($pageStore.data.awaitingTurns as number | undefined) ?? 0)
+	let awaitingTurns = $derived((page.data.awaitingTurns as number | undefined) ?? 0)
 
 	let joinCode = $state('')
 	let joinStatus: 'idle' | 'sending' | 'error' = $state('idle')
@@ -67,7 +67,7 @@
 		leaving = true
 		try {
 			await fetch(`/api/game/${session}/leave`, { method: 'POST' }).catch(() => {})
-			await invalidateAll()
+			await refreshAll()
 		} finally {
 			leaving = false
 		}

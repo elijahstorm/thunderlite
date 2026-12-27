@@ -1,4 +1,4 @@
-import { db, type Where } from '$lib/dontcode/server'
+import { db, type Where } from '#lib/dontcode/server.ts'
 
 /**
  * Directed relationships (`relationships.source -> target`). Each side owns its

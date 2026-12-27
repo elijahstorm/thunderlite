@@ -6,12 +6,12 @@ import {
 	getUserDBDataFromAuth,
 	makeUserDBDataFromAuth,
 	updateUserDBData,
-} from '$lib/Database/getUserData'
+} from '#lib/Database/getUserData.ts'
 import { error, fail, redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { validate } from '$lib/Database/validators'
-import { db } from '$lib/dontcode/server'
-import { safeRedirect } from '$lib/safeRedirect'
+import { validate } from '#lib/Database/validators.ts'
+import { db } from '#lib/dontcode/server.ts'
+import { safeRedirect } from '#lib/safeRedirect.ts'
 
 export const prerender = false
 export const ssr = false

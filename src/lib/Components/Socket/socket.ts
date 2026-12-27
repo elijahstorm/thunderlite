@@ -1,9 +1,12 @@
 import { get } from 'svelte/store'
-import { gameState } from '$lib/Engine/gameState'
-import { interactor } from '$lib/Engine/Interactor/interactor'
-import { applyAction } from '$lib/Engine/applyAction'
-import { emitOutgoingAction } from '$lib/Engine/outgoingActions'
-import { dispatchSerializedAction, normalizeAction } from '$lib/Engine/Interactor/serializedAction'
+import { gameState } from '#lib/Engine/gameState.ts'
+import { interactor } from '#lib/Engine/Interactor/interactor.ts'
+import { applyAction } from '#lib/Engine/applyAction.ts'
+import { emitOutgoingAction } from '#lib/Engine/outgoingActions.ts'
+import {
+	dispatchSerializedAction,
+	normalizeAction,
+} from '#lib/Engine/Interactor/serializedAction.ts'
 
 export const socketMessage =
 	(getMap: () => MapObject | undefined, render: (now: number) => void) =>

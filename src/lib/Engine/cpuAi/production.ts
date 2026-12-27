@@ -1,6 +1,6 @@
 import { get } from 'svelte/store'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 import { gameState } from '../gameState'
 import { buildableUnits, canDeployFromFactory, type BuildableUnitsOptions } from '../build'
 import { previewDamage } from '../combat'

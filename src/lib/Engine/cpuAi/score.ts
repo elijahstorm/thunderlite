@@ -1,5 +1,5 @@
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 import { previewDamage, canCounterAttack } from '../combat'
 import { isStealthUnit, hasRadarField } from '../visibility'
 import { hasAdjacentEnemy, adjacentTiles } from '../modifiers/cloak'

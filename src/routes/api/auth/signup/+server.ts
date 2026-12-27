@@ -1,16 +1,19 @@
-import { json, type RequestHandler } from '@sveltejs/kit'
-import { auth } from '$lib/dontcode/server'
-import { readCredentials, setAccessTokenCookie } from '$lib/dontcode/cookies'
+import { type RequestHandler } from '@sveltejs/kit'
+import { auth } from '#lib/dontcode/server.ts'
+import { readCredentials, setAccessTokenCookie } from '#lib/dontcode/cookies.ts'
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	const { email, password } = await readCredentials(request)
 	if (!email || !password) {
-		return json({ success: false, error: 'Email and password are required' }, { status: 400 })
+		return Response.json(
+			{ success: false, error: 'Email and password are required' },
+			{ status: 400 }
+		)
 	}
 
 	const signup = await auth.signup(email, password, request)
 	if (!signup.success) {
-		return json(
+		return Response.json(
 			{ success: false, error: signup.error ?? 'Could not create your account' },
 			{ status: 400 }
 		)
@@ -19,7 +22,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	// When email verification is on, there's no point trying to sign in — the
 	// account is locked until the user enters the code we just emailed them.
 	if (signup.verification_required) {
-		return json({ success: true, loggedIn: false, verification_required: true })
+		return Response.json({ success: true, loggedIn: false, verification_required: true })
 	}
 
 	// Otherwise sign the new account in right away so the user lands in the app.
@@ -29,5 +32,5 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		setAccessTokenCookie(cookies, login.tokens.AccessToken, login.tokens.ExpiresIn)
 	}
 
-	return json({ success: true, loggedIn, verification_required: false })
+	return Response.json({ success: true, loggedIn, verification_required: false })
 }

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
 	import UserIcon from './UserIcon.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
-	import { userAuth } from '$lib/dontcode/client'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
+	import { userAuth } from '#lib/dontcode/client.ts'
 
 	// The signed-in avatar already fetches the viewer's own profile, and that
 	// profile now carries their ladder rating — so the header can show it on

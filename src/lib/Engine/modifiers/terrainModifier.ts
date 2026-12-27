@@ -1,4 +1,4 @@
-import { terrainData } from '$lib/GameData/terrain'
+import { terrainData } from '#lib/GameData/terrain.ts'
 import type { ModifierKey } from './index'
 
 // True when the terrain occupying `tile` carries `mod`. Terrain modifiers live on

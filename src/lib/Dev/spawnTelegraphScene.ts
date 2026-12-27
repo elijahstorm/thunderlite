@@ -1,7 +1,7 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
 
 // Fixed board for the spawn-telegraph playground (/dev/spawn-telegraph). Unlike the
 // shared dev scenes this one is authored around the scripted-spawn RESOLUTION rules
@@ -135,8 +135,18 @@ export const SPAWN_PLAN: SpawnCase[] = [
 ]
 
 export const FLOOD_PLAN: FloodCase[] = [
-	{ x: 2, y: 3, label: 'Flood team 0 unit', expect: 'Terrain → Sea drowns the ground unit (no warning).' },
-	{ x: 10, y: 7, label: 'Flood team 1 unit', expect: 'Terrain → Sea drowns the ground unit (no warning).' },
+	{
+		x: 2,
+		y: 3,
+		label: 'Flood team 0 unit',
+		expect: 'Terrain → Sea drowns the ground unit (no warning).',
+	},
+	{
+		x: 10,
+		y: 7,
+		label: 'Flood team 1 unit',
+		expect: 'Terrain → Sea drowns the ground unit (no warning).',
+	},
 ]
 
 /** The telegraph markers for the whole plan, in the shape paint.ts / the AI read. */

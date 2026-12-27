@@ -1,4 +1,4 @@
-import { deriveFromHash } from '$lib/Map/Editor/mapExporter'
+import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
 import { initGameStateFromMap, resetGameState } from './gameState'
 import { dispatchSerializedAction, type SerializedAction } from './Interactor/serializedAction'
 import { computeTeamVisibility } from './visibility'

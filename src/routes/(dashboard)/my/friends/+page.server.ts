@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { listFriendRequests } from '$lib/Database/Relationships/relationships'
-import { queryUsersByAuth } from '$lib/Database/getUserData'
-import { queryFriends } from '$lib/Database/queryUsers'
+import { listFriendRequests } from '#lib/Database/Relationships/relationships.ts'
+import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import { queryFriends } from '#lib/Database/queryUsers.ts'
 
 /**
  * The friends hub: accepted friends plus the pending requests in both

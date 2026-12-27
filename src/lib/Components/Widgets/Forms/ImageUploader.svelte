@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { ChangeEventHandler } from 'svelte/elements'
-	import FallbackImage from '$lib/Components/Widgets/Images/FallbackImage.svelte'
-	import Loader from '$lib/Components/Widgets/Helpers/Loader.svelte'
-	import ImageGradientOverlay from '$lib/Components/Widgets/Helpers/ImageGradientOverlay.svelte'
+	import FallbackImage from '#lib/Components/Widgets/Images/FallbackImage.svelte'
+	import Loader from '#lib/Components/Widgets/Helpers/Loader.svelte'
+	import ImageGradientOverlay from '#lib/Components/Widgets/Helpers/ImageGradientOverlay.svelte'
 	import Icon from '@iconify/svelte'
 	import { addToast } from 'as-toast'
 

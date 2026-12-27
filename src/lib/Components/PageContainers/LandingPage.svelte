@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { writable, type Readable } from 'svelte/store'
 	import Icon from '@iconify/svelte'
 
 	let loggedIn: Readable<boolean> = $state(writable(false))
 
 	if (browser) {
-		import('$lib/dontcode/client').then((m) => (loggedIn = m.loggedIn))
+		import('#lib/dontcode/client.ts').then((m) => (loggedIn = m.loggedIn))
 	}
 
 	// Unequal on purpose. The adaptive CPU is the reason to try this over the

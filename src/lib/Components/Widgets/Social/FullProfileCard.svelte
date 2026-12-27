@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { writable } from 'svelte/store'
 	import FallbackImage from '../Images/FallbackImage.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
-	import { browser } from '$app/environment'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
+	import { browser } from '$app/env'
 
 	interface Props {
 		user: UserDBData
@@ -14,7 +14,7 @@
 	let auth = $state(writable<string | null>(null))
 
 	if (browser) {
-		import('$lib/dontcode/client').then((session) => (auth = session.userAuth))
+		import('#lib/dontcode/client.ts').then((session) => (auth = session.userAuth))
 	}
 
 	const getRelationshipStatus = () =>

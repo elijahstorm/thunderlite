@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms'
 	import { addToast } from 'as-toast'
-	import { MAX_MESSAGE_CHARS } from '$lib/Database/validators'
+	import { MAX_MESSAGE_CHARS } from '#lib/Database/validators.ts'
 
 	interface Props {
 		target: string
@@ -26,12 +26,10 @@
 		}
 		send(message.toString())
 		if (chatInput) chatInput.value = ''
-		return async ({ result, update }) => {
-			// @ts-ignore
-			if (result.status !== 'ok') {
-				addToast(`Error sending the message. ${result.status}`, 'warn')
-			}
-			update()
+		// No update(): on a failed send it would swap the chat for the error page.
+		return async ({ result }) => {
+			const { status } = result as { status?: unknown }
+			if (status !== 'ok') addToast(`Error sending the message. ${status ?? ''}`.trim(), 'warn')
 		}
 	}}
 >

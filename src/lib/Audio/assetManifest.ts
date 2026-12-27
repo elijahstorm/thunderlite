@@ -6,7 +6,7 @@
  * under `static/game/sounds/`, served from the site root at `/game/sounds/...`.
  */
 
-import { MUSIC_PACKS, packLayers } from '$lib/Audio/musicPacks'
+import { MUSIC_PACKS, packLayers } from '#lib/Audio/musicPacks.ts'
 
 export type AudioFormat = 'ogg' | 'mp3'
 export type AudioChannel = 'music' | 'sfx' | 'env'

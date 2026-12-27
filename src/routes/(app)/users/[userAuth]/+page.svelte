@@ -1,11 +1,11 @@
 <script lang="ts">
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import StatsPanel from '$lib/Components/Profile/StatsPanel.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
-	import MapCard from '$lib/Components/Widgets/Social/MapCard.svelte'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
-	import { openDmWith } from '$lib/Stores/openDm'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import StatsPanel from '#lib/Components/Profile/StatsPanel.svelte'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
+	import MapCard from '#lib/Components/Widgets/Social/MapCard.svelte'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
+	import { openDmWith } from '#lib/Stores/openDm.ts'
 
 	let { data } = $props()
 	let user = $derived(data.user)

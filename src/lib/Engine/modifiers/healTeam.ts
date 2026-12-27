@@ -1,5 +1,10 @@
-import { runModifiers, type ModifierContext, type ModifierHandler, type ModifierTarget } from './index'
-import { unitData } from '$lib/GameData/unit'
+import {
+	runModifiers,
+	type ModifierContext,
+	type ModifierHandler,
+	type ModifierTarget,
+} from './index'
+import { unitData } from '#lib/GameData/unit.ts'
 import { resetCaptureProgress } from './capture'
 
 const HEAL_AMOUNT = 10

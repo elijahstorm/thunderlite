@@ -3,7 +3,7 @@
 	// frame. Shows the art as drawn, with none of the autotiler's choices in the
 	// way — so a wrong-looking tile can be pinned on the frame that was picked or
 	// on the frame itself.
-	import { sheetImage, sheetsLoaded } from '$lib/Dev/devSheets.svelte'
+	import { sheetImage, sheetsLoaded } from '#lib/Dev/devSheets.svelte.ts'
 
 	interface Props {
 		url: string
@@ -41,9 +41,5 @@
 	})
 </script>
 
-<canvas
-	bind:this={canvas}
-	width={count * cell}
-	height={cell}
-	style="image-rendering: pixelated;"
+<canvas bind:this={canvas} width={count * cell} height={cell} style="image-rendering: pixelated;"
 ></canvas>

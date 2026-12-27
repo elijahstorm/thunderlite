@@ -1,9 +1,9 @@
-import { error, json } from '@sveltejs/kit'
-import { db, storage, isDontCodeError } from '$lib/dontcode/server'
-import { rasterImageType } from '$lib/Security/imageBytes'
-import { generateMapId } from '$lib/Security/keys'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { wouldWipeBoard } from '$lib/Map/mapContent'
+import { error } from '@sveltejs/kit'
+import { db, storage, isDontCodeError } from '#lib/dontcode/server.ts'
+import { rasterImageType } from '#lib/Security/imageBytes.ts'
+import { generateMapId } from '#lib/Security/keys.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { wouldWipeBoard } from '#lib/Map/mapContent.ts'
 
 // Generous cap on the inbound thumbnail data URL (~3MB of base64). A PNG of a
 // pixel-art board is far smaller; this just bounds an abusive/garbage payload.
@@ -80,25 +80,25 @@ const versioned = (url: string, version: string): string => {
  */
 export const POST = async ({ request, locals }) => {
 	const owner = locals.user
-	if (!owner) throw error(401, { message: 'Sign in to publish a map.' })
+	if (!owner) throw error(401, 'Sign in to publish a map.')
 
 	const { id, name, encoded, thumbnail } = await request.json()
 
 	if (!encoded || typeof encoded !== 'string') {
-		throw error(400, { message: 'No map to upload.' })
+		throw error(400, 'No map to upload.')
 	}
 	if (encoded.length > MAX_MAP_CHARS) {
-		throw error(413, { message: 'That map is too large to save.' })
+		throw error(413, 'That map is too large to save.')
 	}
 
 	// A published map must carry a thumbnail (the /make listing renders it), so a
 	// missing/oversized/garbage snapshot is a 400 rather than an empty column.
 	if (typeof thumbnail !== 'string' || thumbnail.length > MAX_THUMBNAIL_CHARS) {
-		throw error(400, { message: 'A map preview is required to publish.' })
+		throw error(400, 'A map preview is required to publish.')
 	}
 	const parsedThumbnail = parseDataUrl(thumbnail)
 	if (!parsedThumbnail) {
-		throw error(400, { message: 'A map preview is required to publish.' })
+		throw error(400, 'A map preview is required to publish.')
 	}
 
 	const mapName =
@@ -116,9 +116,9 @@ export const POST = async ({ request, locals }) => {
 			where: { public_id: id },
 			select: ['public_id', 'owner_auth', 'map_data'],
 		})
-		if (!existing) throw error(404, { message: 'That map no longer exists.' })
+		if (!existing) throw error(404, 'That map no longer exists.')
 		if (existing.owner_auth !== owner) {
-			throw error(403, { message: 'You can only edit maps you own.' })
+			throw error(403, 'You can only edit maps you own.')
 		}
 
 		// Never let a save replace a real board with bare terrain. This is the last
@@ -126,10 +126,10 @@ export const POST = async ({ request, locals }) => {
 		// another map's id (see `canResumeInMemoryMap`): the save looked normal, the
 		// canvas showed the right map, and the row was wiped with no way back.
 		if (wouldWipeBoard(encoded, existing.map_data)) {
-			throw error(409, {
-				message:
-					'This save has no units or buildings, but the saved map does. Reload the editor and check the board before saving again.',
-			})
+			throw error(
+				409,
+				'This save has no units or buildings, but the saved map does. Reload the editor and check the board before saving again.'
+			)
 		}
 
 		const { url: thumbnailUrl } = await storage.uploadPublic(
@@ -151,9 +151,9 @@ export const POST = async ({ request, locals }) => {
 			)
 		} catch (msg) {
 			await logToErrorDb(msg)
-			throw error(500, { message: 'Could not save map to database' })
+			throw error(500, 'Could not save map to database')
 		}
-		return json({ id })
+		return Response.json({ id })
 	}
 
 	// ── Create new ───────────────────────────────────────────────────────────
@@ -184,13 +184,13 @@ export const POST = async ({ request, locals }) => {
 				map_data: encoded,
 				status: 'public',
 			})
-			return json({ id: publicId })
+			return Response.json({ id: publicId })
 		} catch (msg) {
 			if (isConflict(msg)) continue // public_id clash — remint and retry.
 			await logToErrorDb(msg)
-			throw error(500, { message: 'Could not save map to database' })
+			throw error(500, 'Could not save map to database')
 		}
 	}
 
-	throw error(500, { message: 'Could not allocate a map id. Please try again.' })
+	throw error(500, 'Could not allocate a map id. Please try again.')
 }

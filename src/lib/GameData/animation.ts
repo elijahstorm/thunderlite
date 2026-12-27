@@ -1,4 +1,4 @@
-import { imageLazyLoader } from '$lib/Sprites/imageLazyLoader'
+import { imageLazyLoader } from '#lib/Sprites/imageLazyLoader.ts'
 
 type AnimationData = ObjectAssetMeta & {
 	width: number

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
-	import { dbUsersStore } from '$lib/Stores/dbStores'
+	import { dbUsersStore } from '#lib/Stores/dbStores.ts'
 	import MapThumbnail from './MapThumbnail.svelte'
 	import UserImageAndName from './UserImageAndName.svelte'
 

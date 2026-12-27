@@ -1,9 +1,9 @@
 import { error, redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { dev } from '$app/environment'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore } from '$lib/Game/store.server'
-import { getMapData } from '$lib/Map/hashLoader'
+import { dev } from '$app/env'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
 
 /**
  * `/play` without a room code. Two jobs, both of them hand-offs:

@@ -5,10 +5,10 @@
  * on a decode failure (callers fall back gracefully). Async only so the
  * decode-failure log lands before the response ends.
  */
-import { deriveFromHash } from '$lib/Map/Editor/mapExporter'
-import { derivePlayersFromMap } from '$lib/Engine/gameState'
-import { getMapData } from '$lib/Map/hashLoader'
-import { logToErrorDb } from '$lib/Security/serverLogs'
+import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
+import { derivePlayersFromMap } from '#lib/Engine/gameState.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 
 export const teamsFromHash = async (hash: string): Promise<number[]> => {
 	if (!hash) return []

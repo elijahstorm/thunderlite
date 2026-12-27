@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { loadMatch } from '$lib/Game/loadMatch.server'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { loadMatch } from '#lib/Game/loadMatch.server.ts'
 
 /**
  * One match, addressed by its room code. This is the canonical way into a

@@ -1,6 +1,6 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { gameStore, roomCapacity } from '$lib/Game/store.server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { gameStore, roomCapacity } from '#lib/Game/store.server.ts'
 
 /**
  * Lobby state for a room member — polled by the pre-game lobby (and a realtime
@@ -62,7 +62,7 @@ export const GET = async ({ params, locals }) => {
 			startAt = null
 		}
 
-		return json({
+		return Response.json({
 			session,
 			mapId: room.map_id,
 			seat,

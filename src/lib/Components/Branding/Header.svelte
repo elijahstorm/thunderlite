@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/stores'
-	import LoginLogoutButton from '$lib/Components/Auth/LoginLogoutButton.svelte'
+	import { page } from '$app/state'
+	import LoginLogoutButton from '#lib/Components/Auth/LoginLogoutButton.svelte'
 	import Logo from './Logo.svelte'
 
 	interface Props {
@@ -21,10 +21,10 @@
 		{ href: '/about', label: 'About' },
 	]
 
-	let pathname = $derived($page.url.pathname)
+	let pathname = $derived(page.url.pathname)
 	// Async games waiting on this player's move, counted by the in-app layout
 	// loads. Absent on marketing pages, which is why it falls back to zero.
-	let awaitingTurns = $derived(($page.data.awaitingTurns as number | undefined) ?? 0)
+	let awaitingTurns = $derived((page.data.awaitingTurns as number | undefined) ?? 0)
 </script>
 
 <header class="sticky top-0 z-30 w-full border-b border-border-strong bg-background">

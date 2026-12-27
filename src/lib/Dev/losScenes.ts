@@ -1,6 +1,6 @@
-import { terrainData } from '$lib/GameData/terrain'
-import { unitData } from '$lib/GameData/unit'
-import { deriveFromData } from '$lib/Map/Editor/mapExporter'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { deriveFromData } from '#lib/Map/Editor/mapExporter.ts'
 
 // Authoring playground scenes for the line-of-sight / height experiments. Each
 // scene is drawn as ASCII art (one char per tile) plus a handful of unit
@@ -49,7 +49,8 @@ const SPECS: SceneSpec[] = [
 	{
 		id: 'canyon',
 		name: 'Canyon Trench',
-		blurb: 'Rocket Trucks either side of a sunken canyon channel. Watch the firing shadow fall into the canyon floor — indirect fire can’t reach a unit sheltering below.',
+		blurb:
+			'Rocket Trucks either side of a sunken canyon channel. Watch the firing shadow fall into the canyon floor — indirect fire can’t reach a unit sheltering below.',
 		rows: [
 			'............',
 			'....cccc....',
@@ -71,7 +72,8 @@ const SPECS: SceneSpec[] = [
 	{
 		id: 'ridge',
 		name: 'Hill Ridge',
-		blurb: 'A continuous hill ridge bisects the field. Compare viewer-relative (a unit on the ridge sees both sides) against raycast (the ridge shadows the far slope by distance).',
+		blurb:
+			'A continuous hill ridge bisects the field. Compare viewer-relative (a unit on the ridge sees both sides) against raycast (the ridge shadows the far slope by distance).',
 		rows: [
 			'............',
 			'............',
@@ -93,7 +95,8 @@ const SPECS: SceneSpec[] = [
 	{
 		id: 'mountains',
 		name: 'Mountain Wall',
-		blurb: 'A mountain massif. A spotter on the peak (tier 2) sees over everything; units in the valley are blind past the wall. High ground also adds the downhill damage bonus.',
+		blurb:
+			'A mountain massif. A spotter on the peak (tier 2) sees over everything; units in the valley are blind past the wall. High ground also adds the downhill damage bonus.',
 		rows: [
 			'....####....',
 			'...######...',
@@ -115,7 +118,8 @@ const SPECS: SceneSpec[] = [
 	{
 		id: 'mixed',
 		name: 'Mixed Terrain',
-		blurb: 'Forest, hills, canyon and a peak together — a general sandbox for sight, range, shadows and the high-ground bonus all at once.',
+		blurb:
+			'Forest, hills, canyon and a peak together — a general sandbox for sight, range, shadows and the high-ground bonus all at once.',
 		rows: [
 			'..f..^^..#..',
 			'..f..^^..#..',

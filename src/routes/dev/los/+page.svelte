@@ -1,13 +1,13 @@
 <script lang="ts">
-	import GameSocket from '$lib/Components/Socket/GameSocket.svelte'
-	import GameStateManager from '$lib/Engine/GameStateManager.svelte'
-	import GameBoard from '$lib/Map/GameBoard.svelte'
-	import { socketEndTurn, socketSelect } from '$lib/Components/Socket/socket'
-	import { occlusionMode } from '$lib/Engine/occlusionState'
-	import type { OcclusionMode } from '$lib/Engine/lineOfSight'
-	import { losScenes } from '$lib/Dev/losScenes'
-	import { dev } from '$app/environment'
-	import PathDebugPanel from '$lib/Engine/Interactor/Pathing/PathDebugPanel.svelte'
+	import GameSocket from '#lib/Components/Socket/GameSocket.svelte'
+	import GameStateManager from '#lib/Engine/GameStateManager.svelte'
+	import GameBoard from '#lib/Map/GameBoard.svelte'
+	import { socketEndTurn, socketSelect } from '#lib/Components/Socket/socket.ts'
+	import { occlusionMode } from '#lib/Engine/occlusionState.ts'
+	import type { OcclusionMode } from '#lib/Engine/lineOfSight.ts'
+	import { losScenes } from '#lib/Dev/losScenes.ts'
+	import { dev } from '$app/env'
+	import PathDebugPanel from '#lib/Engine/Interactor/Pathing/PathDebugPanel.svelte'
 
 	// Local-only match: an 'ephemeral' session makes GameSocket fall back to its
 	// LocalInteracter, so the board plays entirely client-side (mirrors campaign).

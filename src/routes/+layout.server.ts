@@ -1,7 +1,7 @@
 import type { LayoutServerLoad } from './$types'
-import { building } from '$app/environment'
-import { kv } from '$lib/dontcode/server'
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '$lib/Seo/seo'
+import { building } from '$app/env'
+import { kv } from '#lib/dontcode/server.ts'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '#lib/Seo/seo.ts'
 
 interface SiteConfig {
 	title: string

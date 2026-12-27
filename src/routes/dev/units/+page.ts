@@ -1,4 +1,4 @@
-import { dev } from '$app/environment'
+import { dev } from '$app/env'
 import { error } from '@sveltejs/kit'
 
 // Dev-only unit / FX viewer — unreachable in production builds.

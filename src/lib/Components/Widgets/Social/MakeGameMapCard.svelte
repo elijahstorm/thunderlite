@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { dbUsersStore } from '$lib/Stores/dbStores'
-	import { cachedImage } from '$lib/Storage/cachedImage'
+	import { dbUsersStore } from '#lib/Stores/dbStores.ts'
+	import { cachedImage } from '#lib/Storage/cachedImage.ts'
 	import UserImageAndName from './UserImageAndName.svelte'
 
 	interface Props {

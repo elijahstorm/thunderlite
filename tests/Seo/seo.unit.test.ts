@@ -7,9 +7,9 @@ import {
 	absoluteUrl,
 	isNoindexPath,
 	resolveSeo,
-} from '$lib/Seo/seo'
-import { BATTALION_FAQ, HOME_FAQ } from '$lib/Seo/faq'
-import { faqJsonLd, graph, videoGameJsonLd, websiteJsonLd } from '$lib/Seo/jsonLd'
+} from '#lib/Seo/seo.ts'
+import { BATTALION_FAQ, HOME_FAQ } from '#lib/Seo/faq.ts'
+import { faqJsonLd, graph, videoGameJsonLd, websiteJsonLd } from '#lib/Seo/jsonLd.ts'
 
 describe('resolveSeo', () => {
 	it('falls back to the site defaults when a page asks for nothing', () => {

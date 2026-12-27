@@ -11,9 +11,9 @@
  * Against the mock gateway (`pnpm mock`) sends are logged, not delivered, so
  * every trigger is safe to exercise locally.
  */
-import { db, notifications } from '$lib/dontcode/server'
-import { budgetPressure, noteRateLimit } from '$lib/Security/rateLimit'
-import { logToErrorDb } from '$lib/Security/serverLogs'
+import { db, notifications } from '#lib/dontcode/server.ts'
+import { budgetPressure, noteRateLimit } from '#lib/Security/rateLimit.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 import type { EmailContent } from './templates'
 
 export type NotificationCategory = 'subscription' | 'social' | 'game'

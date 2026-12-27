@@ -1,5 +1,5 @@
-import type { MusicMix } from '$lib/Audio/audioEngine'
-import type { MusicPack } from '$lib/Audio/musicPacks'
+import type { MusicMix } from '#lib/Audio/audioEngine.ts'
+import type { MusicPack } from '#lib/Audio/musicPacks.ts'
 
 /**
  * Adaptive music variation — the pure half of the "stop being repetitive"

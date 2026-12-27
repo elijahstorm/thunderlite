@@ -1,8 +1,8 @@
 <script lang="ts">
-	import DevMatch from '$lib/Dev/DevMatch.svelte'
-	import DevMatchInspector from '$lib/Dev/DevMatchInspector.svelte'
-	import { devScenes } from '$lib/Dev/devScenes'
-	import { derivePlayersFromMap } from '$lib/Engine/gameState'
+	import DevMatch from '#lib/Dev/DevMatch.svelte'
+	import DevMatchInspector from '#lib/Dev/DevMatchInspector.svelte'
+	import { devScenes } from '#lib/Dev/devScenes.ts'
+	import { derivePlayersFromMap } from '#lib/Engine/gameState.ts'
 
 	// Win-condition / multi-team scenes first.
 	const RULE_SCENE_IDS = ['ffa', 'duel2', 'skirmish']

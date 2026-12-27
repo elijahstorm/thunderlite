@@ -2,19 +2,19 @@
 	import { writable } from 'svelte/store'
 	import { onMount, untrack } from 'svelte'
 	import { addToast } from 'as-toast'
-	import { browser } from '$app/environment'
+	import { browser } from '$app/env'
 	import { goto } from '$app/navigation'
 	import { Modal } from 'flowbite-svelte'
 	import MapRender from './MapRender.svelte'
 	import Icon from '@iconify/svelte'
 	import EditorButton from './Editor/EditorButton.svelte'
 	import MapOptions from './MapOptions.svelte'
-	import MapThumbnail from '$lib/Components/Widgets/Social/MapThumbnail.svelte'
-	import { terrainData } from '$lib/GameData/terrain'
-	import { unitData } from '$lib/GameData/unit'
+	import MapThumbnail from '#lib/Components/Widgets/Social/MapThumbnail.svelte'
+	import { terrainData } from '#lib/GameData/terrain.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
 	import { activeMapIdStore, mapStore, playMapStore } from './mapStore'
 	import { canResumeInMemoryMap } from './mapContent'
-	import { rendererStore, spriteStore } from '$lib/Sprites/spriteStore'
+	import { rendererStore, spriteStore } from '#lib/Sprites/spriteStore.ts'
 	import { deriveFromHash, deriveFromData, exportMapData } from './Editor/mapExporter'
 	import { mapHasherAsync } from './Editor/mapHashAsync'
 	import {
@@ -27,14 +27,14 @@
 	import { publishMap, shareLink } from './Editor/mapShare'
 	import { deleteMap } from './Editor/mapDelete'
 	import { renderMapThumbnail } from './Editor/mapThumbnail'
-	import { skyData } from '$lib/GameData/sky'
-	import { buildingData } from '$lib/GameData/building'
-	import { parseCutsceneScript } from '$lib/Campaign/cutsceneScript'
-	import { CutsceneParseError } from '$lib/Campaign/cutsceneTypes'
-	import { NEUTRAL_TEAM } from '$lib/Engine/gameState'
-	import { canPlaceUnit } from '$lib/Engine/Interactor/Pathing/movement'
-	import { carriableUnitTypes, isTransportType } from '$lib/Engine/modifiers/transport'
-	import { repaintSignal } from '$lib/Engine/Animator/animator'
+	import { skyData } from '#lib/GameData/sky.ts'
+	import { buildingData } from '#lib/GameData/building.ts'
+	import { parseCutsceneScript } from '#lib/Campaign/cutsceneScript.ts'
+	import { CutsceneParseError } from '#lib/Campaign/cutsceneTypes.ts'
+	import { NEUTRAL_TEAM } from '#lib/Engine/gameState.ts'
+	import { canPlaceUnit } from '#lib/Engine/Interactor/Pathing/movement.ts'
+	import { carriableUnitTypes, isTransportType } from '#lib/Engine/modifiers/transport.ts'
+	import { repaintSignal } from '#lib/Engine/Animator/animator.ts'
 
 	// The map's `public_id` when editing an existing, saved map. Save/Share write
 	// back to this row (mutable maps), so the shareable link stays stable across
@@ -292,7 +292,7 @@
 			// its own id, so drop the `new` backup or a future blank editor would
 			// recover this map into it. Ongoing edits re-draft under the id slot.
 			clearDraft(undefined)
-			await goto(`/editor/${result.id}`, { replaceState: true, noScroll: true, keepFocus: true })
+			await goto(`/editor/${result.id}`, { replace: true, reset: false })
 		}
 		return result.id
 	}
@@ -358,7 +358,7 @@
 		commitEdit()
 		// Reflect the fresh-start intent in the URL so a reload stays blank instead
 		// of reopening the last map (the ?new guard in onMount).
-		goto('/editor?new', { replaceState: true, noScroll: true, keepFocus: true })
+		goto('/editor?new', { replace: true, reset: false })
 	}
 	// Open the Load picker and (lazily, once) pull the user's own library. The
 	// listing rows carry no map_data, so picking one navigates to /editor/<id>
@@ -500,7 +500,7 @@
 		if (!mapId && !loadDraft(undefined)) {
 			const lastId = getLastActiveMapId()
 			if (lastId) {
-				goto(`/editor/${lastId}`, { replaceState: true })
+				goto(`/editor/${lastId}`, { replace: true })
 				return
 			}
 		}

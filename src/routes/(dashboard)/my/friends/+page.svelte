@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte'
-	import { invalidateAll } from '$app/navigation'
+	import { refreshAll } from '$app/navigation'
 	import type { PageData } from './$types'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
 
 	interface Props {
 		data: PageData
@@ -12,7 +12,7 @@
 	let { data }: Props = $props()
 
 	// Rows the server still lists but that this session has already resolved.
-	// The reload behind an accept/decline is a full `invalidateAll`, so without
+	// The reload behind an accept/decline is a full `refreshAll`, so without
 	// this the row would sit there unchanged until the response came back.
 	let settled = $state<Record<string, 'accepted' | 'dismissed'>>({})
 	let pending = $state('')
@@ -39,7 +39,7 @@
 		try {
 			const response = await fetch(`/api/user/${user.auth}/friend-request`, { method: 'POST' })
 			if (!response.ok) throw new Error(`${response.status}`)
-			await invalidateAll()
+			await refreshAll()
 		} catch {
 			settled = Object.fromEntries(Object.entries(settled).filter(([auth]) => auth !== user.auth))
 		} finally {
@@ -55,7 +55,7 @@
 		try {
 			const response = await fetch(`/api/user/${user.auth}/friend-request`, { method: 'DELETE' })
 			if (!response.ok) throw new Error(`${response.status}`)
-			await invalidateAll()
+			await refreshAll()
 		} catch {
 			settled = Object.fromEntries(Object.entries(settled).filter(([auth]) => auth !== user.auth))
 		} finally {

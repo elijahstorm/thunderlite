@@ -1,27 +1,27 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { db, realtime } from '$lib/dontcode/server'
-import { notify, profileName, rememberEmail } from '$lib/Notifications/email.server'
-import { newMessage } from '$lib/Notifications/templates'
-import { getBlockState } from '$lib/Database/Relationships/blocking'
-import { MAX_MESSAGE_CHARS } from '$lib/Database/validators'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db, realtime } from '#lib/dontcode/server.ts'
+import { notify, profileName, rememberEmail } from '#lib/Notifications/email.server.ts'
+import { newMessage } from '#lib/Notifications/templates.ts'
+import { getBlockState } from '#lib/Database/Relationships/blocking.ts'
+import { MAX_MESSAGE_CHARS } from '#lib/Database/validators.ts'
 
 export const POST = async ({ params, request, locals }) => {
 	const message = (await request.formData()).get('chat-input')?.toString()
-	if (!message) return json({ status: 'no message' })
-	if (message.length > MAX_MESSAGE_CHARS) return json({ status: 'too long' })
+	if (!message) return Response.json({ status: 'no message' })
+	if (message.length > MAX_MESSAGE_CHARS) return Response.json({ status: 'too long' })
 	const { userAuth } = params
 	const source = locals.user
 	const target = userAuth
-	if (!source) return json({ status: 'not logged in' })
-	if (source === target) return json({ status: 'same' })
+	if (!source) return Response.json({ status: 'not logged in' })
+	if (source === target) return Response.json({ status: 'same' })
 
 	// A block kills the conversation in both directions, and this is the gate
 	// that makes it real: the insert, the realtime push and the email all hang
 	// off it. The reply is the same either way — naming which side blocked whom
 	// would hand the blocked player the one fact a block exists to withhold.
 	const { blocked } = await getBlockState(source, target)
-	if (blocked) return json({ status: 'blocked' })
+	if (blocked) return Response.json({ status: 'blocked' })
 
 	let status = 'unknown'
 
@@ -57,5 +57,5 @@ export const POST = async ({ params, request, locals }) => {
 		content: newMessage(await profileName(source), preview, source),
 	})
 
-	return json({ status })
+	return Response.json({ status })
 }

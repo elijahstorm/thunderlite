@@ -3,9 +3,9 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ map: 'first', boards: new Map<string, string>(), down: false }))
 
-vi.mock('$lib/Security/serverLogs', () => ({ logToErrorDb: async () => {} }))
-vi.mock('$lib/Map/hashLoader', () => ({ getMapData: async () => ({ mapHash: h.map }) }))
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: async () => {} }))
+vi.mock('#lib/Map/hashLoader.ts', () => ({ getMapData: async () => ({ mapHash: h.map }) }))
+vi.mock('#lib/dontcode/server.ts', () => ({
 	db: {
 		findOne: async (_table: string, { where }: { where: { session: string } }) => {
 			if (h.down) throw new Error('no such table')
@@ -21,7 +21,7 @@ vi.mock('$lib/dontcode/server', () => ({
 	},
 }))
 
-import { pinRoomBoard, roomBoard } from '$lib/Game/roomBoard.server'
+import { pinRoomBoard, roomBoard } from '#lib/Game/roomBoard.server.ts'
 
 beforeEach(() => {
 	h.map = 'first'

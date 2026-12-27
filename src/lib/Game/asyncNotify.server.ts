@@ -8,15 +8,15 @@
  * id, so the lazy enforcement paths and the cron can all call these without
  * double-sending.
  */
-import { notify, profileName } from '$lib/Notifications/email.server'
+import { notify, profileName } from '#lib/Notifications/email.server.ts'
 import {
 	asyncAutoResigned,
 	asyncOpponentResigned,
 	asyncOpponentTimedOut,
 	asyncYourTurn,
-} from '$lib/Notifications/templates'
-import { formatTurnTimeout } from '$lib/Game/asyncConfig'
-import type { AsyncResignResult } from '$lib/Game/store.server'
+} from '#lib/Notifications/templates.ts'
+import { formatTurnTimeout } from '#lib/Game/asyncConfig.ts'
+import type { AsyncResignResult } from '#lib/Game/store.server.ts'
 
 /**
  * Tell `nextUserAuth` it is their move. `eventId` keys the dedup (one email

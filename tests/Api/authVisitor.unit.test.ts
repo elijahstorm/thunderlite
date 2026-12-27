@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ calls: [] as [string, Record<string, unknown>][] }))
 
-vi.mock('$env/dynamic/private', () => ({
-	env: { DONTCODE_API_URL: 'https://gateway.test', DONTCODE_API_KEY: 'dc_test' },
+vi.mock('$app/env/private', () => ({
+	DONTCODE_API_URL: 'https://gateway.test',
+	DONTCODE_API_KEY: 'dc_test',
 }))
-vi.mock('$lib/Notifications/email.server', () => ({ rememberEmail: async () => {} }))
+vi.mock('#lib/Notifications/email.server.ts', () => ({ rememberEmail: async () => {} }))
 vi.mock('dontcode', () => {
 	const call = (name: string) => async (input: Record<string, unknown>) => {
 		h.calls.push([name, input])

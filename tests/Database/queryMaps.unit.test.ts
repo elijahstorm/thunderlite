@@ -10,9 +10,9 @@ const h = vi.hoisted(() => {
 	return { calls, tableData }
 })
 
-vi.mock('$lib/Security/serverLogs', () => ({ logToErrorDb: () => {} }))
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: () => {} }))
 
-vi.mock('$lib/dontcode/server', () => ({
+vi.mock('#lib/dontcode/server.ts', () => ({
 	db: {
 		find: async (table: string, options: unknown = {}) => {
 			h.calls.push({ table, options })

@@ -1,11 +1,11 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { readJsonBody } from '$lib/dontcode/cookies'
-import { formatPrice, isPaymentMethod, isValidDonationCents } from '$lib/Pro/plans'
-import { donationsEnabled, verifyDonation } from '$lib/Pro/donations.server'
-import { dontCodeCheckoutPayload } from '$lib/Pro/checkoutError'
-import { notify } from '$lib/Notifications/email.server'
-import { donationThanks } from '$lib/Notifications/templates'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { readJsonBody } from '#lib/dontcode/cookies.ts'
+import { formatPrice, isPaymentMethod, isValidDonationCents } from '#lib/Pro/plans.ts'
+import { donationsEnabled, verifyDonation } from '#lib/Pro/donations.server.ts'
+import { dontCodeCheckoutPayload } from '#lib/Pro/checkoutError.ts'
+import { notify } from '#lib/Notifications/email.server.ts'
+import { donationThanks } from '#lib/Notifications/templates.ts'
 
 /**
  * Donation step 2: after the popup settles, ask the gateway to verify the
@@ -38,12 +38,12 @@ export const POST = async ({ locals, request }) => {
 			content: donationThanks(formatPrice(amountCents)),
 		})
 
-		return json({ status: 'ok', receipt })
+		return Response.json({ status: 'ok', receipt })
 	} catch (err) {
 		const forwarded = dontCodeCheckoutPayload(err)
 		if (forwarded) {
 			await logToErrorDb(err)
-			return json(forwarded.body, { status: forwarded.status })
+			return Response.json(forwarded.body, { status: forwarded.status })
 		}
 		await logToErrorDb(err)
 		throw error(500, 'Could not verify the donation')

@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store'
-import { buildingData } from '$lib/GameData/building'
+import { buildingData } from '#lib/GameData/building.ts'
 import { animateExplosion } from './Animator/animator'
 import { resetCaptureProgress } from './modifiers/capture'
 import { NEUTRAL_TEAM } from './gameState'

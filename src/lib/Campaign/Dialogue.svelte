@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { dialogueState, advanceDialogue, skipDialogue } from './dialogueStore'
 	import { speakerColorOverrides, resolveSpeakerColor } from './speakerColors'
-	import { hudGutter } from '$lib/Engine/HUD/hudInsets'
+	import { hudGutter } from '#lib/Engine/HUD/hudInsets.ts'
 
 	let state = $derived($dialogueState)
 	let line = $derived(state.lines[state.index] ?? '')

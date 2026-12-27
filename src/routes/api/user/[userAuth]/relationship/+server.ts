@@ -1,13 +1,13 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { db } from '$lib/dontcode/server'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { db } from '#lib/dontcode/server.ts'
 
 export const GET = async ({ params, locals }) => {
 	const { userAuth } = params
 	const source = locals.user
 	const target = userAuth
-	if (!source) return json({ status: 'not logged in' })
-	if (source === target) return json({ status: 'same' })
+	if (!source) return Response.json({ status: 'not logged in' })
+	if (source === target) return Response.json({ status: 'same' })
 	let status = 'unknown'
 
 	try {
@@ -24,5 +24,5 @@ export const GET = async ({ params, locals }) => {
 		throw error(500, 'Could not access database')
 	}
 
-	return json({ status })
+	return Response.json({ status })
 }

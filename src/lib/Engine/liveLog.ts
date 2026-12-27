@@ -25,7 +25,7 @@
  * the match it is observing.
  */
 
-import { browser } from '$app/environment'
+import { browser } from '$app/env'
 import type { SerializedAction } from './Interactor/serializedAction'
 
 export type LiveLogKind = 'out' | 'in' | 'state' | 'chat' | 'desync' | 'note' | 'perf'

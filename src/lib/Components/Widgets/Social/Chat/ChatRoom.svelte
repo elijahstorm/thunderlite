@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { writable, type Writable } from 'svelte/store'
-	import { browser } from '$app/environment'
-	import { generateKey } from '$lib/Security/keys'
+	import { browser } from '$app/env'
+	import { generateKey } from '#lib/Security/keys.ts'
 	import { onMount } from 'svelte'
 	import ChatMessageGroups from './ChatMessageGroups.svelte'
 	import InfiniteScroll from '../../Helpers/InfiniteScroll.svelte'

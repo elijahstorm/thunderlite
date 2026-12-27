@@ -1,4 +1,4 @@
-import { gameState } from '$lib/Engine/gameState'
+import { gameState } from '#lib/Engine/gameState.ts'
 import type { ModifierContext, ModifierHandler, ModifierTarget } from './index'
 
 export const captureInstaLose: ModifierHandler = (

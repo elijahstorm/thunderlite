@@ -16,8 +16,8 @@
  *    circuit breaker, per-message deduplication, a timeout, and an absolute
  *    refusal to write a row about a rate limit.
  */
-import { dev } from '$app/environment'
-import { db } from '$lib/dontcode/server'
+import { dev } from '$app/env'
+import { db } from '#lib/dontcode/server.ts'
 import { budgetPressure, gatewayCooldownSeconds, noteRateLimit } from './rateLimit'
 
 /** Identical messages inside this window collapse into one row with a count. */

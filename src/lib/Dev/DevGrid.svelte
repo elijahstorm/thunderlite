@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { terrainColor } from '$lib/Dev/devScenes'
-	import { unitData } from '$lib/GameData/unit'
-	import { buildingData } from '$lib/GameData/building'
+	import { terrainColor } from '#lib/Dev/devScenes.ts'
+	import { unitData } from '#lib/GameData/unit.ts'
+	import { buildingData } from '#lib/GameData/building.ts'
 
 	interface Props {
 		map: MapObject

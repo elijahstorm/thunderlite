@@ -1,19 +1,19 @@
 import { get, type Readable } from 'svelte/store'
-import { gameState, type GameState, type GamePhase } from '$lib/Engine/gameState'
+import { gameState, type GameState, type GamePhase } from '#lib/Engine/gameState.ts'
 import {
 	audioEngine,
 	type MusicMix,
 	type MusicMixOptions,
 	type PlaySingleOptions,
-} from '$lib/Audio/audioEngine'
-import { MusicClock } from '$lib/Audio/musicClock'
+} from '#lib/Audio/audioEngine.ts'
+import { MusicClock } from '#lib/Audio/musicClock.ts'
 import {
 	packForMatch,
 	packLayers,
 	phraseSecondsForLoop,
 	type MusicPack,
-} from '$lib/Audio/musicPacks'
-import { mixForMood, type MusicMood } from '$lib/Audio/musicVariation'
+} from '#lib/Audio/musicPacks.ts'
+import { mixForMood, type MusicMood } from '#lib/Audio/musicVariation.ts'
 
 /**
  * Music director — drives the adaptive music bed in time with the game.

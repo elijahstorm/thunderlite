@@ -1,19 +1,19 @@
 <script lang="ts">
 	import type { PageData } from './$types'
 	import { onDestroy, onMount, untrack } from 'svelte'
-	import { browser } from '$app/environment'
-	import { goto, invalidateAll } from '$app/navigation'
+	import { browser } from '$app/env'
+	import { goto, refreshAll } from '$app/navigation'
 	import Icon from '@iconify/svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
-	import GameChat from '$lib/Components/Socket/GameChat.svelte'
-	import UserIcon from '$lib/Components/Auth/UserIcon.svelte'
-	import RatingBadge from '$lib/Components/Profile/RatingBadge.svelte'
-	import { cachedImage } from '$lib/Storage/cachedImage'
-	import { openDmWith } from '$lib/Stores/openDm'
-	import { RealtimeConnection, type RealtimeMessage } from '$lib/dontcode/realtimeClient'
-	import { formatTurnTimeout } from '$lib/Game/asyncConfig'
-	import InviteLink from '$lib/Components/Games/InviteLink.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
+	import GameChat from '#lib/Components/Socket/GameChat.svelte'
+	import UserIcon from '#lib/Components/Auth/UserIcon.svelte'
+	import RatingBadge from '#lib/Components/Profile/RatingBadge.svelte'
+	import { cachedImage } from '#lib/Storage/cachedImage.ts'
+	import { openDmWith } from '#lib/Stores/openDm.ts'
+	import { RealtimeConnection, type RealtimeMessage } from '#lib/dontcode/realtimeClient.ts'
+	import { formatTurnTimeout } from '#lib/Game/asyncConfig.ts'
+	import InviteLink from '#lib/Components/Games/InviteLink.svelte'
 
 	interface Props {
 		data: PageData
@@ -89,7 +89,7 @@
 			// The endpoint re-evaluates the countdown on every action, so take its
 			// verdict directly instead of waiting for the next poll to notice.
 			if (body2 && 'startAt' in body2) startAt = body2.startAt ?? null
-			await invalidateAll()
+			await refreshAll()
 			return true
 		} catch (err) {
 			lobbyError = err instanceof Error ? err.message : 'Could not update the lobby'
@@ -162,7 +162,7 @@
 		// loader so every client sees the same side assignments without a reload.
 		if (typeof state.count === 'number' && state.count !== count) {
 			count = state.count
-			if (browser) void invalidateAll()
+			if (browser) void refreshAll()
 		}
 		if (typeof state.ready === 'boolean') myReady = state.ready
 		if (typeof state.readyCount === 'number') readyCount = state.readyCount
@@ -242,7 +242,7 @@
 				applyState(lobby)
 				// Any lobby push may carry a seat/side change (pick/assign/lock) that
 				// doesn't move the count — refresh so it shows immediately.
-				if (browser) void invalidateAll()
+				if (browser) void refreshAll()
 			}
 		})
 		c.open()

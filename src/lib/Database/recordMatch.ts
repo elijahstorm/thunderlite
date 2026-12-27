@@ -1,12 +1,12 @@
-import { onMatchEnd, type MatchResult } from '$lib/Engine/matchEnd'
-import { currentMatchSeed } from '$lib/Engine/matchSeed'
+import { onMatchEnd, type MatchResult } from '#lib/Engine/matchEnd.ts'
+import { currentMatchSeed } from '#lib/Engine/matchSeed.ts'
 import {
 	clearMatchRating,
 	matchRating,
 	type MatchRating,
 	type RatingMove,
-} from '$lib/Game/matchRating'
-import { clearRecordedMatch, recordedMatchId } from '$lib/Game/matchRecord'
+} from '#lib/Game/matchRating.ts'
+import { clearRecordedMatch, recordedMatchId } from '#lib/Game/matchRecord.ts'
 
 /**
  * recordMatch — a J1 `onMatchEnd` subscriber that persists match results. It is

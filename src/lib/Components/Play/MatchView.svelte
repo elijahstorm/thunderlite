@@ -1,14 +1,14 @@
 <script lang="ts">
-	import MapLoader from '$lib/Map/MapLoader.svelte'
-	import GameSocket from '$lib/Components/Socket/GameSocket.svelte'
-	import GameStateManager from '$lib/Engine/GameStateManager.svelte'
-	import GameBoard from '$lib/Map/GameBoard.svelte'
-	import { socketEndTurn, socketSelect } from '$lib/Components/Socket/socket'
-	import { dev } from '$app/environment'
-	import PathDebugPanel from '$lib/Engine/Interactor/Pathing/PathDebugPanel.svelte'
-	import PlayerRosterSync from '$lib/Engine/HUD/PlayerRosterSync.svelte'
-	import GameChat from '$lib/Components/Socket/GameChat.svelte'
-	import type { PublicKeyJwk } from '$lib/Security/frameSigning'
+	import MapLoader from '#lib/Map/MapLoader.svelte'
+	import GameSocket from '#lib/Components/Socket/GameSocket.svelte'
+	import GameStateManager from '#lib/Engine/GameStateManager.svelte'
+	import GameBoard from '#lib/Map/GameBoard.svelte'
+	import { socketEndTurn, socketSelect } from '#lib/Components/Socket/socket.ts'
+	import { dev } from '$app/env'
+	import PathDebugPanel from '#lib/Engine/Interactor/Pathing/PathDebugPanel.svelte'
+	import PlayerRosterSync from '#lib/Engine/HUD/PlayerRosterSync.svelte'
+	import GameChat from '#lib/Components/Socket/GameChat.svelte'
+	import type { PublicKeyJwk } from '#lib/Security/frameSigning.ts'
 
 	/**
 	 * The board itself, shared by both entry points: `/play/[session]` (a room

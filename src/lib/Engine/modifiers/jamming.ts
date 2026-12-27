@@ -1,4 +1,4 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import { tilesInRange } from './radar'
 
 const JAMMING_MODIFIER = 'Idle.Jamming'

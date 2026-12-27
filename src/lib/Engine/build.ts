@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
-import { unitData } from '$lib/GameData/unit'
-import { terrainData } from '$lib/GameData/terrain'
-import { canPlaceUnit } from '$lib/Engine/Interactor/Pathing/movement'
+import { unitData } from '#lib/GameData/unit.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { canPlaceUnit } from '#lib/Engine/Interactor/Pathing/movement.ts'
 import { gameState, markTileActed, type Player, type PlayerControls } from './gameState'
 import { beginBuildFade } from './buildFade'
 
@@ -28,9 +28,8 @@ export type SpawnResult =
  * builder alike — and from both spawn guards, so no funding source can churn one
  * out. (Units are otherwise buildable purely by having a positive cost.)
  */
-export const isProducibleUnit = (
-	data: Pick<(typeof unitData)[number], 'modifiers'>
-): boolean => !data.modifiers.includes('Death.Insta_Lose')
+export const isProducibleUnit = (data: Pick<(typeof unitData)[number], 'modifiers'>): boolean =>
+	!data.modifiers.includes('Death.Insta_Lose')
 
 export const playerCanBuildType = (
 	player: Pick<Player, 'controls'>,
@@ -55,7 +54,10 @@ export const discountedUnitCost = (
 	data: Pick<(typeof unitData)[number], 'cost' | 'type'>
 ): number => {
 	const owned = player.controls?.[data.type] ?? 0
-	const discount = Math.min(Math.max(0, owned - 1) * CONTROL_DISCOUNT_PER_EXTRA, CONTROL_DISCOUNT_CAP)
+	const discount = Math.min(
+		Math.max(0, owned - 1) * CONTROL_DISCOUNT_PER_EXTRA,
+		CONTROL_DISCOUNT_CAP
+	)
 	if (discount <= 0) return data.cost
 	return Math.max(5, Math.round((data.cost * (1 - discount)) / 5) * 5)
 }

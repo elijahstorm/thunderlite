@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types'
-import { SITE_URL } from '$lib/Seo/seo'
-import { HOME_FAQ } from '$lib/Seo/faq'
+import { SITE_URL } from '#lib/Seo/seo.ts'
+import { HOME_FAQ } from '#lib/Seo/faq.ts'
 
 export const prerender = true
 

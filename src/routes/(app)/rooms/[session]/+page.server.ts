@@ -1,11 +1,11 @@
 import { error, redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { gameStore, roomCapacity } from '$lib/Game/store.server'
-import { queryUsersByAuth } from '$lib/Database/getUserData'
-import { getMapData } from '$lib/Map/hashLoader'
-import { teamsFromHash } from '$lib/Game/mapTeams'
-import { db } from '$lib/dontcode/server'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
+import { gameStore, roomCapacity } from '#lib/Game/store.server.ts'
+import { queryUsersByAuth } from '#lib/Database/getUserData.ts'
+import { getMapData } from '#lib/Map/hashLoader.ts'
+import { teamsFromHash } from '#lib/Game/mapTeams.ts'
+import { db } from '#lib/dontcode/server.ts'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 
 export type LobbyMember = {
 	userSession: string

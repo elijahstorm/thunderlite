@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { browser } from '$app/environment'
-	import PoweredByDontCode from '$lib/Components/Branding/PoweredByDontCode.svelte'
-	import ChatSocket from '$lib/Components/Socket/ChatSocket.svelte'
-	import ChatList from '$lib/Components/Widgets/Social/Chat/ChatList.svelte'
-	import ChatRoom from '$lib/Components/Widgets/Social/Chat/ChatRoom.svelte'
-	import { openDmWith } from '$lib/Stores/openDm'
+	import { browser } from '$app/env'
+	import PoweredByDontCode from '#lib/Components/Branding/PoweredByDontCode.svelte'
+	import ChatSocket from '#lib/Components/Socket/ChatSocket.svelte'
+	import ChatList from '#lib/Components/Widgets/Social/Chat/ChatList.svelte'
+	import ChatRoom from '#lib/Components/Widgets/Social/Chat/ChatRoom.svelte'
+	import { openDmWith } from '#lib/Stores/openDm.ts'
 	// Width the in-game HUD rail is currently occupying (0 outside a match). The
 	// chat dock lives in the same bottom-right corner the rail owns, so it slides
 	// clear of it rather than parking a white slab over the turn controls. We take
 	// the painted width when it is wider than the reserved gutter — a rail that
 	// overlays the board on a narrow viewport reserves only its collapsed width.
-	import { hudGutter, hudRailWidth } from '$lib/Engine/HUD/hudInsets'
+	import { hudGutter, hudRailWidth } from '#lib/Engine/HUD/hudInsets.ts'
 	import { onDestroy } from 'svelte'
 	import { writable } from 'svelte/store'
 	interface Props {
@@ -43,7 +43,7 @@
 	onDestroy(stopDmRequests)
 
 	if (browser) {
-		import('$lib/dontcode/client').then((session) => (auth = session.userAuth))
+		import('#lib/dontcode/client.ts').then((session) => (auth = session.userAuth))
 	}
 </script>
 

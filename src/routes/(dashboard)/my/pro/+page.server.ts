@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { getSubscriptionView } from '$lib/Pro/subscription.server'
-import { donationsEnabled } from '$lib/Pro/donations.server'
+import { getSubscriptionView } from '#lib/Pro/subscription.server.ts'
+import { donationsEnabled } from '#lib/Pro/donations.server.ts'
 
 export const prerender = false
 

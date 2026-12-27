@@ -16,7 +16,7 @@ import {
 	type SubscriptionMethod,
 	type ReserveSubscriptionResult,
 	type Subscription as SdkSubscription,
-} from '$lib/dontcode/server'
+} from '#lib/dontcode/server.ts'
 import { chargeFor } from './money.server'
 import { PLANS, isPlanId, type PlanId, type SubscriptionView } from './plans'
 

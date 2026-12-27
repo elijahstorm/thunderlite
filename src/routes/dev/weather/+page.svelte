@@ -1,9 +1,9 @@
 <script lang="ts">
-	import DevMatch from '$lib/Dev/DevMatch.svelte'
-	import DevMatchInspector from '$lib/Dev/DevMatchInspector.svelte'
-	import { devScenes, applyWeather, WEATHER_OPTIONS } from '$lib/Dev/devScenes'
-	import { skyData } from '$lib/GameData/sky'
-	import { derivePlayersFromMap } from '$lib/Engine/gameState'
+	import DevMatch from '#lib/Dev/DevMatch.svelte'
+	import DevMatchInspector from '#lib/Dev/DevMatchInspector.svelte'
+	import { devScenes, applyWeather, WEATHER_OPTIONS } from '#lib/Dev/devScenes.ts'
+	import { skyData } from '#lib/GameData/sky.ts'
+	import { derivePlayersFromMap } from '#lib/Engine/gameState.ts'
 
 	let sceneIndex = $state(
 		Math.max(

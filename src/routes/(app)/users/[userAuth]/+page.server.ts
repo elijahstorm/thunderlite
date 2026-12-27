@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types'
-import { getUserDBDataFromAuth } from '$lib/Database/getUserData'
-import { getUserStats } from '$lib/Database/getUserStats'
-import { getEloHistory } from '$lib/Database/getEloHistory'
-import { queryUserPublicMaps } from '$lib/Database/queryMaps'
+import { getUserDBDataFromAuth } from '#lib/Database/getUserData.ts'
+import { getUserStats } from '#lib/Database/getUserStats.ts'
+import { getEloHistory } from '#lib/Database/getEloHistory.ts'
+import { queryUserPublicMaps } from '#lib/Database/queryMaps.ts'
 
 /**
  * Public player profile. Loads the user, their aggregated match stats (J3),

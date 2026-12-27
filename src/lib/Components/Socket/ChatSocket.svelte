@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte'
 	import { writable } from 'svelte/store'
-	import { browser } from '$app/environment'
-	import { userAuth } from '$lib/dontcode/client'
-	import { RealtimeConnection, type RealtimeMessage } from '$lib/dontcode/realtimeClient'
+	import { browser } from '$app/env'
+	import { userAuth } from '#lib/dontcode/client.ts'
+	import { RealtimeConnection, type RealtimeMessage } from '#lib/dontcode/realtimeClient.ts'
 	import { fly } from 'svelte/transition'
 	interface Props {
 		children?: import('svelte').Snippet<[any]>

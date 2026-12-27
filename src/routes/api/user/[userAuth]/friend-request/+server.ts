@@ -1,8 +1,8 @@
-import { error, json } from '@sveltejs/kit'
-import { logToErrorDb } from '$lib/Security/serverLogs.js'
-import { clearRelationship, setRelationship } from '$lib/Database/Relationships/relationships.js'
-import { notify, profileName, rememberEmail } from '$lib/Notifications/email.server'
-import { friendAccepted, friendRequest } from '$lib/Notifications/templates'
+import { error } from '@sveltejs/kit'
+import { logToErrorDb } from '#lib/Security/serverLogs.ts'
+import { clearRelationship, setRelationship } from '#lib/Database/Relationships/relationships.ts'
+import { notify, profileName, rememberEmail } from '#lib/Notifications/email.server.ts'
+import { friendAccepted, friendRequest } from '#lib/Notifications/templates.ts'
 
 /**
  * Send a friend request, or accept one the target already sent (asking back is
@@ -42,7 +42,7 @@ export const POST = async ({ params, locals }) => {
 			})
 		}
 
-		return json(result)
+		return Response.json(result)
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Invalid target auth string')
@@ -57,13 +57,13 @@ export const POST = async ({ params, locals }) => {
 export const DELETE = async ({ params, locals }) => {
 	const source = locals.user
 	const target = params.userAuth
-	if (!source) return json({ status: 'unknown', cleared: false })
+	if (!source) return Response.json({ status: 'unknown', cleared: false })
 	try {
 		const [outgoing, incoming] = await Promise.all([
 			clearRelationship(source, target, ['friend-request']),
 			clearRelationship(target, source, ['friend-request']),
 		])
-		return json({ status: 'unknown', cleared: outgoing || incoming })
+		return Response.json({ status: 'unknown', cleared: outgoing || incoming })
 	} catch (msg) {
 		await logToErrorDb(msg)
 		throw error(500, 'Could not access database')

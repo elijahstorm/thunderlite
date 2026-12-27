@@ -1,4 +1,4 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import type { ModifierContext, ModifierHandler, ModifierTarget } from './index'
 
 export const tilesInRange = (

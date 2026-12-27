@@ -1,6 +1,6 @@
-import { unitData } from '$lib/GameData/unit'
+import { unitData } from '#lib/GameData/unit.ts'
 import { drag, validTerrain } from './movement'
-import { isJammedFor } from '$lib/Engine/modifiers/jamming'
+import { isJammedFor } from '#lib/Engine/modifiers/jamming.ts'
 
 const NO_CONCEALED: ReadonlySet<number> = new Set()
 

@@ -13,7 +13,7 @@
  * `requestPayment` needs SDK >= 0.2.8; on older installs the donate UI hides
  * itself and only recurring support is offered.
  */
-import { payments, type PaymentMethod, type PaymentReceipt } from '$lib/dontcode/server'
+import { payments, type PaymentMethod, type PaymentReceipt } from '#lib/dontcode/server.ts'
 import { chargeFor } from './money.server'
 import type { DonationCheckout } from './portone'
 

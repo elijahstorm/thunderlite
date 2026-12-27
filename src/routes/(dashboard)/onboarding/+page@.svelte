@@ -3,10 +3,10 @@
 	import { enhance } from '$app/forms'
 	import { goto } from '$app/navigation'
 	import { addToast } from 'as-toast'
-	import DataInput from '$lib/Components/Widgets/Forms/DataInput.svelte'
-	import ImageUploader from '$lib/Components/Widgets/Forms/ImageUploader.svelte'
-	import Header from '$lib/Components/Branding/Header.svelte'
-	import ContentWithFooter from '$lib/Components/PageContainers/ContentWithFooter.svelte'
+	import DataInput from '#lib/Components/Widgets/Forms/DataInput.svelte'
+	import ImageUploader from '#lib/Components/Widgets/Forms/ImageUploader.svelte'
+	import Header from '#lib/Components/Branding/Header.svelte'
+	import ContentWithFooter from '#lib/Components/PageContainers/ContentWithFooter.svelte'
 
 	interface Props {
 		data: PageData

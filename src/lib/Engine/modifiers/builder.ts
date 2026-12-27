@@ -1,10 +1,10 @@
-import { unitData } from '$lib/GameData/unit'
-import { isProducibleUnit } from '$lib/Engine/build'
-import { terrainData } from '$lib/GameData/terrain'
-import { markTileActed } from '$lib/Engine/gameState'
-import { beginBuildFade } from '$lib/Engine/buildFade'
-import { walletOf } from '$lib/Engine/wallet'
-import { canPlaceUnit } from '$lib/Engine/Interactor/Pathing/movement'
+import { unitData } from '#lib/GameData/unit.ts'
+import { isProducibleUnit } from '#lib/Engine/build.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { markTileActed } from '#lib/Engine/gameState.ts'
+import { beginBuildFade } from '#lib/Engine/buildFade.ts'
+import { walletOf } from '#lib/Engine/wallet.ts'
+import { canPlaceUnit } from '#lib/Engine/Interactor/Pathing/movement.ts'
 
 const adjacencyOffsets = (cols: number) => [-cols, -1, 1, cols]
 

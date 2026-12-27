@@ -1,5 +1,5 @@
-import { unitData } from '$lib/GameData/unit'
-import { buildingData } from '$lib/GameData/building'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
 
 export const captureMaxStature = (buildingType: number): number =>
 	buildingData[buildingType]?.stature ?? 0

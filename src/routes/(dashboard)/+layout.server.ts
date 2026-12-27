@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from './$types'
-import { db } from '$lib/dontcode/server'
-import { gameStore } from '$lib/Game/store.server'
+import { db } from '#lib/dontcode/server.ts'
+import { gameStore } from '#lib/Game/store.server.ts'
 
 export const prerender = false
 
