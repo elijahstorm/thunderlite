@@ -17,6 +17,8 @@ const FOLDER = 'vercel-backup'
 // Storage allows 120 calls a minute for the whole project, the live game included.
 const MS_BETWEEN_CALLS = 750
 const RATE_LIMIT_TRIES = 5
+// The gateway refuses bodies over 4.5 MB, so larger files go straight to storage.
+const MAX_GATEWAY_BYTES = 4_000_000
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -153,7 +155,17 @@ const main = async () => {
 					}
 				},
 				write: async (path, bytes, contentType) => {
-					await paced(() => storage.upload(path, bytes, contentType))
+					if (bytes.byteLength <= MAX_GATEWAY_BYTES) {
+						await paced(() => storage.upload(path, bytes, contentType))
+						return
+					}
+					const { url } = await paced(() => storage.presignUpload(path, contentType))
+					const response = await fetch(url, {
+						method: 'PUT',
+						headers: { 'content-type': contentType },
+						body: new Uint8Array(bytes),
+					})
+					if (!response.ok) throw new Error(`HTTP ${response.status} uploading the copy`)
 				},
 			},
 			mayExist
