@@ -82,9 +82,11 @@ export const loadMatch = async (userSession: string, me: string, session: string
 	// A seat that has not registered yet is absent; the socket asks again when it
 	// meets a sender it has no key for.
 	const memberKeys: Record<string, PublicKeyJwk> = {}
+	const memberTeams: Record<string, number> = {}
 	for (const s of seats) {
 		const key = parsePublicKey(s.pubkey)
 		if (key) memberKeys[s.userSession] = key
+		if (s.team != null) memberTeams[s.userSession] = s.team
 	}
 
 	return {
@@ -92,6 +94,7 @@ export const loadMatch = async (userSession: string, me: string, session: string
 		gameSession: session,
 		seat,
 		memberKeys,
+		memberTeams,
 		// Authoritative: the side this client commands. Falls back to the seat's
 		// team only if assignment somehow didn't land (e.g. a map with no teams).
 		localTeam: localTeam ?? teams[seat] ?? 0,

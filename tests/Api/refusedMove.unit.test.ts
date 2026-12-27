@@ -1,0 +1,115 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mapHasher } from '#lib/Map/Editor/mapExporter.ts'
+import { terrainData } from '#lib/GameData/terrain.ts'
+import { unitData } from '#lib/GameData/unit.ts'
+import { buildingData } from '#lib/GameData/building.ts'
+
+type Row = Record<string, unknown>
+const h = vi.hoisted(() => ({ tables: {} as Record<string, Row[]>, published: [] as unknown[] }))
+
+const has = (row: Row, where: Row = {}) =>
+	Object.entries(where).every(([key, want]) => {
+		if (!want || typeof want !== 'object') return row[key] === want
+		const { gte = -Infinity, gt = -Infinity, lt = Infinity } = want as Record<string, number>
+		const cell = Number(row[key])
+		return cell >= gte && cell > gt && cell < lt
+	})
+const rows = (table: string) => (h.tables[table] ??= [])
+
+vi.mock('#lib/Security/serverLogs.ts', () => ({ logToErrorDb: async () => {} }))
+vi.mock('#lib/Game/asyncNotify.server.ts', () => ({}))
+vi.mock('#lib/dontcode/server.ts', () => ({
+	kv: { set: async () => {}, get: async () => null },
+	realtime: { tryPublish: async (_: string, frame: unknown) => void h.published.push(frame) },
+	db: {
+		find: async (t: string, q: { where?: Row } = {}) => rows(t).filter((r) => has(r, q.where)),
+		findOne: async (t: string, q: { where?: Row } = {}) =>
+			rows(t).find((r) => has(r, q.where)) ?? null,
+		insertIgnoreConflict: async (t: string, row: Row) => (rows(t).push(row), row),
+		update: async () => ({ count: 1 }),
+	},
+}))
+
+import { POST } from '../../src/routes/api/game/[session]/move/+server'
+
+const TROOPER = unitData.findIndex((u) => u.name === 'Strike Commando')
+const PLAINS = terrainData.findIndex((t) => t.name === 'Plains')
+const REFINERY = buildingData.findIndex((b) => b.name === 'Oil Refinery')
+
+const play = async (user: string, events: object[], clientSeq: number) => {
+	const response = await POST({
+		request: new Request('https://game.test', {
+			method: 'POST',
+			body: JSON.stringify({ events, clientSeq }),
+		}),
+		params: { session: 'room' },
+		locals: { session: user },
+	} as unknown as Parameters<typeof POST>[0])
+	return { status: response.status, body: await response.json() }
+}
+
+beforeEach(() => {
+	const layer = <T>(value: () => T) => Array.from({ length: 64 }, value)
+	const map = {
+		cols: 8,
+		rows: 8,
+		layers: {
+			ground: layer(() => ({ type: PLAINS, state: 0 })),
+			sky: layer(() => null),
+			units: layer(() => null as UnitObject | null),
+			buildings: layer(() => null as BuildingObject | null),
+		},
+	} as unknown as MapObject
+	map.layers.units[0] = { type: TROOPER, state: 0, team: 0 }
+	map.layers.units[40] = { type: TROOPER, state: 0, team: 1 }
+	map.layers.units[56] = { type: TROOPER, state: 0, team: 2 }
+	map.layers.buildings[63] = { type: REFINERY, state: 0, team: 1 }
+	h.published = []
+	h.tables = {
+		game_member: [
+			{ session: 'room', user_session: 'ada', seat: 0, team: 0 },
+			{ session: 'room', user_session: 'bob', seat: 1, team: 1 },
+			{ session: 'room', user_session: 'cat', seat: 2, team: 2 },
+		],
+		game_room: [
+			{ session: 'room', map_id: 'm', current_turn: 'ada', surrendered: [], expires_at: 9e15 },
+		],
+		game_board: [{ session: 'room', map_data: mapHasher(map) }],
+	}
+})
+
+const step = { kind: 'move', from: 0, to: 1 }
+
+describe('relaying a turn', () => {
+	it('records one the rules allow', async () => {
+		const { status } = await play('ada', [step, { kind: 'end-turn' }], 0)
+		expect(status).toBe(200)
+		expect(h.tables.game_event).toHaveLength(1)
+		expect(h.tables.game_event[0].next_turn).toBe('bob')
+	})
+
+	it("doesn't let the player ending a turn skip somebody", async () => {
+		await play('ada', [step, { kind: 'end-turn', next: 2 }], 0)
+		expect(h.tables.game_event[0].next_turn).toBe('bob')
+	})
+
+	it('refuses the whole turn over one illegal move, and shows it to nobody', async () => {
+		const teleport = { kind: 'move', from: 1, to: 60 }
+		const { status, body } = await play('ada', [step, teleport, { kind: 'end-turn' }], 0)
+		expect(status).toBe(422)
+		expect(body).toEqual({ refused: 1 })
+		expect(h.tables.game_event ?? []).toHaveLength(0)
+		expect(h.published).toHaveLength(0)
+	})
+
+	it('still answers a turn sent again after the next player has moved', async () => {
+		const turn = [step, { kind: 'end-turn' }]
+		await play('ada', turn, 0)
+		await play('bob', [{ kind: 'end-turn' }], 0)
+		const { status, body } = await play('ada', turn, 0)
+		expect(status).toBe(200)
+		expect(body.appended).toBe(2)
+		expect(h.tables.game_event).toHaveLength(2)
+	})
+})

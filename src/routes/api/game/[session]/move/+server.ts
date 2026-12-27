@@ -1,4 +1,5 @@
 import { error, isHttpError } from '@sveltejs/kit'
+import { dev } from '$app/env'
 import { logToErrorDb } from '#lib/Security/serverLogs.ts'
 import { gatewayCooldownSeconds, noteRateLimit } from '#lib/Security/rateLimit.ts'
 import { isValidSerializedAction } from '#lib/Engine/Interactor/serializedAction.ts'
@@ -16,6 +17,8 @@ import {
 	notifyAsyncYourTurn,
 } from '#lib/Game/asyncNotify.server.ts'
 import { clampAsyncTimeout } from '#lib/Game/asyncConfig.ts'
+import { checkTurn, type LoggedAction, type TurnCheck } from '#lib/Game/matchVerdict.ts'
+import { roomBoard } from '#lib/Game/roomBoard.server.ts'
 
 /**
  * Ceiling on one relayed batch.
@@ -65,6 +68,22 @@ const spansTurnHandover = (actions: SerializedAction[]): boolean => {
 		(action, index) =>
 			action.kind === 'surrender' || (action.kind === 'end-turn' && index !== actions.length - 1)
 	)
+}
+
+/** A check that can't be made must never cost an honest player their turn. */
+const checkAgainstRules = async (
+	session: string,
+	mapId: string | null | undefined,
+	log: LoggedAction[],
+	run: LoggedAction[]
+): Promise<TurnCheck> => {
+	if (!mapId) return { status: 'unknown' }
+	try {
+		return checkTurn(await roomBoard(session, mapId), log, run)
+	} catch (msg) {
+		await logToErrorDb(msg, `Could not check a turn in ${session}`)
+		return { status: 'unknown' }
+	}
 }
 
 export const POST = async ({ request, params, locals }) => {
@@ -118,15 +137,16 @@ export const POST = async ({ request, params, locals }) => {
 		// two more round trips asking for (`isAiMember` + `aiDriver`). On a CPU
 		// side's turn that was two extra gateway calls per action, on the one path
 		// that fires hundreds of times a match.
-		const [seats, room, lastRow] = await Promise.all([
+		const [seats, room, opened] = await Promise.all([
 			gameStore.roster(session),
 			gameStore.getRoom(session),
-			gameStore.lastEventRow(session),
+			gameStore.history(session, userSession),
 		])
 		// Whose turn it is comes off the newest row of the log, which this request
 		// needs anyway to number the run it is about to append. The room column is
 		// the fallback for a room with no rows yet (the lobby seeds it).
-		const currentAtRead = lastRow?.next_turn ?? room?.current_turn ?? null
+		let history = opened
+		const currentAtRead = history.lastRow?.next_turn ?? room?.current_turn ?? null
 		const members = seats.map((seat) => seat.userSession)
 		if (members.length === 0 || !members.includes(userSession)) {
 			throw error(403, 'Not a member of this game session')
@@ -145,7 +165,24 @@ export const POST = async ({ request, params, locals }) => {
 					throw error(403, 'Your turn timed out and the match was resigned')
 				}
 				current = enforced.next?.userSession ?? current
+				// The resignation is in the log now.
+				history = await gameStore.history(session, userSession)
 			}
+		}
+
+		// Sent again because the first answer was lost. The turn has moved on since, so
+		// this has to come before asking whose it is.
+		if (closing.kind !== 'surrender' && clientSeq + actions.length <= history.expectedSeq) {
+			const { events } = await gameStore.appendEvents(session, userSession, actions, {
+				senderSession: userSession,
+				clientSeq,
+				expectedSeq: history.expectedSeq,
+			})
+			await realtime.tryPublish(`game:${session}`, publishPayload(events))
+			return Response.json({
+				...eventFields(events),
+				turnDeadline: isAsync ? (room?.turn_deadline ?? null) : null,
+			})
 		}
 
 		// A surrender is always attributed to the SENDER's own team, never the
@@ -182,6 +219,27 @@ export const POST = async ({ request, params, locals }) => {
 			}
 		}
 
+		// Only a run that continues the sender's stream is new. Anything else is a
+		// re-send or out of step, and the append below knows which.
+		let check: TurnCheck = { status: 'unknown' }
+		if (closing.kind !== 'surrender' && clientSeq === history.expectedSeq) {
+			const seat = seats.find((s) => s.userSession === actor)
+			check = await checkAgainstRules(
+				session,
+				room?.map_id,
+				gameStore.asLogged(seats, history.events),
+				actions.map((action) => ({ action, team: seat?.team ?? null, cpu: seat?.isAi }))
+			)
+			// The stress harness plays made-up moves.
+			const madeUp = dev && request.headers.has('x-stress-user')
+			if (check.status === 'illegal' && !madeUp) {
+				await logToErrorDb(
+					`Refused a turn in ${session}: ${JSON.stringify(actions[check.index])} by team ${seat?.team}`
+				)
+				return Response.json({ refused: check.index }, { status: 422 })
+			}
+		}
+
 		// Who holds the turn once this run is in the log, resolved BEFORE the append
 		// so it rides on the run's own row and costs no write of its own. Unchanged
 		// unless the run closes a turn: an end-turn hands on in the engine's order
@@ -200,7 +258,8 @@ export const POST = async ({ request, params, locals }) => {
 			})
 			nextTurn = next?.userSession ?? current
 		} else if (recorded.kind === 'end-turn' && members.length > 1) {
-			handedTo = await gameStore.resolveNextTurn(session, actor, recorded.next ?? null, {
+			const nextTeam = check.status === 'legal' ? check.nextTeam : null
+			handedTo = await gameStore.resolveNextTurn(session, actor, nextTeam ?? recorded.next, {
 				seats,
 				room,
 			})
@@ -216,7 +275,8 @@ export const POST = async ({ request, params, locals }) => {
 			senderSession: userSession,
 			clientSeq,
 			nextTurn,
-			afterRow: lastRow,
+			afterRow: history.lastRow,
+			expectedSeq: history.expectedSeq,
 		})
 		// Whether the run actually reached its closing action. A batch cut short by
 		// a rate limit throws (see the PartialAppendError branch), so reaching here

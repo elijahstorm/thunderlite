@@ -14,6 +14,7 @@
 		"test:integration": "playwright test",
 		"test:unit": "vitest run",
 		"migrate": "tsx scripts/migrate.ts",
+		"check:matches": "node scripts/with-vite.mjs scripts/check-matches.ts",
 		"migrate:mock": "DONTCODE_API_URL=http://localhost:14000 tsx scripts/migrate.ts",
 		"seed:pro": "tsx scripts/seed-pro.ts",
 		"seed:pro:mock": "DONTCODE_API_URL=http://localhost:14000 tsx scripts/seed-pro.ts",

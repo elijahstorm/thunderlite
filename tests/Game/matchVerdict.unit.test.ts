@@ -7,7 +7,7 @@ import { gameState, initGameStateFromMap } from '#lib/Engine/gameState.ts'
 import { applySimulated, runGreedyTurn, withSimulated } from '#lib/Engine/cpuAi/sim.ts'
 import { resolveTeamDefeat } from '#lib/Engine/defeat.ts'
 import { setMatchSeed } from '#lib/Engine/matchSeed.ts'
-import { isRateable, judgeMatch, type LoggedAction } from '#lib/Game/matchVerdict.ts'
+import { checkTurn, isRateable, judgeMatch, type LoggedAction } from '#lib/Game/matchVerdict.ts'
 import { terrainData } from '#lib/GameData/terrain.ts'
 import { unitData } from '#lib/GameData/unit.ts'
 import { buildingData } from '#lib/GameData/building.ts'
@@ -109,6 +109,13 @@ describe('a real match', () => {
 			if (state.phase === 'gameOver')
 				expect(verdict).toMatchObject({ winner: state.winner ?? null })
 			expect(isRateable(verdict)).toBe(true)
+
+			// The same match a turn at a time, the way the server meets it.
+			const step = Math.max(1, Math.floor(log.length / 12))
+			for (let at = 0; at < log.length; at += step) {
+				if (log[at].action.kind === 'surrender') break
+				expect(checkTurn(hash, log.slice(0, at), [log[at]]).status).toBe('legal')
+			}
 		},
 		20_000
 	)
@@ -213,5 +220,38 @@ describe('moves the rules do not allow', () => {
 		])
 		expect(verdict).toMatchObject({ winner: 1, offenders: new Set([0]) })
 		expect(isRateable(verdict)).toBe(true)
+	})
+})
+
+describe('a turn before it is recorded', () => {
+	const step = act(0, { kind: 'move', from: 0, to: 1 })
+
+	it('names who plays next', () => {
+		expect(checkTurn(duel(5), [], [step, end(0)])).toEqual({ status: 'legal', nextTeam: 1 })
+		expect(checkTurn(duel(5), [step, end(0)], [end(1)])).toEqual({ status: 'legal', nextTeam: 0 })
+	})
+
+	it('is refused at the first action the rules forbid', () => {
+		const teleport = act(0, { kind: 'move', from: 1, to: 60 })
+		expect(checkTurn(duel(5), [], [step, teleport, end(0)])).toEqual({
+			status: 'illegal',
+			index: 1,
+		})
+		const offBoard = act(0, { kind: 'move', from: 0, to: 5000 })
+		expect(checkTurn(duel(5), [], [offBoard])).toEqual({ status: 'illegal', index: 0 })
+	})
+
+	it('remembers what already moved in an earlier request', () => {
+		const again = act(0, { kind: 'move', from: 1, to: 2 })
+		expect(checkTurn(duel(5), [step], [again]).status).toBe('illegal')
+	})
+
+	it('says when the match is over', () => {
+		const quit = act(1, { kind: 'surrender', team: 1 })
+		expect(checkTurn(duel(5), [quit], [step])).toEqual({ status: 'legal', nextTeam: null })
+	})
+
+	it('has no opinion on a log that disagrees about whose turn it is', () => {
+		expect(checkTurn(duel(5), [], [end(1)])).toEqual({ status: 'unknown' })
 	})
 })

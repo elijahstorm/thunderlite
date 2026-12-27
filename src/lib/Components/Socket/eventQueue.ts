@@ -74,6 +74,8 @@ export type QueuedEvent = {
 	 * it rather than applied twice (see GameSocket's provisional bookkeeping).
 	 */
 	provisional?: boolean
+	/** Who published a provisional event. */
+	sender?: string
 }
 
 export type EventQueueHandlers = {

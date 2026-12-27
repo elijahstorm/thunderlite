@@ -1,8 +1,22 @@
 # Multiplayer Hardening & Ranked ELO — Plan
 
-> Status: ratings are live, and **who won is decided by the server** (below). Phase 1,
-> refusing an illegal move as it is played (Phase 2), and server-side fog (Phase 3) are
-> not built.
+> Status: ratings are live, and the server **refuses illegal moves** and **decides who won**
+> (both below). They replace Phase 1. Server-side fog (Phase 3) is not built.
+
+## How an illegal move is refused
+
+- **The server** replays the match so far with the new turn on top of it
+  ([checkTurn](../src/lib/Game/matchVerdict.ts)) before recording anything. One illegal
+  action refuses the whole turn with a `422`, and nothing of it reaches the log. Who plays
+  next comes from the replay too, not from the browser that ended the turn.
+- **The opponent's browser** judges moves as they arrive live, ahead of the log
+  ([liveReferee](../src/lib/Components/Socket/liveReferee.ts)). It ignores an illegal one and
+  the rest of that turn. If a turn it was watching never reaches the log, it reloads onto
+  the log.
+- **A check that can't be made** (a scripted map, a failed read) accepts the turn: a server
+  problem must never cost an honest player their move.
+- **After changing a rule**, run `pnpm check:matches <env file>` against production. It
+  replays finished matches, changes nothing, and counts the moves the rules would refuse.
 
 ## How a result is decided
 
@@ -31,9 +45,9 @@ shared event log**. Each client runs the full engine ([applyAction](../src/lib/E
 against the same ordered list of actions; the server is a thin coordinator, not a
 simulator:
 
-- [move endpoint](../src/routes/api/game/[session]/move/+server.ts) records an action after checking only
-  **membership** and **whose turn it is** (`current_turn`), plus (as of the recent fix)
-  attributing surrenders to the sender's own team.
+- [move endpoint](../src/routes/api/game/[session]/move/+server.ts) records an action after checking
+  membership, whose turn it is (`current_turn`) and the rules, and attributes a surrender to
+  the sender's own team.
 - [play/+page.server.ts](<../src/routes/(app)/play/+page.server.ts>) ships the **entire map** (`mapHash`) and the
   full event log to every client. Fog of war and stealth/concealment are **client-side
   render filters**, not server-enforced.
@@ -49,9 +63,7 @@ tokens; API key never reaches the browser), and presence-based timeout/auto-resi
 
 1. **Full state is in the browser.** Dev tools reveal hidden enemy units, positions, and
    telegraphed spawns — fog is cosmetic client-side.
-2. **Illegal moves are caught at the end, not refused.** A modified client can still relay
-   one and honest clients apply it; it costs the cheater the rating, not the match.
-3. **No state reconciliation during play.** Sync trusts deterministic replay; nothing
+2. **No state reconciliation during play.** Sync trusts deterministic replay; nothing
    compares two players' boards until the match ends.
 
 ### Existing scaffolding we can build ELO on
@@ -88,7 +100,7 @@ optionally freeze/void it).
   their hash (they'd still desync honest clients).
 - **Effort:** low. **Risk:** low (additive).
 
-### Phase 2 — Server-side action legality validation
+### Phase 2 — Server-side action legality validation (built)
 
 **What:** The server keeps enough authoritative state to reject illegal actions before
 appending them. Start with the cheap, high-value checks (funds for a build, unit exists &

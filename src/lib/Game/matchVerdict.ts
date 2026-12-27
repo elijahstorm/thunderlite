@@ -26,50 +26,111 @@ export type MatchVerdict =
 	/** The log can't settle it: a scripted map changes the board without logging it. */
 	| { status: 'unverifiable' }
 
-export const judgeMatch = (mapHash: string, log: readonly LoggedAction[]): MatchVerdict => {
+/** The room's board as the match opened, private to one synchronous replay. */
+const openBoard = (mapHash: string) => {
 	const start = deriveFromHash(mapHash)
-	if (start.script?.trim()) return { status: 'unverifiable' }
-	const board = {
+	if (start.script?.trim()) return null
+	return {
 		map: { ...start, layers: structuredClone(start.layers) } as MapObject,
 		state: get(gameState),
 		smoke: new Map<number, number>(),
 	}
+}
+
+/**
+ * Plays logged actions onto `map`, answering whether the rules allow each one.
+ * An action that breaks them is still applied when it can be: it is in the log, so
+ * it is on both players' boards.
+ */
+const createReplay = (map: MapObject) => {
+	initGameStateFromMap(map)
+	const cleared = new Set<number>()
+	const ledger = newTurnLedger()
+
+	return ({ action, team, cpu }: LoggedAction): boolean => {
+		if (!isOnBoard(map, action)) return false
+		const onTurn = get(gameState).currentTeam
+		let legal: boolean
+		try {
+			legal =
+				(action.kind === 'surrender' || (team ?? onTurn) === onTurn) &&
+				isLegalAction(map, action, ledger, cpu)
+			applySimulated(map, action)
+			noteApplied(map, action, ledger)
+		} catch {
+			return false
+		}
+		if (get(gameState).phase === 'gameOver') return legal
+		for (const player of get(gameState).players) {
+			if (!player.hasLost || cleared.has(player.team)) continue
+			cleared.add(player.team)
+			resolveTeamDefeat(map, player.team)
+		}
+		return legal
+	}
+}
+
+export const judgeMatch = (mapHash: string, log: readonly LoggedAction[]): MatchVerdict => {
+	const board = openBoard(mapHash)
+	if (!board) return { status: 'unverifiable' }
 
 	return withSimulated(board, (map): MatchVerdict => {
-		initGameStateFromMap(map)
+		const play = createReplay(map)
 		const offenders = new Set<number>()
-		const cleared = new Set<number>()
-		const ledger = newTurnLedger()
-
-		for (const { action, team, cpu } of log) {
+		for (const entry of log) {
 			const onTurn = get(gameState).currentTeam
-			const actor = team ?? onTurn
-			if (!isOnBoard(map, action)) {
-				offenders.add(actor)
-				continue
-			}
-			// The action is still applied: both players' boards did, and the winner has
-			// to be the one they saw.
-			try {
-				if (action.kind !== 'surrender' && actor !== onTurn) offenders.add(actor)
-				else if (!isLegalAction(map, action, ledger, cpu)) offenders.add(actor)
-				applySimulated(map, action)
-				noteApplied(map, action, ledger)
-			} catch {
-				offenders.add(actor)
-			}
-
-			const state = get(gameState)
-			if (state.phase === 'gameOver') {
-				return { status: 'decided', winner: state.winner ?? null, offenders }
-			}
-			for (const player of state.players) {
-				if (!player.hasLost || cleared.has(player.team)) continue
-				cleared.add(player.team)
-				resolveTeamDefeat(map, player.team)
-			}
+			if (!play(entry)) offenders.add(entry.team ?? onTurn)
+			const { phase, winner } = get(gameState)
+			if (phase === 'gameOver') return { status: 'decided', winner: winner ?? null, offenders }
 		}
 		return { status: 'undecided' }
+	})
+}
+
+export type TurnCheck =
+	/** `nextTeam`: who the engine says plays after the run, null once the match is over. */
+	| { status: 'legal'; nextTeam: number | null }
+	| { status: 'illegal'; index: number }
+	/** Nothing to judge it by: a scripted map, or a log that disagrees about whose turn it is. */
+	| { status: 'unknown' }
+
+/** Would the rules allow `run` as the next thing to happen in this room? */
+export const checkTurn = (
+	mapHash: string,
+	log: readonly LoggedAction[],
+	run: readonly LoggedAction[]
+): TurnCheck => {
+	const board = openBoard(mapHash)
+	if (!board) return { status: 'unknown' }
+
+	return withSimulated(board, (map): TurnCheck => {
+		const play = createReplay(map)
+		const isOver = () => get(gameState).phase === 'gameOver'
+		for (const entry of log) {
+			play(entry)
+			if (isOver()) return { status: 'legal', nextTeam: null }
+		}
+		if (run[0]?.team !== get(gameState).currentTeam) return { status: 'unknown' }
+		for (const [index, entry] of run.entries()) {
+			if (!play(entry)) return { status: 'illegal', index }
+			if (isOver()) return { status: 'legal', nextTeam: null }
+		}
+		return { status: 'legal', nextTeam: get(gameState).currentTeam }
+	})
+}
+
+/** Where in a finished log the rules were broken, or null for a map that can't be replayed. */
+export const illegalActions = (mapHash: string, log: readonly LoggedAction[]): number[] | null => {
+	const board = openBoard(mapHash)
+	if (!board) return null
+	return withSimulated(board, (map) => {
+		const play = createReplay(map)
+		const found: number[] = []
+		for (const [index, entry] of log.entries()) {
+			if (!play(entry)) found.push(index)
+			if (get(gameState).phase === 'gameOver') break
+		}
+		return found
 	})
 }
 

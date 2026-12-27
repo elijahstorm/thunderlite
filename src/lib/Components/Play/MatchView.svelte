@@ -23,6 +23,7 @@
 		localTeam?: number
 		roster?: Record<number, UserDBData>
 		memberKeys?: Record<string, PublicKeyJwk>
+		memberTeams: Record<string, number>
 		aiTeams?: number[]
 		isAiDriver?: boolean
 		asyncGame?: boolean
@@ -37,6 +38,7 @@
 		localTeam = 0,
 		roster = {},
 		memberKeys = {},
+		memberTeams,
 		aiTeams = [],
 		isAiDriver = false,
 		asyncGame = false,
@@ -66,6 +68,7 @@
 					{gameSession}
 					{userSession}
 					{memberKeys}
+					{memberTeams}
 					{asyncGame}
 					{turnDeadline}
 					{aiTeams}

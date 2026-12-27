@@ -204,7 +204,7 @@ export const logIncoming = (
 	action: SerializedAction,
 	via: 'push' | 'poll' | 'live',
 	disposition:
-		'queued' | 'applied' | 'animated' | 'deduped' | 'stale' | 'no-map' | 'gap' | 'unverified'
+		'queued' | 'applied' | 'animated' | 'deduped' | 'stale' | 'no-map' | 'gap' | 'unverified' | 'illegal'
 ): void => push('in', eventId, { action, via, disposition })
 
 /**

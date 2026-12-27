@@ -12,9 +12,10 @@
 		type SerializedAction,
 	} from '#lib/Engine/Interactor/serializedAction.ts'
 	import { animateRemoteAction } from '#lib/Engine/remoteAnimate.ts'
-	import { createEventQueue } from './eventQueue'
+	import { createEventQueue, type QueuedEvent } from './eventQueue'
 	import { createPushBuffer } from './pushBuffer'
 	import { isRunReady } from './relayRun'
+	import { createLiveReferee, isTurnAbandoned, type LiveTurn } from './liveReferee'
 	import { gameState } from '#lib/Engine/gameState.ts'
 	import { outgoingActions } from '#lib/Engine/outgoingActions.ts'
 	import {
@@ -57,6 +58,8 @@
 		userSession?: string
 		/** Each seat's frame-signing public key, from the loader; refreshed on demand. */
 		memberKeys?: Record<string, PublicKeyJwk>
+		/** The side each member commands, for judging the moves they publish live. */
+		memberTeams?: Record<string, number>
 		/** Async (correspondence) room: show the turn clock and skip live-only UX. */
 		asyncGame?: boolean
 		/** Initial turn deadline from the loader; the event poll keeps it fresh. */
@@ -73,6 +76,7 @@
 		gameSession = '',
 		userSession = '',
 		memberKeys = {},
+		memberTeams = {},
 		asyncGame = false,
 		turnDeadline = null,
 		aiTeams = [],
@@ -200,7 +204,13 @@
 	/** Committed ids that arrived before their provisional entry left the queue. */
 	const committedIds: number[] = []
 	/** Where the current live turn stands: who, which turn, next index, and whether a frame went missing. */
-	let liveIncoming: { key: string; nextIndex: number; gap: boolean } | null = null
+	let liveIncoming: LiveTurn | null = null
+	const referee = createLiveReferee({
+		teamOf: (member) => memberTeams[member] ?? null,
+		cpuTeams: () => liveAiTeams,
+	})
+	/** The live turn whose remaining frames are ignored: one of them broke the rules. */
+	let refusedTurn = false
 	/**
 	 * Signing (see `Security/frameSigning.ts`). Our key for this match, resolved
 	 * at mount; outgoing frames wait on it and are signed in order. Incoming frames
@@ -328,9 +338,27 @@
 	// fast-forwards instantly rather than replaying the match in slow motion.
 	let caughtUp = false
 
+	/**
+	 * A live move the rules don't allow never reaches the board, nor does the rest of
+	 * that turn. If the server records any of it after all, it arrives through the log.
+	 */
+	const refusesLive = (action: SerializedAction, entry: QueuedEvent): boolean => {
+		if (!entry.provisional) return false
+		// The log already confirmed this one while it waited.
+		if (committedIds.length > 0) return false
+		if (!refusedTurn && referee.allows(map()!, entry.sender ?? '', action)) return false
+		refusedTurn = true
+		if (liveIncoming) liveIncoming.gap = true
+		provisional.length = provisionalApplied
+		return true
+	}
+
+	const refusedEntries = new WeakSet<QueuedEvent>()
+
 	const queue = createEventQueue({
 		ready: () => map() !== undefined,
 		animate: async (action, entry) => {
+			if (refusesLive(action, entry)) return void refusedEntries.add(entry)
 			applyingHistory = !entry.live
 			try {
 				await animateRemoteAction(map()!, action)
@@ -339,6 +367,7 @@
 			}
 		},
 		apply: (action, entry) => {
+			if (refusesLive(action, entry)) return void refusedEntries.add(entry)
 			applyingHistory = !entry.live
 			try {
 				dispatchSerializedAction(map()!, action)
@@ -347,7 +376,12 @@
 			}
 		},
 		onApplied: (entry, animated) => {
+			if (refusedEntries.has(entry)) {
+				logIncoming(entry.id, entry.action, entry.via, 'illegal')
+				return
+			}
 			logIncoming(entry.id, entry.action, entry.via, animated ? 'animated' : 'applied')
+			referee.applied(map()!, entry.action)
 			if (entry.provisional) {
 				// On the board ahead of the log. If its committed event already came
 				// through, this is the moment the watermark can take that id; otherwise
@@ -445,6 +479,9 @@
 			provisionalApplied = 0
 			committedIds.length = 0
 			liveIncoming = null
+			// The log is the truth and this board followed something else. Nothing of
+			// ours is at stake, so rebuild rather than freeze.
+			if (rebuildFromLog('live-mismatch')) return false
 			reportDesync(action, 'live-mismatch')
 			return false
 		}
@@ -666,7 +703,13 @@
 			return
 		}
 		const key = `${live.sender}:${String(live.turn)}`
-		if (!liveIncoming || liveIncoming.key !== key) liveIncoming = { key, nextIndex: 0, gap: false }
+		if (isTurnAbandoned(liveIncoming, key, provisional.length)) {
+			if (rebuildFromLog('turn-abandoned')) return
+		}
+		if (!liveIncoming || liveIncoming.key !== key) {
+			liveIncoming = { key, nextIndex: 0, gap: false, closed: false }
+			refusedTurn = false
+		}
 		if (liveIncoming.gap || live.index < liveIncoming.nextIndex) {
 			logIncoming(-1, action, 'live', liveIncoming.gap ? 'gap' : 'stale')
 			return
@@ -677,10 +720,19 @@
 			return
 		}
 		liveIncoming.nextIndex += 1
+		if (action.kind === 'end-turn' || action.kind === 'surrender') liveIncoming.closed = true
 		lastActivityAt = Date.now()
 		waitingNoticed = []
 		provisional.push(actionFingerprint(action))
-		queue.push({ id: -1, action, animate: true, live: true, via: 'live', provisional: true })
+		queue.push({
+			id: -1,
+			action,
+			animate: true,
+			live: true,
+			via: 'live',
+			provisional: true,
+			sender: live.sender,
+		})
 		logIncoming(-1, action, 'live', 'queued')
 		requestRedraw = performance.now()
 	}
@@ -955,6 +1007,12 @@
 				// but the click DID take locally — this board and the room have disagreed
 				// about the turn since whenever the first one was refused, and every
 				// action after it compounds the split. Freeze and offer the resync.
+				reportUnrelayed(batch[0], 'action-refused')
+				return { settled: 0, stop: true }
+			}
+			if (res.status === 422) {
+				// The rules don't allow one of these, so none of them were recorded.
+				logOutgoing(batch[0], 'rejected', { status: 422 })
 				reportUnrelayed(batch[0], 'action-refused')
 				return { settled: 0, stop: true }
 			}
@@ -1449,6 +1507,21 @@
 		logNote('resync-requested', { lastEventId, appliedEventId })
 		stopLiveLog()
 		location.reload()
+	}
+
+	/**
+	 * Reload onto the log when this board followed moves the log doesn't have.
+	 * False when that would lose unsent moves, or was just tried at this same point.
+	 */
+	const rebuildFromLog = (reason: string): boolean => {
+		if (relaysOwed() > 0) return false
+		const key = `rebuilt:${gameSession}`
+		if (sessionStorage.getItem(key) === `${appliedEventId}`) return false
+		sessionStorage.setItem(key, `${appliedEventId}`)
+		logNote(reason, { lastEventId, appliedEventId })
+		stopLiveLog()
+		location.reload()
+		return true
 	}
 
 	/**

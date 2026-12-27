@@ -18,6 +18,7 @@
 	localTeam={data.localTeam ?? 0}
 	roster={data.roster ?? {}}
 	memberKeys={data.memberKeys ?? {}}
+	memberTeams={data.memberTeams ?? {}}
 	aiTeams={data.aiTeams ?? []}
 	isAiDriver={data.isAiDriver ?? false}
 	asyncGame={data.asyncGame ?? false}

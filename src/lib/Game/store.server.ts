@@ -158,6 +158,8 @@ export type AppendOptions = {
 	nextTurn?: string | null
 	/** The newest row, if the caller already read it, so the first attempt need not. */
 	afterRow?: EventRow | null
+	/** Where the sender's stream resumes, if the caller already knows (see `history`). */
+	expectedSeq?: number
 }
 
 /** The most actions one row (one relayed run) may hold. Shared with the route. */
@@ -1055,7 +1057,7 @@ async function appendEvent(
 	const ordered = senderSession !== undefined && clientSeq !== undefined
 
 	if (ordered) {
-		const expected = await nextClientSeq(session, senderSession)
+		const expected = options.expectedSeq ?? (await nextClientSeq(session, senderSession))
 		if (clientSeq < expected) {
 			const existing = await db.findOne<EventRow>('game_event', {
 				where: { session, sender_session: senderSession, client_seq: clientSeq },
@@ -1185,7 +1187,7 @@ async function appendEvents(
 	}
 
 	const ts = now()
-	const expected = await nextClientSeq(session, senderSession)
+	const expected = options.expectedSeq ?? (await nextClientSeq(session, senderSession))
 	if (clientSeq > expected) {
 		throw new OutOfOrderEventError(expected, clientSeq)
 	}
@@ -1600,6 +1602,50 @@ async function standing(
 	return { seats, surrendered }
 }
 
+/**
+ * The room's whole log in one read (a page holds 1000 runs), with what an append
+ * would otherwise go back to the database for.
+ */
+async function history(
+	session: string,
+	senderSession: string
+): Promise<{ events: GameEvent[]; lastRow: EventRow | null; expectedSeq: number }> {
+	const rows: EventRow[] = []
+	for (;;) {
+		const last = rows[rows.length - 1]
+		const page = await db.find<EventRow>('game_event', {
+			where: { session, ...(last ? { seq: { gt: Number(last.seq) } } : {}) },
+			orderBy: { seq: 'asc' },
+			limit: EVENT_PAGE,
+		})
+		rows.push(...page)
+		if (page.length < EVENT_PAGE) break
+	}
+	const own = rows.filter((row) => row.sender_session === senderSession)
+	return {
+		events: rows.flatMap(toEvents),
+		lastRow: rows[rows.length - 1] ?? null,
+		expectedSeq: own.reduce(
+			(next, row) => Math.max(next, Number(row.client_seq ?? 0) + clientSpanOf(row)),
+			0
+		),
+	}
+}
+
+/** Log events with the seat each was recorded under, ready to replay. */
+const asLogged = (
+	seats: { userSession: string; team: number | null; isAi: boolean }[],
+	log: GameEvent[]
+): LoggedAction[] => {
+	const bySession = new Map(seats.map((seat) => [seat.userSession, seat]))
+	return log
+		.filter((e) => e.action)
+		.map((e) => {
+			const seat = bySession.get(e.userSession)
+			return { action: e.action, team: seat?.team ?? null, cpu: seat?.isAi }
+		})
+}
+
 /** Every event in the room, past the one-page cap a single `events` read has. */
 async function wholeLog(session: string): Promise<{ events: GameEvent[]; lastEventId: number }> {
 	const log = await events(session, -1)
@@ -1636,17 +1682,10 @@ async function logSummary(session: string): Promise<{
 	entries: LoggedAction[]
 }> {
 	const [seats, log] = await Promise.all([roster(session), wholeLog(session)])
-	const seatOfSession = new Map(seats.map((seat) => [seat.userSession, seat]))
-	const surrendered = new Set<number>()
-	const entries: LoggedAction[] = []
-	for (const e of log.events) {
-		if (!e.action) continue
-		if (e.action.kind === 'surrender' && typeof e.action.team === 'number') {
-			surrendered.add(e.action.team)
-		}
-		const seat = seatOfSession.get(e.userSession)
-		entries.push({ action: e.action, team: seat?.team ?? null, cpu: seat?.isAi })
-	}
+	const entries = asLogged(seats, log.events)
+	const surrendered = new Set(
+		entries.flatMap(({ action }) => (action.kind === 'surrender' ? [action.team] : []))
+	)
 	return { rounds: roundsFromLog(entries), surrendered, lastEventId: log.lastEventId, entries }
 }
 
@@ -2167,7 +2206,8 @@ export const gameStore = {
 	fillWithAi,
 	resolveNextTurn,
 	turnPointer,
-	lastEventRow: lastRow,
+	history,
+	asLogged,
 	listPublicRooms,
 	setPublic,
 	sweepDisconnected,
