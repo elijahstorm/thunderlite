@@ -132,6 +132,8 @@ export type GreedyTurnHooks = {
 	 * it can no longer be placed by the time the units are done.
 	 */
 	buildOverride?: SerializedAction | null
+	/** Turns a planned action into what the real board makes of it (a walk into the dark). */
+	resolve?: (action: SerializedAction) => { action: SerializedAction; collided: boolean }
 }
 
 /**
@@ -150,11 +152,13 @@ export const runGreedyTurn = (
 ): SerializedAction[] => {
 	const log: SerializedAction[] = []
 	const max = hooks.maxTicks ?? 400
-	const apply = (action: SerializedAction) => {
+	const apply = (planned: SerializedAction): boolean => {
+		const { action, collided } = hooks.resolve?.(planned) ?? { action: planned, collided: false }
 		const before = hooks.onAction ? map.layers.units.slice() : null
 		applyAction(map, action, { simulated: true })
 		log.push(action)
 		if (hooks.onAction && before) hooks.onAction(action, before)
+		return !collided
 	}
 	let buildOverride = hooks.buildOverride ?? null
 	for (let guard = 0; guard < max; guard++) {
@@ -187,7 +191,7 @@ export const runGreedyTurn = (
 			apply(build)
 			continue
 		}
-		for (const action of actions) apply(action)
+		for (const action of actions) if (!apply(action)) break
 	}
 	return log
 }

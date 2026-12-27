@@ -134,7 +134,8 @@ export const noteApplied = (map: MapObject, action: SerializedAction, ledger: Tu
 	switch (action.kind) {
 		case 'move': {
 			const unit = map.layers.units[action.to]
-			if (unit) ledger.moved.add(unit)
+			// A walk cut short by an unseen enemy ends the unit's turn.
+			if (unit && action.blocked === undefined) ledger.moved.add(unit)
 			return
 		}
 		case 'end-turn':

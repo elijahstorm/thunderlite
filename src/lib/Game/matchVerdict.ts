@@ -1,7 +1,7 @@
 import { get } from 'svelte/store'
 import { deriveFromHash } from '#lib/Map/Editor/mapExporter.ts'
 import { gameState, initGameStateFromMap } from '#lib/Engine/gameState.ts'
-import { startBoardScript } from '#lib/Campaign/boardScript.ts'
+import { startBoardScript, type ScriptWatch } from '#lib/Campaign/boardScript.ts'
 import { withMatchSeed } from '#lib/Engine/matchSeed.ts'
 import { applySimulated, withSimulated } from '#lib/Engine/cpuAi/sim.ts'
 import { resolveTeamDefeat } from '#lib/Engine/defeat.ts'
@@ -32,7 +32,7 @@ export type MatchVerdict =
  * Run `fn` on the room's board as the match opened, private to one synchronous replay.
  * Null for a scripted map without a seed: what its script does can't be known.
  */
-const onOpenBoard = <T>(
+export const onOpenBoard = <T>(
 	mapHash: string,
 	seed: number | null,
 	fn: (map: MapObject) => T
@@ -52,7 +52,7 @@ const onOpenBoard = <T>(
  * An action that breaks them is still applied when it can be: it is in the log, so
  * it is on both players' boards.
  */
-const createReplay = (map: MapObject) => {
+export const createReplay = (map: MapObject, watch?: ScriptWatch) => {
 	const cleared = new Set<number>()
 	const ledger = newTurnLedger()
 	const clearDefeated = () => {
@@ -65,7 +65,7 @@ const createReplay = (map: MapObject) => {
 	}
 
 	initGameStateFromMap(map)
-	startBoardScript(map)
+	startBoardScript(map, { watch })
 	clearDefeated()
 
 	return ({ action, team, cpu }: LoggedAction): boolean => {

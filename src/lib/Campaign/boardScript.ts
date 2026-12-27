@@ -38,6 +38,12 @@ export const parseMapScript = (source?: string): CutsceneScript | undefined => {
 }
 
 type Show = (events: CutsceneEvent[]) => void
+
+/** For a board nobody looks at: told of each block that runs, and of each change of sight. */
+export type ScriptWatch = {
+	show: (events: readonly CutsceneEvent[]) => void
+	fog: (on: boolean) => void
+}
 type Stage = {
 	waiting: CutsceneEvent[][]
 	listener: Show | null
@@ -76,6 +82,18 @@ const flush = (stage: Stage): void => {
 	for (const events of stage.waiting.splice(0)) stage.listener(events)
 }
 
+const newStage = (): Stage => ({ waiting: [], listener: null, open: false, fog: null })
+
+/** A board whose script runs on the server: `showOn` plays the dialogue it sends. */
+export const setStage = (map: MapObject): void => void stages.set(map, newStage())
+
+export const showOn = (map: MapObject, events: CutsceneEvent[]): void => {
+	const stage = stages.get(map)
+	if (!stage) return
+	stage.waiting.push(events)
+	flush(stage)
+}
+
 /** The board has caught up with the match: its dialogue can start. */
 export const openStage = (map: MapObject): void => {
 	const stage = stages.get(map)
@@ -94,10 +112,15 @@ const FOR_SHOW: ReadonlySet<CutsceneEvent['kind']> = new Set([
 ])
 
 /** The part of a block nobody's position depends on. */
-export const showable = (events: readonly CutsceneEvent[]): CutsceneEvent[] =>
+export const showable = (
+	events: readonly CutsceneEvent[],
+	/** The side watching: the camera won't give away where another side's units land. */
+	viewer?: number
+): CutsceneEvent[] =>
 	events.flatMap((event): CutsceneEvent[] => {
 		if (FOR_SHOW.has(event.kind)) return [event]
 		if (event.kind !== 'randomSpawn') return []
+		if (viewer !== undefined && event.team !== viewer) return []
 		const { x, y } = resolveRandomSpawn(event)
 		return [{ kind: 'camera', x, y }]
 	})
@@ -202,12 +225,15 @@ const applyEvent = (map: MapObject, event: CutsceneEvent, live: boolean): void =
  * starts. Call once the game state is set up for the board and the match seed is in.
  * `live` animates it and drives the viewer's fog.
  */
-export const startBoardScript = (map: MapObject, { live = false } = {}): void => {
+export const startBoardScript = (
+	map: MapObject,
+	{ live = false, watch }: { live?: boolean; watch?: ScriptWatch } = {}
+): void => {
 	setTurnHook(map, null)
 	const script = parseMapScript(map.script)
 	if (!script) return void stages.delete(map)
 
-	const stage: Stage = stages.get(map) ?? { waiting: [], listener: null, open: false, fog: null }
+	const stage: Stage = stages.get(map) ?? newStage()
 	stage.waiting = []
 	stage.fog = null
 	if (live) stages.set(map, stage)
@@ -219,8 +245,10 @@ export const startBoardScript = (map: MapObject, { live = false } = {}): void =>
 		for (const event of events) {
 			if (!playing()) break
 			applyEvent(map, event, live && !quiet)
+			if (event.kind === 'fog') watch?.fog(event.on)
 			if (live && event.kind === 'fog') fogOfWarEnabled.set((stage.fog = event.on))
 		}
+		watch?.show(events)
 		if (!live) return
 		invalidateThreatOverlay()
 		repaintSignal.update((n) => n + 1)
