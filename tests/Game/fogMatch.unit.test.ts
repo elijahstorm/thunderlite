@@ -417,3 +417,19 @@ it('lets a side quit at any time, once', () => {
 	expect(turns).toEqual([{ team: 1, actions: [{ kind: 'surrender', team: 1 }], nextTeam: 0 }])
 	expect(quit([act(1, turns[0].actions[0])]).status).toBe('waiting')
 })
+
+it('lets a side that is out watch the rest of the match, and nobody else', () => {
+	const of = room([
+		[0, 0],
+		[100, 1],
+		[70, 2],
+	])
+	const quit = act(1, { kind: 'surrender', team: 1 })
+	const walk = act(0, { kind: 'move', from: 0, to: 1, path: [0, 1] })
+	expect(unitTiles(viewOf(of, 1))).toEqual([100])
+	const after = { ...of, log: [quit] }
+	expect(unitTiles(viewOf(after, 1))).toEqual([0, 70])
+	expect(unitTiles(viewOf(after, 0))).toEqual([0])
+	const [, seen] = only({ ...of, log: [quit, walk] }, 1, -1)
+	expect(seen.play).toMatchObject({ kind: 'walk', stretches: [[0, 1]] })
+})

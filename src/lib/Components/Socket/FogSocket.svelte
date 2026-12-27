@@ -184,9 +184,14 @@
 		await conn.open().catch(() => conn.close())
 	}
 
-	onMount(() => {
+	// Before the board below mounts: until the first view it has no units to act with.
+	$effect.pre(() => {
 		resetDesync()
 		resetRelayBacklog()
+		syncLocked.set(true)
+	})
+
+	onMount(() => {
 		setReferee({ ruling: link.ruling })
 		let primed = false
 		unsubscribe = outgoingActions.subscribe((action: SerializedAction | null) => {

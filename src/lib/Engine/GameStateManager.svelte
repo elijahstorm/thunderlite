@@ -379,7 +379,8 @@
 				// Fall through to an in-place restart if the rematch lobby couldn't be set up.
 			}
 		}
-		if (!map) return
+		// A fogged board never held the other army, so there's nothing here to replay.
+		if (!map || fogged) return
 		// A rematch is a new match, so it gets a new seed — replaying the same board
 		// should not replay the same CPU lines and the same scripted waves. (The
 		// online branch above already gets one: it creates a whole new room.)
@@ -475,7 +476,9 @@
 			// A running campaign block leaves the engine "idle" (its talk/wait pauses
 			// aren't engine animations), so without this guard the turn would auto-end
 			// out from under a script playing at the start of the player's turn.
-			!$campaignScriptActive
+			!$campaignScriptActive &&
+			// A locked board isn't the match's board, so an army missing from it says nothing.
+			!$syncLocked
 		if (
 			map &&
 			s.phase === 'playing' &&
@@ -596,6 +599,7 @@
 				(myOnlineTurn || drivenAiTurn) &&
 				turnExpiresAt &&
 				turnNow >= turnExpiresAt &&
+				!$syncLocked &&
 				timedOutTurnKey !== armedTurnKey
 			) {
 				timedOutTurnKey = armedTurnKey

@@ -126,20 +126,23 @@ const cells = <T extends object>(
 		return cell ? copy(cell, tile) : null
 	})
 
+/** Nothing is hidden from a side that is out, or from anyone once the match is over. */
+const isSpectating = (team: number): boolean =>
+	isOver() || get(gameState).players.some((p) => p.team === team && p.hasLost)
+
 const viewFor = (
 	map: MapObject,
 	team: number,
 	script: ReturnType<typeof parseMapScript>
 ): FogView => {
 	const state = get(gameState)
-	// Once it's over there is nothing left to hide, and the results are about both armies.
-	const over = isOver()
-	const hidden = over ? new Set<number>() : concealedEnemyTiles(map, team)
+	const seesAll = isSpectating(team)
+	const hidden = seesAll ? new Set<number>() : concealedEnemyTiles(map, team)
 	const { units, buildings, ground, sky } = map.layers
 	return {
 		board: {
 			units: cells(map, units, (unit, tile) =>
-				hidden.has(tile) ? null : copyUnit(unit, over || unit.team === team)
+				hidden.has(tile) ? null : copyUnit(unit, seesAll || unit.team === team)
 			),
 			buildings: cells(map, buildings, (b) => ({ ...b })),
 			ground: ground.map(({ type, state }) => ({ type, state })),
@@ -159,7 +162,7 @@ const viewFor = (
 			acted: [...state.actedTiles].filter((tile) => !hidden.has(tile)),
 			phase: state.phase,
 			winner: state.winner ?? null,
-			fog: !over && get(fogOfWarEnabled),
+			fog: !isOver() && get(fogOfWarEnabled),
 			smoke: [...get(smokeTiles)],
 			spawns: script
 				? upcomingSpawns(
@@ -183,10 +186,12 @@ const everyone = (map: MapObject): Set<UnitObject> => {
 
 /** Reads what `team` can see of `action` before it lands; call the result once it has. */
 const watching = (map: MapObject, team: number, { action, team: actor }: LoggedAction) => {
-	const eyes = eyesOf(map, team)
+	const seesAll = isSpectating(team)
+	const eyes = seesAll ? null : eyesOf(map, team)
 	const sees = (tile: number, unit: UnitObject | null | undefined): boolean =>
 		!!unit &&
-		(unit.team === team ||
+		(seesAll ||
+			unit.team === team ||
 			(unitSeenByViewer(eyes, tile, unit) && !isUnitStealthed(map, tile, unit)))
 	const seen = map.layers.units.flatMap((unit, tile) =>
 		unit && sees(tile, unit) ? [{ unit, tile }] : []
@@ -217,7 +222,7 @@ const watching = (map: MapObject, team: number, { action, team: actor }: LoggedA
 		const blocked = open && 'blocked' in action ? action.blocked : undefined
 		return {
 			kind: 'walk',
-			unit: copyUnit(unit, false),
+			unit: copyUnit(unit, seesAll),
 			stretches,
 			...(blocked === undefined ? {} : { blocked }),
 		}

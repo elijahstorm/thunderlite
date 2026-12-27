@@ -22,4 +22,5 @@
 	asyncGame={data.asyncGame ?? false}
 	turnDeadline={data.turnDeadline ?? null}
 	seed={data.seed ?? null}
+	fogged={data.fogged ?? false}
 />

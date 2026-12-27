@@ -24,6 +24,7 @@ describe('MatchView remounts per room', () => {
 		const keyed = source.slice(source.indexOf('{#key gameSession}'), source.indexOf('{/key}'))
 		expect(keyed).toContain('<MapLoader')
 		expect(keyed).toContain('<GameSocket')
+		expect(keyed).toContain('<FogSocket')
 		expect(keyed).toContain('<GameChat')
 	})
 })
